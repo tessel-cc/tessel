@@ -82,6 +82,15 @@
 .lk-row input:focus { border-color: var(--green); background: var(--paper); box-shadow: 0 0 0 3px rgba(47, 107, 74, .12); }
 .hstats { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem 2.6rem; margin-top: 3.4rem; font-family: var(--mono); font-size: .86rem; letter-spacing: .02em; color: var(--g6); }
 .hstats b { font-weight: 500; color: var(--ink); margin-right: .3rem; }
+.hsocial { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; margin-top: 2.1rem; }
+.hsocial a {
+  display: inline-flex; align-items: center; gap: .55rem; height: 2.6rem; padding: 0 1.1rem 0 .95rem;
+  border-radius: 999px; box-shadow: inset 0 0 0 1px var(--bd-2); background: rgba(255, 255, 255, .35);
+  color: var(--ink); font-size: .95rem; line-height: 1; transition: background-color .2s ease, box-shadow .2s ease;
+}
+.hsocial a:hover { background: #fff; box-shadow: inset 0 0 0 1px var(--g4); }
+.hsocial svg { width: 1.05rem; height: 1.05rem; flex: none; }
+.hsocial a:first-child svg { width: .95rem; height: .95rem; }
 
 /* ============================== ONE KEY ============================== */
 .quad { display: grid; grid-template-columns: 1fr 1fr; margin-top: 3rem; border-top: 1px solid var(--rule); }
@@ -479,6 +488,8 @@
   .lk-row input { flex: none; height: 50px; font-size: 15px; padding: 0 20px; }
   .lk-row .btn { height: 48px; }
   .hstats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 30px; text-align: left; font-size: 12px; }
+  .hsocial { justify-content: flex-start; gap: 8px; margin-top: 24px; }
+  .hsocial a { height: 40px; font-size: 14px; padding: 0 15px 0 13px; }
 
   .quad { grid-template-columns: 1fr; margin-top: 24px; }
   .quad > div, .quad > div:nth-child(2n) { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--bd-2); }

@@ -106,7 +106,8 @@ The headline, one sentence about what Tessel does, the 3D dome and a live counte
 - two short columns introduce **The open market** and **Distilled intelligence**,
 - **Get API key** and **Become a provider**,
 - a receipt lookup (*Have a request ID? See its receipt.*). Try `4b9e02c7d1fa`: the page scrolls to the receipt section and opens that receipt,
-- four figures: 9 frontier models on one key, 5 checks on every request, $5 trial credits, $0 setup or subscription.
+- four figures: 9 frontier models on one key, 5 checks on every request, $5 trial credits, $0 setup or subscription,
+- two logo links: **X** ([@usetesselcc](https://x.com/usetesselcc)) and **GitHub** (this repository).
 
 ### 2. One key for everything you buy from AI
 
@@ -208,9 +209,9 @@ Six short answers, then the closing line over a flat dotted world map where requ
 
 ### 12. Footer
 
-<img src="docs/media/screens/12-footer.png" alt="Footer: the Tessel logo and tagline, and four columns: Product, Developers, Company (with Contact and X @usetesselcc) and Legal">
+<img src="docs/media/screens/12-footer.png" alt="Footer: the Tessel logo and tagline, and four columns: Product, Developers, Company (with Contact, X @usetesselcc and GitHub) and Legal">
 
-Product, Developers, Company and Legal links. **Contact** opens a small menu that copies `hello@`, `providers@` or `security@tessel.cc`. **X · @usetesselcc** links to the X account.
+Product, Developers, Company and Legal links. **Contact** opens a small menu that copies `hello@`, `providers@` or `security@tessel.cc`. **X · @usetesselcc** links to the X account and **GitHub** to this repository.
 
 ---
 
