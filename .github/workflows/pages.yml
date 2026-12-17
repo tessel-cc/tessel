@@ -34,6 +34,15 @@ jobs:
           cp -r index.html CNAME assets _site/
           touch _site/.nojekyll
 
+      # Browsers cache CSS and JS for a while. Tag every stylesheet and
+      # script link with this commit, so a new deploy never mixes new HTML
+      # with old CSS or JS.
+      - name: Version the CSS and JS links
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i -E "s#(href|src)=\"(assets/[^\"?]+\.(css|js))\"#\1=\"\2?v=$v\"#g" _site/index.html
+          grep -c "?v=$v" _site/index.html
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
