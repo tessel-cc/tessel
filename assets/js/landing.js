@@ -33,7 +33,10 @@
     zai: '<svg viewBox="0 0 24 24"><path d="M5 5h14v2.6L9.2 17H19v2.4H5v-2.6L14.8 7.4H5z" fill="currentColor"/></svg>',
     kimi: '<svg viewBox="0 0 24 24"><path d="M5 4.5h3v6.2l5.6-6.2h3.7l-6.1 6.7 6.6 8.3h-3.8l-4.8-6.2L8 14.6v4.9H5z" fill="currentColor"/><circle cx="19.2" cy="5.4" r="1.6" fill="currentColor"/></svg>',
   };
-  const lg = (k) => `<i class="lg">${LOGO[k]}</i>`;
+  const mono = (ch) => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="12" y="16.1" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-size="11" font-weight="600" fill="currentColor">${ch}</text></svg>`;
+  Object.assign(LOGO, { deepseek: mono('D'), qwen: mono('Q'), minimax: mono('M'), xai: mono('x'), meta: mono('M'), mistral: mono('M') });
+  const logo = (k) => LOGO[k] || mono('·');
+  const lg = (k) => `<i class="lg">${logo(k)}</i>`;
 
   const ICON = {
     spin: '<svg class="sic ic-spin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' +
@@ -98,14 +101,20 @@
   const SAMPLE_ID = '4b9e02c7d1fa';
 
   /* ==================================================================
-     HERO — 3D rings, routed-request counter, receipt lookup
+     HERO — 3D rings, public-offer count, receipt lookup
      ================================================================== */
   const hero = $('[data-hero]');
   if (hero) {
-    const cnt = $('#hsCount');
-    let n = 468;
-    const bump = () => { n += 1; cnt.textContent = n.toLocaleString('en-US'); };
-    if (window.TesselArcs) window.TesselArcs.mount($('#arcs'), { onArrive: bump });
+    // the counts come from assets/data/market.js (public provider price lists)
+    const tot = T.market && T.market.totals;
+    if (tot) {
+      $('#hsCount').textContent = tot.offers.toLocaleString('en-US');
+      $('#hsProv').textContent = tot.providers;
+      $('#hsPrice').textContent = '$' + (+tot.median_low).toFixed(2);
+      const hm = $('#hsModels'); if (hm) hm.textContent = tot.models;
+      const hp = $('#hsProvShown'); if (hp) hp.textContent = tot.providers_shown;
+    }
+    if (window.TesselArcs) window.TesselArcs.mount($('#arcs'), {});
 
     $('#lookup').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -129,62 +138,52 @@
   /* ==================================================================
      MARKET — board + globe
      ================================================================== */
-  const YOU = { lat: 37.8, lon: -122.3 }; // Oakland
-  const MODELS = [
-    {
-      name: 'Claude Haiku 5.5', v: 'anthropic', official: 0.1, view: { lon: -84, lat: 14 },
-      offers: [
-        { id: '5dc046b9', price: 0.031, lat: 50.1, lon: 8.7 },
-        { id: '9a83bccf', price: 0.09, lat: 45.5, lon: -73.6, skip: true },
-        { id: '4e489519', price: 0.028, lat: -23.5, lon: -46.6 },
-      ],
-    },
-    {
-      name: 'GPT-6 Luna', v: 'openai', official: 0.1, view: { lon: -38, lat: 18 },
-      offers: [
-        { id: '9a83bccf', price: 0.09, lat: 45.5, lon: -73.6, skip: true },
-        { id: '5dc046b9', price: 0.021, lat: -26.2, lon: 28.0, left: true },
-      ],
-    },
-    {
-      name: 'GLM 5.3 Flash', v: 'zai', official: 0.07, view: { lon: -168, lat: 22 },
-      offers: [
-        { id: '8b03fa6e', price: 0.04, lat: -33.9, lon: 151.2 },
-        { id: '2d9c4b17', price: 0.06, lat: 1.3, lon: 103.8, skip: true },
-        { id: 'c71e20d4', price: 0.02, lat: 35.7, lon: 139.7 },
-      ],
-    },
-    {
-      name: 'Kimi K3', v: 'kimi', official: 0.6, view: { lon: -102, lat: 30 },
-      offers: [
-        { id: '61b8d0c9', price: 0.21, lat: 32.8, lon: -96.8 },
-        { id: '3fe7a210', price: 0.168, lat: 38.9, lon: -77.5, left: true },
-        { id: '7c9d22e1', price: 0.48, lat: 19.4, lon: -99.1, skip: true },
-        { id: 'a04e5f3b', price: 0.24, lat: 41.9, lon: -87.6, left: true },
-      ],
-    },
+  // Real list prices from models.dev (assets/data/market.js). Pins on the globe
+  // are placed for legibility: providers don't publish where a request runs.
+  const MK = T.market;
+  const YOU = { lat: 37.8, lon: -122.3 };
+  const SLOTS = [
+    { view: { lon: -84, lat: 14 }, at: [[50.1, 8.7], [45.5, -73.6], [-23.5, -46.6], [19.4, -99.1, 1]] },
+    { view: { lon: -38, lat: 18 }, at: [[45.5, -73.6], [-26.2, 28.0, 1], [51.5, -0.1], [-12.0, -77.0]] },
+    { view: { lon: -168, lat: 22 }, at: [[-33.9, 151.2], [1.3, 103.8], [35.7, 139.7], [37.6, 127.0, 1]] },
+    { view: { lon: -102, lat: 30 }, at: [[32.8, -96.8], [38.9, -77.5, 1], [19.4, -99.1], [41.9, -87.6, 1]] },
   ];
-  const money = (p) => '$' + (p < 0.1 ? p.toFixed(2) : p.toFixed(2));
   const usd = (p) => '$' + (p >= 0.1 ? p.toFixed(2) : String(+p.toFixed(3)));
-  // [id, name, vendor glyph, official input / 1M, lowest offer on Tessel]
-  const NINE = [
-    ['anthropic/claude-haiku-5.5', 'Claude Haiku 5.5', 'anthropic', 0.10, 0.028],
-    ['anthropic/claude-sonnet-5.5', 'Claude Sonnet 5.5', 'anthropic', 2.00, 0.56],
-    ['anthropic/claude-opus-5.5', 'Claude Opus 5.5', 'anthropic', 3.86, 1.12],
-    ['anthropic/claude-fable-5.2', 'Claude Fable 5.2', 'anthropic', 5.00, 2.10],
-    ['openai/gpt-6-luna', 'GPT-6 Luna', 'openai', 0.10, 0.021],
-    ['openai/gpt-6.3-astra', 'GPT-6.3 Astra', 'openai', 2.47, 0.84],
-    ['google/gemini-4-carbon', 'Gemini 4 Carbon', 'google', 3.98, 3.70],
-    ['zai/glm-5.3-flash', 'GLM 5.3 Flash', 'zai', 0.07, 0.02],
-    ['moonshot/kimi-k3', 'Kimi K3', 'kimi', 0.60, 0.168],
-  ];
+  const money = usd;
+  const pctBelow = (m) => (m.official && m.low.in < m.official.in ? Math.round((1 - m.low.in / m.official.in) * 100) : 0);
+  // Board rows: the two cheapest offers at or under the maker's price, the maker
+  // itself, and one offer above the maker's price (which can't win). Four at most.
+  const boardRows = (m) => {
+    const off = m.official;
+    const ok = m.offers.filter((o) => !off || o.in <= off.in);
+    const over = m.offers.filter((o) => off && o.in > off.in);
+    const maker = off && ok.find((o) => o.p === off.p);
+    const rows = ok.filter((o) => o !== maker).slice(0, maker ? 2 : 3);
+    if (maker) rows.push(maker);
+    if (over.length) rows.push(over[0]);
+    for (const o of ok) { if (rows.length >= 4) break; if (!rows.includes(o)) rows.push(o); }
+    return rows.slice(0, 4).map((o) => ({ ...o, skip: !!(off && o.in > off.in), maker: !!(off && o.p === off.p) }));
+  };
+  const MODELS = MK ? MK.board.map((id, i) => {
+    const m = T.marketModel(id), slot = SLOTS[i % SLOTS.length];
+    const rows = boardRows(m);
+    // list them out of price order so the sort step has work to do
+    const listed = rows.length > 2 ? [rows[1], rows[rows.length - 1], rows[0], ...rows.slice(2, -1)] : rows;
+    return {
+      name: m.name, v: m.v, official: m.official, view: slot.view,
+      offers: listed.map((o, k) => ({ ...o, lat: slot.at[k][0], lon: slot.at[k][1], left: !!slot.at[k][2] })),
+    };
+  }) : [];
   const market = $('#market');
-  if (market) {
+  if (market && MODELS.length) {
     const offersEl = $('#offers');
     const official = $('#official');
     const gName = $('#gName'), gLogo = $('#gLogo');
+    const asOf = $('#marketAsOf');
+    if (asOf) asOf.textContent = T.marketAsOf();
     const globe = window.TesselGeo.Globe($('#globe'), $('#gTags'), { step: T.isMobile() ? 1.5 : 1.1, r: 0.5, cx: 0.5, cy: 0.54, ...MODELS[0].view });
     let token = 0, cur = 0, started = false, inView = false, timer = 0;
+    const offLabel = (m) => (m.official ? `${m.official.p} ${money(m.official.in)}` : 'none listed');
 
     const layout = (rows) => {
       let y = 0;
@@ -197,12 +196,12 @@
     const run = async (i, my) => {
       const m = MODELS[i];
       cur = i;
-      official.textContent = money(m.official);
+      official.textContent = offLabel(m);
       gName.textContent = m.name;
-      gLogo.innerHTML = LOGO[m.v];
+      gLogo.innerHTML = logo(m.v);
       globe.route(null);
       globe.goTo(m.view.lon, m.view.lat, 1500);
-      globe.setTags([{ you: true, ...YOU }, ...m.offers.map((o) => ({ name: 'Provider ' + o.id, price: money(o.price), lat: o.lat, lon: o.lon, left: o.left, up: o.up }))]);
+      globe.setTags([{ you: true, ...YOU }, ...m.offers.map((o) => ({ name: esc(o.p), price: money(o.in), lat: o.lat, lon: o.lon, left: o.left }))]);
 
       // fade the old rows out, then lay out the new ones in their listed order
       $$('li', offersEl).forEach((li) => li.classList.add('gone'));
@@ -212,7 +211,9 @@
       const rows = m.offers.map((o) => {
         const li = document.createElement('li');
         li.className = 'gone';
-        li.innerHTML = `<span class="mark" aria-hidden="true"></span><span class="who">Provider ${o.id}<span class="chip">selected</span></span><span class="verdict">${o.skip ? '' : 'Not checked'}</span><span class="amt">${money(o.price)}</span><span class="wbox"><span>Provider ${o.id} serves this session</span><b>${money(o.price)} / M input · ${Math.round((1 - o.price / m.official) * 100)}% below official input</b></span><i class="line"></i>`;
+        const save = m.official && o.in < m.official.in ? `${Math.round((1 - o.in / m.official.in) * 100)}% below ${esc(m.official.p)}’s price` : 'the maker’s own price';
+        const verdict = o.skip ? `Above ${esc(m.official.p)}’s price` : o.maker ? 'Maker’s price' : 'At or under the maker’s price';
+        li.innerHTML = `<span class="mark" aria-hidden="true"></span><span class="who">${esc(o.p)}<span class="chip">lowest</span></span><span class="verdict">${verdict}</span><span class="amt">${money(o.in)}</span><span class="wbox"><span>${esc(o.p)} lists the lowest price</span><b>${money(o.in)} / M input · ${save}</b></span><i class="line"></i>`;
         if (o.skip) li.querySelector('.mark').style.visibility = 'hidden';
         offersEl.appendChild(li);
         return { o, el: li };
@@ -222,22 +223,23 @@
       await sleep(reduce() ? 0 : 900);
       if (my !== token) return;
 
-      // check eligible offers
+      // check each offer against the maker's price
       const elig = rows.filter((r) => !r.o.skip);
       elig.forEach((r) => r.el.classList.add('spin'));
       await sleep(reduce() ? 0 : 1100);
       if (my !== token) return;
       elig.forEach((r) => { r.el.classList.remove('spin'); r.el.classList.add('checked'); });
+      rows.filter((r) => r.o.skip).forEach((r) => r.el.classList.add('over'));
       await sleep(reduce() ? 0 : 450);
       if (my !== token) return;
 
-      // sort: cheapest eligible first, ineligible last
-      const sorted = [...elig].sort((a, b) => a.o.price - b.o.price).concat(rows.filter((r) => r.o.skip));
+      // sort: cheapest eligible first (the maker wins a tie), offers above the maker's price last
+      const sorted = [...elig].sort((a, b) => a.o.in - b.o.in || (b.o.maker ? 1 : 0) - (a.o.maker ? 1 : 0)).concat(rows.filter((r) => r.o.skip));
       layout(sorted);
       await sleep(reduce() ? 0 : 750);
       if (my !== token) return;
 
-      // select the winner
+      // mark the lowest
       const win = sorted[0];
       win.el.classList.add('win');
       await sleep(reduce() ? 0 : 250);
@@ -247,10 +249,10 @@
       globe.route(YOU, { lat: win.o.lat, lon: win.o.lon });
       await sleep(reduce() ? 0 : 1100);
       if (my !== token) return;
-      const tag = globe.tag('Provider ' + win.o.id);
+      const tag = globe.tag(esc(win.o.p));
       if (tag) { tag.el.classList.add('win'); tag.stem.classList.add('win'); }
       m.offers.forEach((o) => {
-        if (o !== win.o) { const t2 = globe.tag('Provider ' + o.id); if (t2) t2.el.style.filter = 'none'; }
+        if (o !== win.o) { const t2 = globe.tag(esc(o.p)); if (t2) t2.el.style.filter = 'none'; }
       });
       queueNext(my);
     };
@@ -262,7 +264,7 @@
         tabs.select((cur + 1) % MODELS.length, false);
       }, reduce() ? 9000 : 4200);
     };
-    const tabs = makeTabs($('.tabs', market), MODELS.map((m) => `${lg(m.v)}<span>${m.name}</span>`), (i, user) => {
+    const tabs = makeTabs($('.tabs', market), MODELS.map((m) => `${lg(m.v)}<span>${esc(m.name)}</span>`), (i, user) => {
       if (!started && !user) return;
       started = true;
       token++;
@@ -275,9 +277,9 @@
       if (vis && !started) { started = true; token++; run(tabs.index, token); }
     }, 0.3, false);
     // initial (static) state before the animation starts
-    official.textContent = money(MODELS[0].official);
+    official.textContent = offLabel(MODELS[0]);
     gName.textContent = MODELS[0].name;
-    gLogo.innerHTML = LOGO[MODELS[0].v];
+    gLogo.innerHTML = logo(MODELS[0].v);
   }
 
   /* ==================================================================
@@ -660,7 +662,7 @@
     const when = (ts) => T.utcDate(ts) + ' ' + T.utcTime(ts, true);
     T.showReceipt = (row) => {
       if (row) {
-        const m = NINE.find((x) => x[0] === row.model);
+        const mm = T.marketModel(row.model), m = mm ? [mm.id, mm.name] : null;
         const tin = Math.round(+row.tin || 0), tout = Math.round(+row.tout || 0);
         fill([
           { who: 'You sent', val: `${tin.toLocaleString('en-US')} tokens · ${esc(row.source || 'API')}` },
@@ -770,17 +772,23 @@
     $('#copyPrompt').addEventListener('click', copyPrompt);
 
     // one-line commands copy on click
-    $$('.cmd[data-copy]', dev).forEach((b) => b.addEventListener('click', () => T.copy(b.dataset.copy, 'Copied')));
+    $$('.cmd[data-copy]', dev).forEach((b) => b.addEventListener('click', () => T.copy(b.dataset.copy, /api\.tessel\.cc/.test(b.dataset.copy) ? 'Copied. The API isn’t open yet.' : 'Copied')));
+    $$('.cmd[data-soon]', dev).forEach((b) => b.addEventListener('click', () => T.toast(b.dataset.soon)));
 
     // every model, one key
     const rows = $('#mrows');
     if (rows) {
-      rows.innerHTML = NINE.map(([id, name, v, oin, low]) => {
-        const pct = Math.round((1 - low / oin) * 100);
-        return `<tr><td><span class="mn">${lg(v)}<b>${name}</b></span><small>${id}</small></td><td class="r num">${usd(oin)}</td><td class="r num"><b>${usd(low)}</b><small class="mob">${pct}% below</small></td><td class="sv"><span class="sbar"><i style="width:${Math.max(2, pct)}%"></i></span><em>${pct}%</em></td></tr>`;
+      const list = MK ? MK.table.map((id) => T.marketModel(id)) : [];
+      rows.innerHTML = list.map((m) => {
+        const pct = pctBelow(m), off = m.official;
+        const offCell = off ? `${usd(off.in)}<small>${esc(off.p)}</small>` : '<span class="muted">—</span><small>Open weights</small>';
+        const sv = off ? `<span class="sbar"><i style="width:${pct ? Math.max(2, pct) : 0}%"></i></span><em>${pct}%</em>` : '<span class="sbar"><i style="width:0"></i></span><em>—</em>';
+        return `<tr><td><span class="mn">${lg(m.v)}<b>${esc(m.name)}</b></span><small>${esc(m.id)} · ${m.offers.length} provider${m.offers.length === 1 ? '' : 's'}</small></td><td class="r num">${offCell}</td><td class="r num"><b>${usd(m.low.in)}</b><small>${esc(m.low.p)}</small><small class="mob">${off ? (pct ? pct + '% below' : 'same price') : 'no maker price'}</small></td><td class="sv">${sv}</td></tr>`;
       }).join('');
-      const best = Math.max(...NINE.map((m) => Math.round((1 - m[4] / m[3]) * 100)));
-      $('#mcount').textContent = `${NINE.length} models · one key · up to ${best}% below official`;
+      const best = Math.max(0, ...list.map(pctBelow));
+      $('#mcount').textContent = `${list.length} models · ${MK ? MK.totals.providers_shown : 0} providers · up to ${best}% below the maker’s price`;
+      const asOf2 = $('#tableAsOf');
+      if (asOf2) asOf2.textContent = T.marketAsOf();
     }
   }
 

@@ -34,15 +34,15 @@
 <p>Each request goes to the best eligible offer for the buyer’s settings. Faster, cheaper and more reliable endpoints win more often; nothing else counts.</p>
 <p>Start in the console: <a href="#provide-setup">Set up a node</a>.</p>` },
     { id: 'receipts', tag: 'Product', date: 'Sep 16, 2026', t: 'A receipt for every request', d: 'Which provider ran it, what it cost, what was masked. Every call, on the record.',
-      body: `<p class="lead">Opaque routing makes it hard to trust a marketplace. So every Tessel request now comes with a receipt.</p>
+      body: `<p class="lead">Opaque routing makes it hard to trust a marketplace. So every Tessel request will come with a receipt.</p>
 <p>The receipt lists what you sent (with sensitive values masked), the provider that received it, the model that was requested and served, the price per million tokens and the final charge. You can see receipts in <a href="#app-activity">Activity</a> and export them as CSV.</p>` },
   ];
 
-  const blogList = () => `<div class="sheet"><header class="pghead"><h1>Blog</h1><p>Research, product notes and company updates from Tessel.</p></header>
-    <div class="posts">${POSTS.map((p) => `<a class="post ${p.cls || ''}" href="#${p.href || 'blog-' + p.id}"><small>${p.tag} · ${p.date}</small><div><h3>${p.t}</h3><p>${p.d}</p><span class="go">Read <i>→</i></span></div></a>`).join('')}</div></div>${T.footerHTML()}`;
+  const blogList = () => `<div class="sheet"><header class="pghead"><h1>Blog</h1><p>Design notes on how Tessel is being built. The features they describe are in development.</p></header>
+    <div class="posts">${POSTS.map((p) => `<a class="post ${p.cls || ''}" href="#${p.href || 'blog-' + p.id}"><small>${p.tag} · Design note</small><div><h3>${p.t}</h3><p>${p.d}</p><span class="go">Read <i>→</i></span></div></a>`).join('')}</div></div>${T.footerHTML()}`;
 
-  const blogPost = (p) => `<div class="sheet blogpost"><header class="pghead"><a class="back" href="#blog">← All posts</a><small>${p.tag} · ${p.date}</small><h1>${p.t}</h1></header>
-    <article class="art">${p.body}<p class="sample">Tessel is a preview product. Posts describe how the product is designed to work.</p></article></div>${T.footerHTML()}`;
+  const blogPost = (p) => `<div class="sheet blogpost"><header class="pghead"><a class="back" href="#blog">← All posts</a><small>${p.tag} · Design note</small><h1>${p.t}</h1></header>
+    <article class="art">${p.body}<p class="sample">Tessel is in development. This note describes how the product is designed to work, not features that are live today.</p></article></div>${T.footerHTML()}`;
 
   T.view('blog', {
     chrome: 'site',
@@ -56,7 +56,7 @@
   });
 
   /* ------------------------------------------------------------------ legal */
-  const NOTE = '<p class="demo">Preview text. Tessel is a demonstration product, and this page is sample policy text, not a binding agreement.</p>';
+  const NOTE = '<p class="demo">Draft, not in effect. Tessel’s paid service has not launched, and this text has not been reviewed by a lawyer. What applies today is the note “Today” at the end of the Privacy Policy.</p>';
   const LEGAL = {
     terms: { t: 'Terms of Use', body: `
 <h3>1. Using Tessel</h3><p>Tessel gives you access to AI models served by independent providers through a single API, a web console and a local client. You must be old enough to form a binding contract where you live and must keep your account and API keys secure.</p>
@@ -72,7 +72,7 @@
 <h3>How we use data</h3><p>To run and secure the service, route requests, bill usage, prevent abuse and improve routing quality.</p>
 <h3>Sharing</h3><p>The provider that serves a request receives the (masked) request needed to answer it. We do not sell personal data.</p>
 <h3>Your choices</h3><p>You can export or delete your account data from Settings, and contact us with any privacy question.</p>
-<h3>In this preview</h3><p>Console data you create here (keys, activity, team, settings) is stored for your signed-in account in this page’s own storage, or in your browser when storage is not available.</p>` },
+<h3>Today</h3><p>Sign-in is handled by <a href="https://www.privy.io" target="_blank" rel="noopener">Privy</a>, which receives the email address or wallet address you sign in with, under <a href="https://www.privy.io/privacy-policy" target="_blank" rel="noopener">its privacy policy</a>. Console data you create (keys, activity, team, settings) stays in your own browser, under your account. The site uses no analytics or advertising cookies. Model prices come from the public models.dev catalog.</p>` },
     dpa: { t: 'Data Processing Addendum', body: `
 <h3>1. Scope</h3><p>This addendum applies when Tessel processes personal data on behalf of a customer under the Terms of Use.</p>
 <h3>2. Roles</h3><p>The customer is the controller; Tessel is the processor. Providers that serve requests act as sub-processors.</p>

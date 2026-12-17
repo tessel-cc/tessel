@@ -549,8 +549,10 @@
   };
 
   /* 08 — Receipts ----------------------------------------------------- */
-  const RC_MODELS = ['claude-sonnet-5.5', 'gpt-6.3-astra', 'kimi-k3', 'claude-haiku-5.5', 'gemini-4-carbon', 'glm-5.3-flash'];
-  const RC_PRICE = { 'claude-sonnet-5.5': 2.0, 'gpt-6.3-astra': 2.47, 'kimi-k3': 0.6, 'claude-haiku-5.5': 0.1, 'gemini-4-carbon': 3.98, 'glm-5.3-flash': 0.07 };
+  // example receipts, priced at each model's lowest public list price (assets/data/market.js)
+  const RC_SRC = (T.market && T.market.models.length ? T.market.models : [{ id: 'zai/glm-5.3', low: { in: 0.2 } }]).slice(0, 8);
+  const RC_MODELS = RC_SRC.map((m) => m.id.split('/').pop());
+  const RC_PRICE = Object.fromEntries(RC_SRC.map((m) => [m.id.split('/').pop(), m.low.in]));
   SCENES.receipt = {
     pitch: 0.55, spin: 0.2, zoom: 1.3, oy: 0.1, every: 3.1,
     init(S) {
@@ -560,7 +562,7 @@
     },
     add(S, settled) {
       const m = pick(RC_MODELS), tok = 300 + Math.floor(R() * 2600);
-      const d = { id: ++S.id, m, prov: 1 + Math.floor(R() * 9), tok, cost: (tok * RC_PRICE[m] * 0.82) / 1e6 };
+      const d = { id: ++S.id, m, prov: 1 + Math.floor(R() * 9), tok, cost: (tok * RC_PRICE[m]) / 1e6 };
       const live = S.sl.filter((s) => !s.out);
       const slab = { y: settled ? -1 + live.length * 0.15 : 2.8, vy: 0, x: 0, a: 1, d, lines: [0.35 + R() * 0.5, 0.25 + R() * 0.5, 0.3 + R() * 0.4] };
       S.sl.push(slab);

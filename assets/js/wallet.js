@@ -1,20 +1,22 @@
-/* Tessel — Connect wallet (Privy)
+/* Tessel — sign-in and Connect wallet, both through Privy.
    The Privy SDK is bundled in assets/vendor/privy/ and is loaded only when a
-   visitor clicks "Connect wallet", or on page load if they connected before.
-   Login is wallet-only: the visitor picks a wallet, connects and signs a short
-   message, and Privy keeps the session. Nothing here touches the site's own
-   sign-in or data. */
+   visitor signs in or clicks "Connect wallet", or on page load if they were
+   signed in before. One Privy session covers both: people sign in with a code
+   emailed by Privy or with a wallet, and can add a wallet later.
+   T.privy is the API the sign-in form (common.js) and the account layer
+   (live.js) use; this file also drives the wallet buttons and their menu. */
 (() => {
   const T = window.Tessel;
   const APP_ID = 'cmxrywruv009a0glbl8piznpc';
   const SRC = 'assets/vendor/privy/tessel-privy.js';
-  const KEY = 'tessel.wallet';
+  const KEY = 'tessel.wallet'; // set while a Privy session exists, so it is restored on the next visit
 
   let api = null;
   let loading = null;
-  let pending = false; // open the Privy modal as soon as it is ready
+  let pending = null;  // 'login' | 'link': open the wallet modal as soon as Privy is ready
   let seen = false;    // first ready state seen (no toast for a restored session)
-  let state = { ready: false, authenticated: false, address: null, wallet: '', chain: '' };
+  let state = { ready: false, authenticated: false, userId: null, email: null, address: null, wallet: '', chain: '' };
+  const subs = new Set();
 
   const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -22,6 +24,7 @@
   const CHAINS = { 'eip155:1': 'Ethereum', 'eip155:8453': 'Base', 'eip155:10': 'Optimism', 'eip155:42161': 'Arbitrum', 'eip155:137': 'Polygon', 'eip155:56': 'BNB Chain', 'eip155:11155111': 'Sepolia' };
   const label = (w) => NAMES[w] || (w ? w.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Wallet');
   const chainName = (c) => CHAINS[c] || (c ? 'Chain ' + c.replace(/^eip155:/, '') : '');
+  const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return null; };
 
   // the brand mark, with its colours written in, for the Privy modal header
   const logo = () => 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -30,13 +33,13 @@
   );
 
   const config = () => ({
-    loginMethods: ['wallet'],
+    loginMethods: ['email', 'wallet'],
     appearance: {
       theme: '#faf8f3',
       accentColor: '#2f6b4a',
       logo: logo(),
       landingHeader: 'Connect a wallet',
-      loginMessage: 'Pick a wallet to connect to Tessel.',
+      loginMessage: 'Pick a wallet to sign in to Tessel.',
       showWalletLoginFirst: true,
       walletChainType: 'ethereum-only',
       walletList: ['detected_ethereum_wallets', 'metamask', 'coinbase_wallet', 'rainbow', 'wallet_connect'],
@@ -66,51 +69,85 @@
   /* ---------- loading Privy ---------- */
   const fail = (why) => {
     loading = null;
-    pending = false;
+    pending = null;
     render();
     T.toast(why);
+  };
+  const FILE_MSG = 'Sign-in and wallets work on tessel.cc. Open the site there.';
+
+  const changed = (s) => {
+    const was = state;
+    state = s;
+    if (s.authenticated) mem(KEY, '1');
+    else if (s.ready) mem(KEY, null);
+    if (s.ready && pending) {
+      const what = pending;
+      pending = null;
+      if (what === 'link' && s.authenticated) api.linkWallet();
+      else if (!s.authenticated) api.login();
+    }
+    if (seen && s.address && s.address !== was.address) T.toast('Wallet connected: ' + short(s.address));
+    seen = s.ready || seen;
+    render();
+    if (s.ready && T.auth && T.auth.fromPrivy) T.auth.fromPrivy(s).catch(() => {});
+    subs.forEach((f) => { try { f(s); } catch (e) { /* keep going */ } });
   };
 
   const load = () => {
     if (loading) return loading;
-    if (location.protocol === 'file:') return Promise.reject(new Error('file'));
+    if (location.protocol === 'file:') return Promise.reject(new Error(FILE_MSG));
     render();
     loading = import(new URL(SRC, document.baseURI).href)
       .then((m) => {
-        api = m.start({
-          appId: APP_ID,
-          config: config(),
-          onChange: (s) => {
-            const was = state.authenticated;
-            state = s;
-            if (s.authenticated) localStorage.setItem(KEY, '1');
-            else if (s.ready) localStorage.removeItem(KEY);
-            if (s.ready && pending) { pending = false; api.login(); }
-            if (!was && s.authenticated && s.address && s.ready && seen) T.toast('Wallet connected: ' + short(s.address));
-            seen = s.ready || seen;
-            render();
-          },
-          onError: () => {},
-        });
+        api = m.start({ appId: APP_ID, config: config(), onChange: changed, onError: () => {} });
         return api;
       });
-    loading.catch(() => fail('The wallet module could not load here. Open tessel.cc to connect a wallet.'));
+    loading.catch(() => fail('Sign-in could not load here. Open tessel.cc to sign in.'));
     return loading;
   };
+
+  // resolves with Privy's state once it is ready (null after ms)
+  const ready = (ms = 20000) => new Promise((res, rej) => {
+    if (state.ready) return res(state);
+    load().catch((e) => rej(e));
+    const t = setTimeout(() => { subs.delete(f); res(null); }, ms);
+    const f = (s) => { if (s.ready) { clearTimeout(t); subs.delete(f); res(s); } };
+    subs.add(f);
+  });
+  const needReady = async () => {
+    const s = await ready();
+    if (!s) throw new Error('Sign-in is taking too long. Check your connection and try again.');
+    return s;
+  };
+
   const connect = () => {
-    if (state.ready && api) { api.login(); return; }
-    pending = true;
+    if (state.ready && api) { if (state.authenticated) api.linkWallet(); else api.login(); return; }
+    pending = state.authenticated ? 'link' : 'login';
     load().catch(() => {});
     render();
     // if Privy never answers (blocked network, wrong origin), give the button back
     setTimeout(() => { if (pending && !state.ready) fail('Wallet sign-in is taking too long. Check your connection and try again.'); }, 20000);
   };
 
-  const disconnect = async () => {
+  const signOut = async () => {
     closeMenu();
-    try { await api.logout(); } catch (e) { /* already gone */ }
-    localStorage.removeItem(KEY);
-    T.toast('Wallet disconnected');
+    if (T.auth && T.auth.signOut) await T.auth.signOut();
+    else if (api) await api.logout();
+    mem(KEY, null);
+    T.toast('Signed out');
+  };
+
+  T.privy = {
+    get state() { return { ...state }; },
+    on(f) { subs.add(f); return () => subs.delete(f); },
+    load,
+    remembered: () => !!mem(KEY) && location.protocol !== 'file:',
+    restore: (ms) => ready(ms).catch(() => null),
+    async sendCode(email) { await needReady(); return api.sendCode(email); },
+    async loginWithCode(code) { await needReady(); return api.loginWithCode(code); },
+    async loginWallet() { const s = await needReady(); return s.authenticated ? api.linkWallet() : api.login(); },
+    async logout() { if (!api) { mem(KEY, null); return; } await api.logout(); mem(KEY, null); },
+    fileMessage: FILE_MSG,
   };
 
   /* ---------- connected menu ---------- */
@@ -128,10 +165,12 @@
       <div class="whead">
         <small>Connected with ${esc(label(state.wallet))}${net ? ' · ' + esc(net) : ''}</small>
         <code>${esc(a)}</code>
+        ${state.email ? `<small>Signed in as ${esc(state.email)}</small>` : ''}
       </div>
       <button type="button" role="menuitem" data-w="copy">Copy address</button>
       <a role="menuitem" href="https://etherscan.io/address/${esc(a)}" target="_blank" rel="noopener">View on Etherscan <small>↗</small></a>
-      <button type="button" role="menuitem" data-w="out">Disconnect</button>`;
+      <a role="menuitem" href="#app-keys">Open console</a>
+      <button type="button" role="menuitem" data-w="out">Sign out</button>`;
     anchor = btn;
     const r = btn.getBoundingClientRect();
     menu.classList.add('open');
@@ -157,7 +196,7 @@
     const b = e.target.closest('[data-w]');
     if (!b) { if (e.target.closest('a')) closeMenu(); return; }
     if (b.dataset.w === 'copy') { T.copy(state.address, 'Address copied'); closeMenu(); }
-    if (b.dataset.w === 'out') disconnect();
+    if (b.dataset.w === 'out') signOut();
   });
 
   document.addEventListener('click', (e) => {
@@ -167,6 +206,7 @@
       e.stopPropagation();
       const nav = b.closest('.nav');
       if (b.closest('.menu') && nav) { nav.classList.remove('open'); const mb = nav.querySelector('.menu-btn'); mb && mb.setAttribute('aria-expanded', 'false'); }
+      if (location.protocol === 'file:') { T.toast(FILE_MSG); return; }
       if (state.authenticated && state.address) { if (menu.classList.contains('open') && anchor === b) closeMenu(); else openMenu(b); }
       else connect();
       return;
@@ -182,11 +222,5 @@
 
   render();
 
-  // a visitor who connected before gets their session back without a click
-  if (localStorage.getItem(KEY) && location.protocol !== 'file:') {
-    const go = () => load().catch(() => {});
-    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
-  }
-
-  T.wallet = { connect, disconnect, get state() { return { ...state }; } };
+  T.wallet = { connect, disconnect: signOut, get state() { return { ...state }; } };
 })();

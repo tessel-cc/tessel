@@ -1,4 +1,5 @@
-# Publishes the site to GitHub Pages (tessel.cc) on every push to main.
+# Publishes the site to GitHub Pages (tessel.cc) on every push to main, and
+# once an hour so the model prices follow the public price lists.
 # Only the site itself is deployed: index.html, CNAME and assets/.
 # README media (docs/), brand files and scripts stay in the repository.
 name: Deploy site
@@ -6,6 +7,8 @@ name: Deploy site
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +31,11 @@ jobs:
 
       - uses: actions/configure-pages@v6
 
+      # Model prices come from the models.dev catalog (MIT). If it can't be
+      # reached, the snapshot committed in assets/data/ is deployed instead.
+      - name: Refresh model prices
+        run: python3 scripts/build_market.py || echo "::warning::models.dev not reachable, deploying the committed price snapshot"
+
       - name: Collect the site files
         run: |
           mkdir -p _site
@@ -42,6 +50,10 @@ jobs:
           v="${GITHUB_SHA::7}"
           sed -i -E "s#(href|src)=\"(assets/[^\"?]+\.(css|js))\"#\1=\"\2?v=$v\"#g" _site/index.html
           grep -c "?v=$v" _site/index.html
+          # the price data changes without a commit: tag it with its own hash
+          h=$(python3 -c "import json; print(json.load(open('assets/data/market.json'))['hash'])")
+          sed -i "s#assets/data/market.js?v=$v#assets/data/market.js?v=$v-$h#" _site/index.html
+          grep -c "market.js?v=$v-$h" _site/index.html
 
       - uses: actions/upload-pages-artifact@v5
         with:

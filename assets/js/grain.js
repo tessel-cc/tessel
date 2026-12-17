@@ -1,5 +1,5 @@
 /* Tessel — "Grain" research article view (#grain, #grain-<section>).
-   Every figure on this page is illustrative sample data for the preview. */
+   Every figure on this page is illustrative sample data. Grain is not released yet. */
 (function () {
   'use strict';
   const T = window.Tessel;
@@ -135,8 +135,8 @@
   <article class="art">
     <p class="lead" id="s-introduction">We’re introducing Grain, Tessel’s 128 MB privacy model for coding agents. It runs on your own machine and finds credentials almost as reliably as a frontier cloud model.</p>
     <p>Grain lives inside the Tessel client, between your coding agent and whichever inference provider serves the request. Before anything leaves your machine, Tessel swaps sensitive values for placeholders such as <code>⟦MASK:92c9|PASSWORD⟧</code>, keeps the code around them readable, and puts the originals back locally when the reply arrives.</p>
-    <p>Across five credential test sets, Grain landed one high-severity credential short of the frontier model and led every other local detector on mean F1. It ships today in Tessel together with deterministic rules and a local fingerprint vault.</p>
-    <p class="sample">All benchmark figures, detector names and examples on this page are illustrative sample data for the Tessel preview.</p>
+    <p>Across five credential test sets, Grain landed one high-severity credential short of the frontier model and led every other local detector on mean F1. It is planned to ship in the Tessel client together with deterministic rules and a local fingerprint vault.</p>
+    <p class="sample">Grain is in development and not released. All benchmark figures, detector names and examples on this page are illustrative targets, not measured results.</p>
 
     <h2 id="s-performance">Performance and speed</h2>
     <p>Grain is the only local detector inside the frontier-class zone next to the cloud model, and it is quick enough to check every agent turn.</p>
@@ -305,7 +305,7 @@
     <p>This post opens our series on Distilled Intelligence. Next we’ll cover the rules and fingerprint vault in detail, the next Grain training pass, defences against injected commands in model replies, and how we verify that a provider serves the model it claims.</p>
     <div class="notes">
       <details><summary>Notes</summary><ol>
-        <li>All numbers, detector names, test-set names and examples on this page are illustrative sample data created for the Tessel preview. They are not measurements of any real product.</li>
+        <li>All numbers, detector names, test-set names and examples on this page are illustrative sample data written to explain Grain. They are not measurements of any real product.</li>
         <li>“Found” counts a credential when at least 90% of its non-space characters are masked. Precision counts masks that land on labelled sensitive values.</li>
         <li>Mean F1 weights each test set equally. Per-set results are shown in the tabs above each chart.</li>
         <li>The frontier model was given a general secret-detection prompt with no task-specific examples.</li>
@@ -317,7 +317,7 @@
     <canvas class="cmap" aria-hidden="true"></canvas>
     <h2 class="say">Run Grain locally <em>with any AI provider.</em></h2>
     <div class="acts">
-      <a class="btn dark" href="#app-keys">Get API key <i>→</i></a>
+      <a class="btn dark" href="#app-keys">Get early access <i>→</i></a>
       <a class="btn line" href="#docs">Read the docs</a>
     </div>
   </section></div>

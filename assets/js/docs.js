@@ -287,7 +287,7 @@ ${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "messa
       const list = p.kind === 'provider' ? ALL.filter((x) => x.kind === 'provider') : ALL.filter((x) => x.kind === 'user');
       const i = list.indexOf(p), prev = list[i - 1], next = list[i + 1];
       const art = $('.doc', root);
-      art.innerHTML = `<div class="doc-tools"><button class="b ghost" type="button" data-copy-md>${T.icon('copy')}Copy Markdown</button></div><h1>${p.h1}</h1><p class="lead">${p.lead}</p>${p.html}
+      art.innerHTML = `<div class="doc-tools"><button class="b ghost" type="button" data-copy-md>${T.icon('copy')}Copy Markdown</button></div><h1>${p.h1}</h1><p class="lead">${p.lead}</p><p class="dsoon"><span class="soon">In development</span> The Tessel API and client are not open yet. These docs describe how they will work. Model prices on the <a href="#app-models">Models</a> page are live.</p>${p.html}
         <nav class="pager" aria-label="Pages">${prev ? `<a href="#${prev.href}"><small>Previous</small><b>${prev.title}</b></a>` : ''}${next ? `<a class="next" href="#${next.href}"><small>Next</small><b>${next.title}</b></a>` : ''}</nav>`;
       $$('h2[id], h3[id]', art).forEach((h) => { h.insertAdjacentHTML('beforeend', `<a class="hash" href="#docs-${p.id}-${h.id}" aria-label="Link to this section">#</a>`); });
       const hs = $$('h2[id]', art);

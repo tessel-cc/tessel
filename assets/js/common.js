@@ -32,6 +32,11 @@
   T.utcTime = (t, sec = false) => new Date(t).toLocaleTimeString('en-GB', { ...UTC, hour: '2-digit', minute: '2-digit', ...(sec ? { second: '2-digit' } : {}) }) + ' UTC';
   T.utcStamp = (t, sec = false) => new Date(t).toLocaleDateString('en-GB', { ...UTC, day: 'numeric', month: 'short' }) + ' ' + T.utcTime(t, sec);
 
+  /* ---------- market data: assets/data/market.js, built from models.dev by scripts/build_market.py ---------- */
+  T.market = window.TESSEL_MARKET || null;
+  T.marketAsOf = () => (T.market ? T.utcDate(T.market.fetched) + ', ' + T.utcTime(T.market.fetched) : '');
+  T.marketModel = (id) => (T.market ? T.market.models.find((m) => m.id === id) : null);
+
   T.NAME = 'Tessel';
   T.logoHTML = () => `<span class="logo">${T.MARK}<b>Tessel</b></span>`;
   document.querySelectorAll('[data-logo]').forEach((el) => (el.innerHTML = T.logoHTML()));
@@ -260,33 +265,24 @@
   T.ICON_G = ICON_G;
   T.ICON_GH = ICON_GH;
 
+  const ICON_WALLET = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.2"/><circle cx="16" cy="13.5" r="1.2" fill="currentColor" stroke="none"/></svg>';
   T.authFormHTML = (opts = {}) => `
     ${opts.title === false ? '' : `<h2 id="auth-title">Sign in or create an account</h2>`}
-    <p class="sub">New to Tessel? Continue with Google, GitHub or email and we’ll create your account.</p>
-    <button type="button" class="oauth" data-oauth="Google">${ICON_G}<span>Continue with Google</span></button>
-    <button type="button" class="oauth" data-oauth="GitHub">${ICON_GH}<span>Continue with GitHub</span></button>
+    <p class="sub">New to Tessel? Sign in with your email or a wallet and we’ll create your account.</p>
+    <button type="button" class="oauth" data-wallet-login>${ICON_WALLET}<span>Continue with a wallet</span></button>
     <div class="or">or</div>
-    <div class="seg" role="tablist" aria-label="Sign-in method">
-      <span class="thumb"></span>
-      <button type="button" role="tab" aria-selected="true" data-mode="code">Email code</button>
-      <button type="button" role="tab" aria-selected="false" data-mode="password">Password</button>
-    </div>
     <form novalidate>
       <label for="${opts.id || 'au'}-email">Email address</label>
       <input id="${opts.id || 'au'}-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
-      <div data-pw hidden>
-        <label for="${opts.id || 'au'}-pw">Password</label>
-        <input id="${opts.id || 'au'}-pw" type="password" name="password" placeholder="Your password" autocomplete="current-password">
-      </div>
       <div data-code hidden>
         <label for="${opts.id || 'au'}-code">6-digit code</label>
         <input id="${opts.id || 'au'}-code" inputmode="numeric" maxlength="6" name="code" placeholder="123456" autocomplete="one-time-code">
       </div>
-      <button class="go" type="submit" disabled>Continue with email</button>
+      <button class="go" type="submit" disabled>Email me a code</button>
     </form>
-    <button type="button" class="passkey" data-passkey>Sign in with a passkey</button>
+    <button type="button" class="passkey" data-restart hidden>Use a different email or send a new code</button>
     <p class="note" aria-live="polite"></p>
-    <p class="terms">By continuing, you agree to the <a href="#terms">Terms of Use</a> and the <a href="#privacy">Privacy Policy</a>.</p>`;
+    <p class="terms">Sign-in is handled by <a href="https://www.privy.io" target="_blank" rel="noopener">Privy</a>. By continuing, you agree to the <a href="#terms">Terms of Use</a> and the <a href="#privacy">Privacy Policy</a>.</p>`;
 
   /* Inside Claude the viewer is already signed in: Tessel uses that account. */
   T.liveAuthHTML = (opts = {}) => {
@@ -303,7 +299,7 @@
   T.renderAuth = (root, opts = {}, onDone) => {
     const live = T.live && T.live.mode === 'live';
     if (!live) {
-      root.innerHTML = T.authFormHTML(opts) + (T.live && T.live.mode === 'local' ? '<p class="note local">Local preview: sign-in and your console stay in this browser. Email codes are not sent here; any 6 digits work.</p>' : '');
+      root.innerHTML = T.authFormHTML(opts);
       return T.wireAuthForm(root, onDone);
     }
     root.innerHTML = T.liveAuthHTML(opts);
@@ -328,85 +324,95 @@
   };
 
   T.wireAuthForm = (root, onDone) => {
-    const seg = root.querySelector('.seg');
-    const thumb = seg.querySelector('.thumb');
-    const tabs = [...seg.querySelectorAll('button')];
     const form = root.querySelector('form');
     const email = form.querySelector('input[type=email]');
-    const pwBox = form.querySelector('[data-pw]');
     const codeBox = form.querySelector('[data-code]');
     const go = form.querySelector('.go');
     const note = root.querySelector('.note');
-    let mode = 'code', stage = 'email';
-    const placeThumb = () => {
-      const i = tabs.findIndex((t) => t.dataset.mode === mode);
-      const w = (seg.clientWidth - 6) / tabs.length;
-      thumb.style.width = w + 'px';
-      thumb.style.transform = `translateX(${i * w}px)`;
-    };
+    const restart = root.querySelector('[data-restart]');
+    const walletBtn = root.querySelector('[data-wallet-login]');
+    let stage = 'email', busy = false;
     const valid = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
-    const sync = () => {
-      if (stage === 'code') go.disabled = !/^\d{6}$/.test(form.code.value.trim());
-      else if (mode === 'password') go.disabled = !(valid() && form.password.value.length >= 6);
-      else go.disabled = !valid();
+    const sync = () => { go.disabled = busy || (stage === 'code' ? !/^\d{6}$/.test(form.code.value.trim()) : !valid()); };
+    const why = (e) => {
+      const m = String((e && (e.message || e.error)) || '').replace(/\s+/g, ' ').trim();
+      return m && m.length < 160 ? m : '';
     };
-    tabs.forEach((t) =>
-      t.addEventListener('click', () => {
-        mode = t.dataset.mode;
-        stage = 'email';
-        tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
-        pwBox.hidden = mode !== 'password';
-        codeBox.hidden = true;
-        go.textContent = mode === 'password' ? 'Sign in' : 'Continue with email';
-        note.textContent = '';
-        placeThumb();
-        sync();
-      })
-    );
+    const done = () => {
+      note.textContent = 'Signed in. Opening your console…';
+      setTimeout(() => (onDone ? onDone() : T.go ? T.go('app-keys') : (location.hash = 'app-keys')), 450);
+    };
+    const reset = () => {
+      stage = 'email'; busy = false;
+      codeBox.hidden = true; form.code.value = '';
+      email.readOnly = false; restart.hidden = true;
+      go.textContent = 'Email me a code';
+      note.textContent = '';
+      sync(); email.focus();
+    };
     form.addEventListener('input', sync);
-    const finish = (how) => {
-      const who = email.value.trim();
-      note.textContent = 'Signing you in…';
-      Promise.resolve(T.auth ? T.auth.signIn({ email: who, via: how }) : null)
-        .then(() => {
-          note.textContent = 'Signed in. Opening your console…';
-          setTimeout(() => (onDone ? onDone() : T.go ? T.go('app-keys') : (location.hash = 'app-keys')), 450);
-        })
-        .catch(() => { note.textContent = 'We could not save your account just now. Please try again.'; });
-    };
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (go.disabled) return;
-      if (mode === 'code' && stage === 'email') {
-        stage = 'code';
-        codeBox.hidden = false;
-        go.textContent = 'Verify code';
-        email.readOnly = true;
-        note.textContent = `Codes are not emailed in this preview. Enter any 6 digits to continue as ${email.value.trim()}.`;
-        form.code.focus();
-        sync();
+      if (!T.privy) { note.textContent = 'Sign-in is not available on this page.'; return; }
+      if (location.protocol === 'file:') { note.textContent = T.privy.fileMessage; return; }
+      busy = true; sync();
+      if (stage === 'email') {
+        const who = email.value.trim();
+        note.textContent = 'Sending a code…';
+        try {
+          await T.privy.sendCode(who);
+          stage = 'code';
+          codeBox.hidden = false;
+          email.readOnly = true;
+          restart.hidden = false;
+          go.textContent = 'Verify code';
+          note.textContent = `We emailed a 6-digit code to ${who}. It can take a minute; check your spam folder too.`;
+          busy = false; sync();
+          form.code.focus();
+        } catch (err) {
+          busy = false; sync();
+          note.textContent = 'We couldn’t send a code. ' + (why(err) || 'Check the address and try again.');
+        }
         return;
       }
-      finish('email');
+      note.textContent = 'Checking the code…';
+      try {
+        await T.privy.loginWithCode(form.code.value.trim());
+        if (await T.auth.wait(15000)) done();
+        else { busy = false; sync(); note.textContent = 'You’re signed in, but your console didn’t open. Reload the page.'; }
+      } catch (err) {
+        busy = false; sync();
+        note.textContent = 'That code didn’t work. ' + (why(err) || 'Check it and try again, or send a new one.');
+        form.code.select();
+      }
     });
-    root.querySelectorAll('[data-oauth]').forEach((b) => b.addEventListener('click', () => {
-      if (!T.live || T.live.mode !== 'live') { note.textContent = `${b.textContent.trim().replace(/^Continue with /, '')} sign-in is not connected in this preview. Use your email instead.`; return; }
-      finish(b.dataset.oauth);
-    }));
-    root.querySelector('[data-passkey]').addEventListener('click', () => {
-      note.textContent = 'No passkey is registered on this device yet. Sign in with email first, then add one in Settings.';
+    restart.addEventListener('click', reset);
+    walletBtn.addEventListener('click', async () => {
+      if (!T.privy) { note.textContent = 'Sign-in is not available on this page.'; return; }
+      if (location.protocol === 'file:') { note.textContent = T.privy.fileMessage; return; }
+      note.textContent = 'Opening your wallet options…';
+      walletBtn.disabled = true;
+      try {
+        await T.privy.loginWallet();
+        note.textContent = 'Pick a wallet and sign the message to continue.';
+        if (await T.auth.wait(180000)) done();
+        else note.textContent = '';
+      } catch (err) {
+        note.textContent = why(err) || 'The wallet sign-in didn’t finish. Try again.';
+      }
+      walletBtn.disabled = false;
     });
-    requestAnimationFrame(placeThumb);
-    window.addEventListener('resize', placeThumb);
-    return { placeThumb, focus: () => email.focus() };
+    return { placeThumb() {}, focus: () => email.focus() };
   };
 
   /* overlay */
   const auth = document.querySelector('.auth');
   if (auth) {
     const box = auth.querySelector('.auth-form');
-    let ctl = T.renderAuth(box, { id: 'ov' });
-    if (T.live) T.live.on(() => { if (!auth.classList.contains('open')) ctl = T.renderAuth(box, { id: 'ov' }); });
+    const signedIn = () => { close(); T.go ? T.go('app-keys') : (location.hash = 'app-keys'); };
+    let ctl = T.renderAuth(box, { id: 'ov' }, signedIn);
+    if (T.live) T.live.on(() => { if (!auth.classList.contains('open')) ctl = T.renderAuth(box, { id: 'ov' }, signedIn); });
     let signal = null, lastFocus = null, prevHash = '';
     const open = () => {
       lastFocus = document.activeElement;
