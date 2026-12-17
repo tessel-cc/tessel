@@ -10,12 +10,26 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 
 [tessel.cc](https://tessel.cc) · [X @usetesselcc](https://x.com/usetesselcc) · [Docs](https://tessel.cc/#docs) · [Grain](https://tessel.cc/#grain) · [Console](https://tessel.cc/#app-models)
 
-<img src="docs/media/gif/hero.gif" width="760" alt="The Tessel hero: a large dome of small dots in 3D standing on rings of dots, with green requests arcing over it from one provider to another and a counter of routed requests below">
+<img src="docs/media/gif/hero.gif" width="760" alt="The Tessel hero: a large dome of small dots in 3D standing on rings of dots, with green arcs between points on it and a card below with the number of public price offers">
 
 </div>
 
 > [!NOTE]
-> **This is a product preview.** The site is a complete, working front end for Tessel: landing page, Grain, docs, console, provider area, blog, legal pages, sign-in and a Connect wallet button. The market itself is simulated in the browser. Prices, providers, counts and receipts are examples, not live market data, and there is no inference API behind `api.tessel.cc` yet.
+> **Tessel is in development.** Some of it is live today and most of it is not built yet. The site says which is which: anything not built yet carries an **In development** label.
+>
+> **Live today**
+> - **Model prices.** Each provider's public list price for 16 models, from the [models.dev](https://models.dev) catalog, refreshed every hour.
+> - **Sign-in.** An email code or a wallet, run by [Privy](https://privy.io).
+> - **The console.** Your keys, activity, team and settings, saved in your browser under your account.
+> - **The Status page**, with checks that run in your browser.
+>
+> **In development**
+> - The inference API at `api.tessel.cc`, and routing between providers.
+> - Receipts, hidden model tests and the confidential (TEE) gateway.
+> - Payments and credits.
+> - The Tessel client, Grain, and the provider network.
+>
+> Scenes, figures and examples in the parts marked *In development* are illustrations of how Tessel will work, not measurements.
 
 ---
 
@@ -27,24 +41,25 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 4. [Ten features in 3D](#ten-features-in-3d)
 5. [The other pages](#the-other-pages)
 6. [On a phone](#on-a-phone)
-7. [Connect wallet (Privy)](#connect-wallet-privy)
-8. [Where data lives](#where-data-lives)
-9. [Design](#design)
-10. [How the code is put together](#how-the-code-is-put-together)
-11. [Accessibility and motion](#accessibility-and-motion)
-12. [Project structure](#project-structure)
-13. [Run it locally](#run-it-locally)
-14. [Build a single file](#build-a-single-file)
-15. [Deploy to tessel.cc (GitHub Pages)](#deploy-to-tesselcc-github-pages)
-16. [Brand assets for X](#brand-assets-for-x)
-17. [Media index](#media-index)
-18. [Credits and licences](#credits-and-licences)
+7. [Model prices (models.dev)](#model-prices-modelsdev)
+8. [Sign-in and wallet (Privy)](#sign-in-and-wallet-privy)
+9. [Where data lives](#where-data-lives)
+10. [Design](#design)
+11. [How the code is put together](#how-the-code-is-put-together)
+12. [Accessibility and motion](#accessibility-and-motion)
+13. [Project structure](#project-structure)
+14. [Run it locally](#run-it-locally)
+15. [Build a single file](#build-a-single-file)
+16. [Deploy to tessel.cc (GitHub Pages)](#deploy-to-tesselcc-github-pages)
+17. [Brand assets for X](#brand-assets-for-x)
+18. [Media index](#media-index)
+19. [Credits and licences](#credits-and-licences)
 
 ---
 
 ## What Tessel is
 
-Tessel is a marketplace and a single API for AI model inference.
+Tessel is being built as a marketplace and a single API for AI model inference. This is the plan:
 
 - **One key, every model.** You call frontier and open models through the OpenAI, Anthropic and Google Gemini APIs you already use. Point your SDK at `https://api.tessel.cc/v1` and pick a model.
 - **Providers compete.** Independent providers set their own price for each model. Tessel routes each session to the provider that best fits your priority: lowest price, fastest tokens, highest success rate, or a balance of all three.
@@ -52,7 +67,7 @@ Tessel is a marketplace and a single API for AI model inference.
 - **Proof, not promises.** Hidden test prompts check that every provider serves the real, full-precision model. Every request leaves a receipt: the model and provider that served it, the tests it passed and exactly what you paid.
 - **Distilled Intelligence.** Distillation makes strong models small enough for many providers to serve. The less trust you need, the more providers can compete, and the cheaper inference gets.
 
-The site explains all of this, lets you try each idea in a live 3D scene, and includes the console, docs and provider tools that a real launch would ship with.
+The site explains the plan and lets you try each idea in a 3D scene. The parts that are live today are real: model prices from public lists, sign-in and the console.
 
 ---
 
@@ -101,12 +116,12 @@ The landing page is one long page with a fixed header. Every link in the header 
 
 <img src="docs/media/screens/01-hero.png" alt="Hero section: the headline 'The open market for AI inference.', a short line of copy, the dotted dome and the routed-requests counter">
 
-The headline, one sentence about what Tessel does, the 3D dome and a live counter. Under the dome:
+The headline, one sentence about what Tessel does, a short note on what works today (with a link to the *What works today* answer in the FAQ), the 3D dome and a card with the number of public price offers in the catalog. Under the dome:
 
 - two short columns introduce **The open market** and **Distilled intelligence**,
-- **Get API key** and **Become a provider**,
-- a receipt lookup (*Have a request ID? See its receipt.*). Try `4b9e02c7d1fa`: the page scrolls to the receipt section and opens that receipt,
-- four figures: 9 frontier models on one key, 5 checks on every request, $5 trial credits, $0 setup or subscription,
+- **Get early access** and **Become a provider**,
+- a receipt lookup. Receipts come with the API, so it opens the example receipt: try `4b9e02c7d1fa` and the page scrolls to the receipt section,
+- four figures, all from the price data: the number of models priced from public lists, the number of providers compared, 1 hour between price updates and $0 to sign up,
 - two logo links: **X** ([@usetesselcc](https://x.com/usetesselcc)) and **GitHub** (this repository).
 
 ### 2. One key for everything you buy from AI
@@ -136,9 +151,11 @@ Four starting points, each with a link to the right guide: no API key yet, alrea
 </tr>
 </table>
 
-*Choose your model and set your priorities.* Pick a model from the chips (Claude, GPT, Gemini, GLM and Kimi models). The order book lists that model's provider offers, cheapest eligible first, with the vendor's official price at the top, and marks the offer that starts the session. Prices move all the time and the list re-sorts itself. The globe below shows the same offers where their providers are, each with its price, and draws a line from you to the provider that wins.
+This section uses **real list prices**. Pick a model from the chips (GLM 5.3, DeepSeek V4 Pro, Kimi K3 and MiniMax M3). The board shows up to four offers for it: the two cheapest providers, the model maker's own price, and one provider that charges more than the maker. Each row says whether it is *at or under the maker's price*, *the maker's price*, or *above* it; offers above the maker's price can't win and are struck through. The cheapest eligible offer is marked *lowest*, with how far below the maker's price it is. The foot of the board names the source (models.dev) and the time of the last update, in UTC.
 
-Three short notes close the section: **Any model** on one key, **Your priorities** (route on price, speed, reliability or a balance, with sticky sessions so caches keep working) and **Never more than list** (you never pay more than the vendor's official rate). [Full section video (MP4)](docs/media/video/market.mp4).
+The globe shows the same offers with their prices. Its pins are illustrative: the catalog does not say where each provider's servers are.
+
+Three short notes close the section: **Any model**, **Your priorities** (routing on price, speed, reliability or a balance, when the API opens) and **Never more than list** (you will never pay more than the maker's official rate). [Full section video (MP4)](docs/media/video/market.mp4).
 
 ### 5. Privacy and security
 
@@ -166,17 +183,17 @@ The tabs advance on their own and a progress line shows the time left. Click any
 
 A receipt shows what you sent, what the provider received (with secrets masked), the model you asked for, the provider that served it, the tests it passed and the charge. Below it, a flow diagram replays the life of a request: mask → route → check → receipt. The receipt lookup in the hero opens a receipt here. All times are shown in UTC.
 
-### 7. Ten features, running live
+### 7. Ten features, shown in 3D
 
 <img src="docs/media/screens/07-features.png" alt="A grid of ten feature cards, each with a 3D scene, a title, a short description, an action button and a link">
 
-Ten cards, each with its own interactive 3D scene. See [Ten features in 3D](#ten-features-in-3d) below.
+Marked *In development*. Ten cards, each with its own interactive 3D scene that shows how a planned feature will work. See [Ten features in 3D](#ten-features-in-3d) below.
 
 ### 8. Developers: connect in one step
 
 <img src="docs/media/screens/08-developers.png" alt="Four ways to connect: The Tessel client, OpenAI-compatible API, Let your agent do it, Add an upstream; and a banner for GPU owners">
 
-Four ways in, each with a command or snippet you can copy:
+Marked *In development*. Four ways in, each with a command or snippet you can copy once the API and the client are out. Until then the install command is shown but not live: its button explains that the installer is not published yet.
 
 - **The Tessel client** (macOS and Linux): `curl -fsSL https://tessel.cc/install.sh | sh`
 - **OpenAI-compatible API**: base URL `https://api.tessel.cc/v1`
@@ -189,14 +206,14 @@ A banner at the end invites GPU owners to become providers.
 
 <img src="docs/media/screens/09-models-and-code.png" alt="A table of nine models with official price, price on Tessel and the saving; and a code panel showing the three changed lines">
 
-The model table puts each vendor's official price next to the lowest live offer on Tessel and shows the saving as a bar. The code panel shows the switch in Python, TypeScript and curl. The three lines that change (base URL, key and model) are highlighted.
+The model table uses the real price data: for nine models it shows the maker's own input price (or *Open weights* when the maker sells no API), the lowest public list price and who lists it, and how far below the maker's price that is, as a bar. Its foot names models.dev and the time of the last update. The code panel shows the switch in Python, TypeScript and curl. The three lines that change (base URL, key and model) are highlighted.
 
 ### 10. Pay, provide and who it is for
 
 <img src="docs/media/screens/10-pay-provide-who.png" alt="Top up once, spend on any model; Your GPUs on an open market, with a 5 percent fee; Who it's for: three cards">
 
-- **Top up once. Spend on any model.** Prepaid credits, pay only for what works, hard caps per key.
-- **Your GPUs, on an open market.** Register a node, set your price, pass the tests. Tessel keeps a 5% market fee.
+- **Top up once. Spend on any model.** *In development.* Prepaid credits, pay only for what works, hard caps per key.
+- **Your GPUs, on an open market.** *In development.* Register a node, set your price, pass the tests. Tessel plans to keep a 5% market fee.
 - **Who it's for.** People who build apps, people who run agents, and people who have GPUs.
 
 ### 11. Questions, briefly · Intelligence must never be rationed
@@ -205,7 +222,7 @@ The model table puts each vendor's official price next to the lowest live offer 
 
 <img src="docs/media/gif/close.gif" width="680" alt="The closing panel: a flat dotted world map with green requests travelling between cities">
 
-Six short answers, then the closing line over a flat dotted world map where requests travel between cities.
+Short answers, starting with **What works today?** (open by default, with the lists of what is live and what is in development), then the closing line over a flat dotted world map.
 
 ### 12. Footer
 
@@ -217,7 +234,7 @@ Product, Developers, Company and Legal links. **Contact** opens a small menu tha
 
 ## Ten features in 3D
 
-Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Click the scene, or the button, to run it again.** A line of live output under the description reports what just happened.
+Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Click the scene, or the button, to run it again.** A line of output under the description reports what just happened. The features are in development: the scenes illustrate how they will work, and the receipts scene uses real list prices to work out its charges.
 
 <table>
 <tr>
@@ -321,7 +338,7 @@ The site is a single page with hash routes, so every page below has its own link
 
 <img src="docs/media/gif/grain.gif" width="680" alt="The Grain page intro animation">
 
-Grain is the small model in the Tessel client that finds and masks secrets on your machine. The page reads like a launch post, with live figures along the way: *A new standard*, *Performance and speed*, *How Grain works*, *Opening the inference market*, *Evaluations* (F1 across five credential test sets, with a tab per set), *How we built Grain*, *Where Grain outperformed other local detectors*, *Toward stronger privacy*, *Availability* and *Run Grain locally*. [Video (MP4)](docs/media/video/grain.mp4).
+Grain is the small model planned for the Tessel client, to find and mask secrets on your machine. It is in development and not released, and every figure on the page is illustrative. The page reads like a launch post: *A new standard*, *Performance and speed*, *How Grain works*, *Opening the inference market*, *Evaluations* (F1 across five credential test sets, with a tab per set), *How we built Grain*, *Where Grain outperformed other local detectors*, *Toward stronger privacy*, *Availability* and *Run Grain locally*. [Video (MP4)](docs/media/video/grain.mp4).
 
 ### Docs · [`#docs`](https://tessel.cc/#docs)
 
@@ -332,7 +349,7 @@ Grain is the small model in the Tessel client that finds and masks secrets on yo
 </tr>
 </table>
 
-Two sets of guides, **User Docs** and **Provider Docs**, with search, an *On this page* index and a **Copy Markdown** button on every page.
+Two sets of guides, **User Docs** and **Provider Docs**, with search, an *On this page* index and a **Copy Markdown** button on every page. Each page opens with a note that the API and the client are not open yet, so the docs describe how they will work.
 
 - **User Docs:** Overview, Quickstart, Install & Launch, Local Privacy Protection, Smart Provider Routing, AI Coding Tools & Agents, SDK & Multi-Protocol API, Local Gateways, Errors, Pricing & Billing, Privacy, Security & Model Authenticity, Model Metrics & Request Logs.
 - **Provider Docs:** Provider overview, Requirements, Run a node, Pricing & payouts, Model tests.
@@ -346,13 +363,17 @@ Two sets of guides, **User Docs** and **Provider Docs**, with search, an *On thi
 </tr>
 </table>
 
-The developer console has **Models**, **Compare**, **Playground**, **Activity**, **Credits**, **API keys**, **Team**, **Settings** and **Status**, plus a command menu (`⌘K` / `Ctrl+K`) and light, system and dark themes. You can create and revoke keys, add credits, invite teammates, export activity as CSV and see spend for the last 14 days. All times in the console are shown in UTC.
+The developer console has **Models**, **Compare**, **Playground**, **Activity**, **Credits**, **API keys**, **Team**, **Settings** and **Status**, plus a command menu (`⌘K` / `Ctrl+K`) and light, system and dark themes. All times in the console are shown in UTC.
+
+- **Models** is live: the same price data as the landing page, with each model's context length, the maker's input price, the lowest list price, how far below the maker that is, the number of providers and who is cheapest. Filter by closed or open-weights models; click a model for every provider's input, output and cache-read prices.
+- **Status** checks, in your browser, that the price data loads and how old it is, that sign-in is reachable and that console data can be saved. A second table lists each part of Tessel as *Live* or *In development*.
+- Everything else (keys, activity, credits, team, nodes) is saved in your browser under your account, and a banner on every console page says that the API is not open yet, so none of it is used for real requests. Test credits are not money.
 
 ### Provider area · [`#provide-setup`](https://tessel.cc/#provide-setup)
 
 <img src="docs/media/screens/26-provider-setup.png" alt="Provider setup: a four-step form for node details, models and prices, installing the agent, and review">
 
-Register a node in four steps (node details, models and prices, install the agent, review), then follow it under **Nodes** and **Earnings**.
+Register a node in four steps (node details, models and prices, install the agent, review), then follow it under **Nodes** and **Earnings**. The node agent is not published yet, so a node is saved as *waiting for its agent*.
 
 ### Blog, legal and sign-in
 
@@ -363,9 +384,9 @@ Register a node in four steps (node details, models and prices, install the agen
 <td width="33%"><img src="docs/media/screens/29-signin.png" alt="Sign-in page: the dotted dome on the left and the sign-in form on the right"></td>
 </tr>
 <tr>
-<td><a href="https://tessel.cc/#blog"><code>#blog</code></a>: five posts, from <i>Introducing Grain</i> to <i>A receipt for every request</i></td>
-<td><a href="https://tessel.cc/#terms"><code>#terms</code></a>, <a href="https://tessel.cc/#privacy"><code>#privacy</code></a>, <a href="https://tessel.cc/#dpa"><code>#dpa</code></a>: sample policy text</td>
-<td><a href="https://tessel.cc/#signin"><code>#signin</code></a>: Google, GitHub, email code, password or passkey</td>
+<td><a href="https://tessel.cc/#blog"><code>#blog</code></a>: five design notes, from <i>Introducing Grain</i> to <i>A receipt for every request</i></td>
+<td><a href="https://tessel.cc/#terms"><code>#terms</code></a>, <a href="https://tessel.cc/#privacy"><code>#privacy</code></a>, <a href="https://tessel.cc/#dpa"><code>#dpa</code></a>: drafts, not in effect and not reviewed by a lawyer</td>
+<td><a href="https://tessel.cc/#signin"><code>#signin</code></a>: a wallet, or a code sent to your email (Privy)</td>
 </tr>
 </table>
 
@@ -387,34 +408,68 @@ Register a node in four steps (node details, models and prices, install the agen
 </tr>
 </table>
 
-Below 960 px the header becomes a logo, **Get API key** and a menu button. The menu holds every section, **Sign in** and **Connect wallet**. Feature cards stack in one column. The privacy tab pills scroll sideways and keep the active pill in view. There is no sideways scrolling anywhere else on the page.
+Below 960 px the header becomes a logo, **Early access** and a menu button. The menu holds every section, **Sign in** and **Connect wallet**. Feature cards stack in one column. The privacy tab pills scroll sideways and keep the active pill in view. There is no sideways scrolling anywhere else on the page.
 
 ---
 
-## Connect wallet (Privy)
+## Model prices (models.dev)
 
-The header has a **Connect wallet** button, and the phone menu has the same button. It uses [Privy](https://privy.io) for wallet sign-in.
+Every price on the site comes from [models.dev](https://models.dev), an open catalog of AI models and what each provider charges for them (MIT licence). Nothing is made up and nothing is scraped from a provider's site.
+
+| | |
+|---|---|
+| Source | `https://models.dev/api.json` |
+| Builder | [`scripts/build_market.py`](scripts/build_market.py) (Python 3, standard library only) |
+| Output | [`assets/data/market.js`](assets/data/market.js) (loaded by the page) and [`assets/data/market.json`](assets/data/market.json) (the same data, for anyone) |
+| Refresh | Every hour, by the Pages workflow, before each deploy |
+| Licence | [`assets/data/models-dev-LICENSE.txt`](assets/data/models-dev-LICENSE.txt) |
+
+**What the builder does.**
+
+1. Downloads the catalog (or reads a saved copy with `--from api.json`).
+2. Keeps only first-party APIs and hosting providers on an allowlist, such as the model makers, Google Vertex AI, Amazon Bedrock, Microsoft Azure, Together, Fireworks, DeepInfra, Groq and Cerebras. Routers and resellers, and free plans listed at $0, are left out, so every price is something you could actually buy.
+3. Matches each provider's model IDs to one of 16 models (Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss and Gemma), keeps each provider's cheapest listing per model and sorts offers by input price. The model maker wins a tie.
+4. For closed models, only the maker and the big clouds that resell them count, because nobody else can serve them.
+5. Writes the price per million input and output tokens, cache-read prices where listed, context length, the maker's own price, the lowest offer, totals for the hero, a short hash of the data and the time it was fetched (UTC).
+6. Refuses to write anything if fewer than 6 models match, so a broken download never replaces good data.
+
+Run it yourself:
+
+```bash
+python3 scripts/build_market.py
+```
+
+It prints a summary such as `16 models, 166 offers from 42 providers (catalog: 1359 offers, 50 providers)`.
+
+**Why not OpenRouter?** OpenRouter's terms do not allow using its service to build a competing service or copying its data with scripts. Tessel would be a competitor, so it uses models.dev instead.
+
+---
+
+## Sign-in and wallet (Privy)
+
+Sign-in is real. It uses [Privy](https://privy.io): a visitor signs in with a code sent to their email, or with an Ethereum wallet, and Privy creates their account on the first sign-in.
 
 | | |
 |---|---|
 | Privy app ID | `cmxrywruv009a0glbl8piznpc` (a public client ID, safe in front-end code) |
-| Login method | Wallet only, Ethereum wallets |
+| Login methods | Email code, Ethereum wallet |
 | Wallets offered | Detected browser wallets, MetaMask, Coinbase Wallet, Rainbow, WalletConnect |
 | Look | Cream modal (`#faf8f3`), green accent (`#2f6b4a`), the Tessel mark as its logo |
-| Code | [`assets/js/wallet.js`](assets/js/wallet.js) (site side), [`scripts/privy/entry.js`](scripts/privy/entry.js) (Privy bridge) |
+| Code | [`assets/js/wallet.js`](assets/js/wallet.js) (site side), [`scripts/privy/entry.js`](scripts/privy/entry.js) (Privy bridge), the sign-in form in [`assets/js/common.js`](assets/js/common.js) |
 | Bundle | [`assets/vendor/privy/`](assets/vendor/privy) (React 18.3.1 and `@privy-io/react-auth` 3.53.1, built with esbuild) |
 
-**How it behaves.**
+**The sign-in form** (`#signin`, and the overlay from **Sign in**) has two ways in:
 
-1. Nothing from Privy loads with the page. The first click on **Connect wallet** loads the bundle (about 90 small files, fetched in parallel), mounts Privy in a hidden React root and opens the Privy modal. The button reads *Opening…* while that happens.
-2. The visitor picks a wallet, connects and signs a short message. Privy keeps the session.
-3. The button turns into a pill with a green dot and the short address, for example `0x8A3f…1D2e`. Clicking it opens a menu with the full address, the wallet and chain, **Copy address**, **View on Etherscan** and **Disconnect**. Escape closes the menu.
-4. A visitor who connected before gets their session back on the next visit, without a click: `localStorage['tessel.wallet']` tells the page to load Privy quietly once the page is idle.
-5. If the bundle cannot load (no network, or the single-file build), the button comes back and a short notice explains why.
+1. **Email.** Type an address and press **Email me a code**. Privy emails a 6-digit code; type it in and you are signed in. A wrong code is refused, and Privy allows a few tries per code. **Use a different email or send a new code** starts over.
+2. **Continue with a wallet.** Opens Privy's wallet modal. Pick a wallet, connect and sign a short message.
 
-The wallet is separate from the site's own sign-in. Nothing about the wallet is sent anywhere except to Privy.
+After sign-in the console opens. Signing in with a wallet while already signed in with email links the wallet to the same account.
 
-**Privy dashboard settings.** Under *Allowed domains*, list `https://tessel.cc` and `https://www.tessel.cc`. Add `http://localhost:8765` while testing locally.
+**Connect wallet** in the header (and in the phone menu) uses the same Privy session. When you are signed in it becomes a pill with a green dot and the short address, for example `0x8A3f…1D2e`. Its menu shows who you are signed in as, the full address, **Copy address**, **View on Etherscan**, **Open console** and **Sign out**.
+
+**Loading.** Nothing from Privy loads with the page, unless you signed in before. The first click on **Email me a code**, **Continue with a wallet** or **Connect wallet** loads the bundle (small files, fetched in parallel). A visitor who signed in before gets their session back on the next visit without a click.
+
+**Privy dashboard settings.** *Login methods*: email and external wallets. *Allowed domains*: `https://tessel.cc` and `https://www.tessel.cc`. Privy refuses any other origin, including `localhost`; to test sign-in locally, add `http://localhost:8765` for a while and remove it again afterwards. Every real sign-in creates a user in the Privy dashboard.
 
 **Rebuild the bundle** after changing `scripts/privy/entry.js` or upgrading Privy:
 
@@ -422,7 +477,7 @@ The wallet is separate from the site's own sign-in. Nothing about the wallet is 
 cd scripts/privy && npm ci && npm run build
 ```
 
-The build writes a fresh `assets/vendor/privy/` (entry `tessel-privy.js`). Commit the whole folder.
+The build writes a fresh `assets/vendor/privy/` (entry `tessel-privy.js`). Remove the old chunk files and commit the whole folder.
 
 ---
 
@@ -430,14 +485,16 @@ The build writes a fresh `assets/vendor/privy/` (entry `tessel-privy.js`). Commi
 
 The site has a small data layer, [`assets/js/live.js`](assets/js/live.js), that runs in one of two modes.
 
-| | Local preview (tessel.cc, localhost) | Inside Claude (the published artifact) |
+| | On tessel.cc | Inside Claude (the artifact) |
 |---|---|---|
-| Sign-in | Any email; any 6-digit code works | The viewer's Claude account |
-| Console data | `localStorage` in this browser only (`tessel.acct`, `tessel.list.*`) | A database, private to each person |
-| Playground and Compare replies | Not connected on this site yet | Real model replies |
+| Sign-in | Privy: an email code or a wallet | The viewer's Claude account |
+| Console data | `localStorage` in this browser, under the signed-in Privy user (`tessel.u.<user id>.acct`, `tessel.u.<user id>.list.*`) | A database, private to each person |
+| Playground and Compare replies | Not connected: they open with the Tessel API | Real model replies |
 | Docs translation | English only | Live translation |
 
-Other keys in `localStorage`: `tessel.theme` (light, system or dark), `tessel.session`, `tessel.signedout` and `tessel.wallet`. Clearing site data resets everything. Nothing is sent to a Tessel server, because there is none yet.
+Two people who sign in on the same browser see separate consoles. Other keys in `localStorage`: `tessel.theme` (light, system or dark), `tessel.session`, `tessel.signedout` and `tessel.wallet` (a flag that you signed in before). Clearing site data resets everything.
+
+**What leaves your browser.** Your email address or wallet address goes to Privy, which runs sign-in. The page fetches its price data from tessel.cc itself. There are no analytics, and there is no Tessel server yet, so console data is not sent anywhere.
 
 ---
 
@@ -488,7 +545,8 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 | [`assets/js/docs.js`](assets/js/docs.js) | The docs: content, sidebar, search, *On this page* and Copy Markdown. |
 | [`assets/js/console.js`](assets/js/console.js) | The console and the provider area. |
 | [`assets/js/pages.js`](assets/js/pages.js) | Blog and legal pages. |
-| [`assets/js/wallet.js`](assets/js/wallet.js) | Connect wallet (Privy). |
+| [`assets/js/wallet.js`](assets/js/wallet.js) | Privy: sign-in, Connect wallet and the account menu. |
+| [`assets/data/market.js`](assets/data/market.js) | Price data, written by [`scripts/build_market.py`](scripts/build_market.py). Read through `T.market`. |
 
 **Routes.**
 
@@ -526,9 +584,12 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 │   ├── css/                    base · landing · shell (console/docs) · grain
 │   ├── js/                     common · live · shell · features · geo · landing
 │   │                           grain · docs · console · pages · wallet
-│   ├── data/land.js            world land bitmap for the dotted maps
+│   ├── data/
+│   │   ├── land.js             world land bitmap for the dotted maps
+│   │   ├── market.js / .json   model prices from models.dev (generated)
+│   │   └── models-dev-LICENSE.txt
 │   ├── fonts/                  Geist, Geist Mono, Instrument Serif + OFL licences
-│   └── vendor/privy/           Privy wallet bundle (built, loaded on demand)
+│   └── vendor/privy/           Privy bundle for sign-in and wallet (built, loaded on demand)
 ├── brand/
 │   ├── hero-3d-preview.png
 │   └── x/                      X avatars, headers and previews
@@ -537,6 +598,7 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 │   ├── video/                  full MP4 recordings
 │   └── screens/                screenshots (desktop and phone)
 └── scripts/
+    ├── build_market.py         fetches model prices from models.dev
     ├── build_single.py         builds dist/tessel.html (+ --zip)
     └── privy/                  source and lockfile for the Privy bundle
 ```
@@ -551,7 +613,7 @@ Any static file server works. With Python:
 python3 -m http.server 8765
 ```
 
-Then open <http://localhost:8765>. Opening `index.html` straight from disk also works for most of the site, but Connect wallet needs a real `http(s)` origin.
+Then open <http://localhost:8765>. Opening `index.html` straight from disk also works for most of the site. Sign-in needs a real `http(s)` origin that is on the Privy app's allowed domains (see [Sign-in and wallet](#sign-in-and-wallet-privy)). To refresh the prices first, run `python3 scripts/build_market.py`.
 
 ---
 
@@ -561,8 +623,8 @@ Then open <http://localhost:8765>. Opening `index.html` straight from disk also 
 python3 scripts/build_single.py --zip
 ```
 
-- `dist/tessel.html`: the whole site in one file, about 730 KB. CSS, JavaScript and fonts are inlined, so it opens from disk with no network requests. Connect wallet is not included in this file.
-- `dist/tessel-site.zip`: `index.html` and the full `assets/` folder, wallet included. Unzip it and serve it from any static host.
+- `dist/tessel.html`: the whole site in one file, about 730 KB. CSS, JavaScript and fonts are inlined, so it opens from disk with no network requests. Sign-in and Connect wallet are not included in this file.
+- `dist/tessel-site.zip`: `index.html` and the full `assets/` folder, sign-in included. Unzip it and serve it from any static host.
 
 `dist/` is not committed.
 
@@ -588,7 +650,7 @@ The repository is ready for GitHub Pages: `CNAME` holds `tessel.cc` and `.nojeky
 
 Remove any other `A` record on `@`, such as the registrar's parking page.
 
-**2. Pages settings.** In *Settings → Pages*, set the source to **Deploy from a branch**, with `main` and `/ (root)`. Set the custom domain to `tessel.cc`, wait for the DNS check to pass, then tick **Enforce HTTPS**. `www.tessel.cc` redirects to `tessel.cc`.
+**2. Pages settings.** In *Settings → Pages*, set the source to **GitHub Actions**. Set the custom domain to `tessel.cc`, wait for the DNS check to pass, then tick **Enforce HTTPS**. `www.tessel.cc` redirects to `tessel.cc`.
 
 **3. Verify the domain (recommended).** In your GitHub account settings under *Pages*, add `tessel.cc`. GitHub shows a `TXT` record named `_github-pages-challenge-tessel-cc`. Add it at the registrar. Once verified, no other GitHub account can publish to the domain.
 
@@ -638,11 +700,11 @@ Every recording was made in Chromium at 1440 × 900 (desktop) or as a Pixel 7 (p
 
 | Clip | GIF | MP4 | Length |
 |---|---|---|---|
-| Hero, desktop | [gif](docs/media/gif/hero.gif) | [mp4](docs/media/video/hero.mp4) | 11.6 s |
+| Hero, desktop | [gif](docs/media/gif/hero.gif) | [mp4](docs/media/video/hero.mp4) | 11.5 s |
 | Hero, phone | [gif](docs/media/gif/hero-mobile.gif) | [mp4](docs/media/video/hero-mobile.mp4) | 6.5 s |
-| Market (whole section) | [gif](docs/media/gif/market.gif) | [mp4](docs/media/video/market.mp4) | 16.3 s |
-| Market order book | [gif](docs/media/gif/market-board.gif) | [mp4](docs/media/video/market-board.mp4) | 16.3 s |
-| Market globe | [gif](docs/media/gif/market-globe.gif) | [mp4](docs/media/video/market-globe.mp4) | 16.3 s |
+| Market (whole section) | [gif](docs/media/gif/market.gif) | [mp4](docs/media/video/market.mp4) | 16.2 s |
+| Market order book | [gif](docs/media/gif/market-board.gif) | [mp4](docs/media/video/market-board.mp4) | 16.2 s |
+| Market globe | [gif](docs/media/gif/market-globe.gif) | [mp4](docs/media/video/market-globe.mp4) | 16.2 s |
 | Privacy tabs | [gif](docs/media/gif/privacy.gif) | [mp4](docs/media/video/privacy.mp4) | 12.2 s |
 | Receipt and request flow | [gif](docs/media/gif/receipt.gif) | [mp4](docs/media/video/receipt.mp4) | 14.5 s |
 | 01 Smart routing | [gif](docs/media/gif/feature-01-route.gif) | [mp4](docs/media/video/feature-01-route.mp4) | 6.9 s |
@@ -665,7 +727,8 @@ Every recording was made in Chromium at 1440 × 900 (desktop) or as a Pixel 7 (p
 
 - **Fonts.** [Geist and Geist Mono](https://vercel.com/font) © 2023 Vercel, in collaboration with basement.studio. [Instrument Serif](https://github.com/Instrument/instrument-serif) © 2022 The Instrument Serif Project Authors. All three are under the SIL Open Font License 1.1. See [`assets/fonts/Geist-OFL.txt`](assets/fonts/Geist-OFL.txt) and [`assets/fonts/InstrumentSerif-OFL.txt`](assets/fonts/InstrumentSerif-OFL.txt).
 - **Map data.** The land bitmap behind the dotted globe and map is derived from [Natural Earth](https://www.naturalearthdata.com) 1:50m (public domain) via world-atlas.
-- **Wallet sign-in.** [Privy](https://privy.io) (`@privy-io/react-auth`) and [React](https://react.dev), bundled with [esbuild](https://esbuild.github.io). Their licences ship with the packages listed in [`scripts/privy/package-lock.json`](scripts/privy/package-lock.json).
-- **Model names** in the market and console are used only to show prices side by side. They belong to their owners.
+- **Model prices.** From [models.dev](https://models.dev), MIT licence, Copyright (c) 2025 models.dev. The full licence is in [`assets/data/models-dev-LICENSE.txt`](assets/data/models-dev-LICENSE.txt). Prices are each provider's public list price and can be out of date by up to an hour, or longer if the catalog is behind.
+- **Sign-in.** [Privy](https://privy.io) (`@privy-io/react-auth`) and [React](https://react.dev), bundled with [esbuild](https://esbuild.github.io). Their licences ship with the packages listed in [`scripts/privy/package-lock.json`](scripts/privy/package-lock.json).
+- **Model and provider names** in the market and console are used only to show prices side by side. They belong to their owners. Tessel is not affiliated with them.
 
 No licence has been chosen for the Tessel code, text and brand assets yet. Until one is added, all rights are reserved.
