@@ -1,0 +1,17 @@
+{
+  "name": "tessel-privy-bundle",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Builds assets/vendor/privy/: the Privy wallet SDK bundled for the static Tessel site.",
+  "scripts": {
+    "build": "rm -rf ../../assets/vendor/privy && esbuild entry.js --bundle --format=esm --splitting --minify --target=es2020 --outdir=../../assets/vendor/privy --entry-names=tessel-privy --chunk-names=c-[hash] --define:process.env.NODE_ENV='\"production\"' --define:global=globalThis --legal-comments=none --log-level=warning"
+  },
+  "dependencies": {
+    "@privy-io/react-auth": "3.53.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

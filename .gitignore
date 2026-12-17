@@ -1,0 +1,9 @@
+# build output (make it with: python3 scripts/build_single.py)
+dist/
+# editor and OS clutter
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+node_modules/

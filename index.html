@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" class="fluid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tessel — The open market for AI inference</title>
+  <meta name="claude:search" content="Tessel is a website for an open market for AI inference: one OpenAI-compatible API that routes each request to the cheapest trusted provider of the model you pick. Warm cream paper look with a thin serif, ink pills and a deep green accent. It has a 3D dotted-arc hero, a live routing board and dotted globe, a privacy and security walkthrough, request receipts, ten interactive 3D feature scenes, a model price table, developer docs, a research article on the Grain privacy model and a working console with API keys, credits, activity and a live model playground.">
+  <meta name="description" content="The open market for AI inference. Built on Distilled Intelligence. Access leading models through one API.">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta property="og:title" content="Tessel — The open market for AI inference">
+  <meta property="og:description" content="Built on Distilled Intelligence. Access leading models through one API.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3f0e8'/%3E%3Cg fill='%231b1a16'%3E%3Crect x='6' y='6' width='5.5' height='5.5' rx='1'/%3E%3Crect x='13.25' y='6' width='5.5' height='5.5' rx='1'/%3E%3Crect x='13.25' y='13.25' width='5.5' height='5.5' rx='1'/%3E%3Crect x='20.5' y='13.25' width='5.5' height='5.5' rx='1'/%3E%3Crect x='6' y='20.5' width='5.5' height='5.5' rx='1'/%3E%3Crect x='20.5' y='20.5' width='5.5' height='5.5' rx='1'/%3E%3C/g%3E%3Cg fill='%232f6b4a'%3E%3Crect x='20.5' y='6' width='5.5' height='5.5' rx='1'/%3E%3Crect x='6' y='13.25' width='5.5' height='5.5' rx='1'/%3E%3Crect x='13.25' y='20.5' width='5.5' height='5.5' rx='1'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
+  <link rel="stylesheet" href="assets/css/shell.css">
+  <link rel="stylesheet" href="assets/css/grain.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============================ HEADER ============================ -->
+<div class="navbar">
+  <nav class="nav" aria-label="Main navigation">
+    <a class="brand" href="#top" aria-label="Tessel, home"><span data-logo></span></a>
+    <div class="links">
+      <a href="#market">Market</a>
+      <a href="#security">Privacy &amp; Security</a>
+      <a href="#grain">Grain</a>
+      <a href="#developers">Developers</a>
+      <a href="#docs">Docs</a>
+    </div>
+    <div class="nav-end">
+      <a class="signin" href="#signin" data-signin>Sign in</a>
+      <button class="wbtn" type="button" data-wallet>Connect wallet</button>
+      <a class="btn dark" href="#app-keys">Get API key</a>
+      <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false">
+        <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14M5 12h14M5 16h14"/></svg>
+        <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7l10 10M17 7L7 17"/></svg>
+      </button>
+    </div>
+    <div class="menu">
+      <a href="#market">Market</a>
+      <a href="#security">Privacy &amp; Security</a>
+      <a href="#features">Features</a>
+      <a href="#grain">Grain</a>
+      <a href="#developers">Developers</a>
+      <a href="#docs">Docs</a>
+      <a href="#provide-setup">Become a provider</a>
+      <a href="#signin" data-signin>Sign in</a>
+      <button class="menu-wallet" type="button" data-wallet>Connect wallet</button>
+    </div>
+  </nav>
+</div>
+
+<div class="pg" id="main">
+  <div class="sheet">
+  <!-- ============================ HERO ============================ -->
+  <header class="hero wrap" id="top" data-hero>
+    <h1>The open market <em>for AI inference.</em></h1>
+    <p class="lede">Tessel sends every request to the provider that fits your priorities, keeps your prompts private and leaves a receipt you can check. Built on Distilled Intelligence.</p>
+    <figure class="arcs" aria-label="A dome of small dots in 3D, standing on rings of dots. Green requests arc over the dome from one provider to another and each one that lands adds to the counter below. Drag to turn the dome, click to send a burst of requests.">
+      <canvas id="arcs"></canvas>
+      <figcaption class="hstat">
+        <span class="hs-top"><span class="hs-l"><i></i>Routed last hour</span><span class="hs-r">preview · median <b id="hsPrice">$0.41</b>/M</span></span>
+        <span class="hs-n"><b id="hsCount">468</b> requests</span>
+      </figcaption>
+    </figure>
+    <div class="duo">
+      <div><h3><i></i>The open market</h3><p>Providers set their own prices for every model. Tessel finds the best offer for your priorities, one session at a time.</p></div>
+      <div><h3><i class="g"></i>Distilled intelligence</h3><p>Grain masks secrets on your machine and a confidential gateway hides the rest, so you need less trust to pay less.</p></div>
+    </div>
+    <div class="acts center">
+      <a class="btn dark" href="#app-keys">Get API key <i>→</i></a>
+      <a class="btn line" href="#provide-setup">Become a provider</a>
+    </div>
+    <form class="lookup" id="lookup" autocomplete="off">
+      <label for="lookupId">Have a request ID? See its receipt.</label>
+      <div class="lk-row">
+        <input id="lookupId" name="id" placeholder="Request ID, like 4b9e02c7d1fa" spellcheck="false" inputmode="text">
+        <button class="btn line" type="submit">Look it up</button>
+      </div>
+    </form>
+    <ul class="hstats" aria-label="Tessel at a glance">
+      <li><b>9</b> frontier models, one key</li>
+      <li><b>5</b> checks on every request</li>
+      <li><b>$5</b> trial credits</li>
+      <li><b>$0</b> setup or subscription</li>
+    </ul>
+  </header>
+
+  <!-- ============================ ONE KEY ============================ -->
+  <section class="blk wrap acct" id="statement" aria-label="What Tessel does" data-reveal>
+    <h2 class="h2">One key for everything you buy from AI.</h2>
+    <div class="quad">
+      <div><h3>Buy</h3><p>Leading models on one OpenAI-compatible key. Providers compete on price, and your priority decides who wins.</p></div>
+      <div><h3>Protect</h3><p>Secrets are masked before they leave your machine. Contents pass through a confidential gateway. Providers never see who you are.</p></div>
+      <div><h3>Verify</h3><p>Hidden test prompts check every provider for swapped, quantized or downgraded models. Failures are removed and refunded.</p></div>
+      <div><h3>Prove</h3><p>Every request leaves a receipt: the provider that served it, the tests it passed and exactly what you paid.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================ START ============================ -->
+  <section class="blk wrap starts" aria-label="Get started" data-reveal>
+    <h2 class="h2 narrow">Start from where you are today.</h2>
+    <div class="cards2">
+      <article class="card sc"><h3>No API key yet</h3><p>Create a key, add credits and send your first request in about two minutes.</p><a href="#docs-quickstart">Start with the quickstart</a></article>
+      <article class="card sc"><h3>Already on an OpenAI SDK</h3><p>Change the base URL and the key. Your code, tools and streaming stay as they are.</p><a href="#docs-sdk">See the SDK guide</a></article>
+      <article class="card sc"><h3>Using a coding agent</h3><p>Paste one prompt and your agent sets Tessel up as its model provider.</p><a href="#docs-agents">Set up your agent</a></article>
+      <article class="card sc"><h3>Behind a local gateway</h3><p>Add Tessel as an upstream in LiteLLM and other gateways you already run.</p><a href="#docs-gateways">Add an upstream</a></article>
+    </div>
+  </section>
+
+  <!-- ============================ MARKET ============================ -->
+  <section class="blk wrap market" id="market" aria-label="Market">
+    <div class="split" data-reveal>
+      <div class="copy">
+        <h2 class="h2">Buy on your terms.</h2>
+        <p class="lede">Choose your model and set your priorities. Tessel checks every eligible offer and starts the session with the best one.</p>
+        <div class="acts">
+          <a class="btn dark" href="#app-models">Browse models</a>
+          <a class="btn line" href="#docs-routing-modes">See how routing works</a>
+        </div>
+      </div>
+      <figure class="card board" id="board">
+        <div class="bbar"><span class="mono">tessel/route</span><span class="live"><i></i>Live · price routing</span></div>
+        <div class="tabs chips" role="tablist" aria-label="Models"><i class="thumb"></i></div>
+        <figcaption class="bhead">
+          <span class="bt">Input price, per 1M tokens</span>
+          <span class="off">Official price <b id="official">$0.10</b></span>
+        </figcaption>
+        <ol class="offers" id="offers" aria-label="Offers for this model, cheapest eligible first"></ol>
+        <p class="bfoot">Offers are checked for health and model tests before they can win. Preview data.</p>
+      </figure>
+    </div>
+    <figure class="card gcard globe" data-reveal>
+      <figcaption class="ghead"><i class="lg" id="gLogo"></i><span id="gName">GPT-6 Luna</span><small>Where the offers are</small></figcaption>
+      <div class="gstage">
+        <canvas id="globe" aria-label="A globe with offers for the chosen model where their providers are, each with its price, and a line from you to the provider that wins the session."></canvas>
+        <div class="gtags" id="gTags"></div>
+      </div>
+    </figure>
+    <div class="rules3" data-reveal>
+      <div><h3>Any model</h3><p>Claude, GPT, Gemini, GLM and Kimi models on one key, with the official price shown beside every offer.</p><a href="#app-models">Models</a></div>
+      <div><h3>Your priorities</h3><p>Route on price, speed, reliability or a balance of all three. Sessions stay with one provider so caches keep working.</p><a href="#docs-routing">Routing</a></div>
+      <div><h3>Never more than list</h3><p>You pay the price of the provider that served the request, never more than the vendor’s official rate.</p><a href="#docs-pricing">Pricing</a></div>
+    </div>
+  </section>
+
+  <!-- ============================ PRIVACY & SECURITY ============================ -->
+  <section class="blk wrap trust" id="security" aria-label="Privacy and security">
+    <div class="split top" data-reveal>
+      <div class="copy">
+        <h2 class="h2">Distillation opens the market. <em>The less trust you need, the more providers can compete.</em></h2>
+        <ol class="plist" id="pnav"></ol>
+        <div class="acts">
+          <a class="btn dark" href="#docs-privacy-security">Read the whitepaper</a>
+          <a class="btn line" href="#grain">Meet Grain</a>
+        </div>
+      </div>
+      <figure class="card stage" id="stage">
+        <div class="parts" id="parts"></div>
+        <p class="sfoot"><span id="sfootL">Before</span><span class="srail"><i id="srail"></i></span><span>After</span></p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================ RECEIPT ============================ -->
+  <section class="blk wrap rec" id="record" aria-label="Receipt">
+    <div class="split" data-reveal>
+      <div class="copy">
+        <h2 class="h2">See behind the API: <em>a receipt for every request.</em></h2>
+        <p class="lede">Review what providers received, how they were tested and what you paid. Receipts hold totals and checks, never your prompts or replies.</p>
+        <ul class="rows">
+          <li><span>each request</span><p>A receipt with the provider, its test results and the price.</p></li>
+          <li><span>every hour</span><p>Providers are re-tested with hidden prompts.</p></li>
+          <li><span>each session</span><p>Failovers and retries are logged, never charged twice.</p></li>
+          <li><span>any time</span><p>Export receipts from Activity or the API.</p></li>
+        </ul>
+        <div class="acts">
+          <a class="btn dark" href="#app-activity">Open activity</a>
+          <a class="btn line" href="#docs-metrics">How receipts work</a>
+        </div>
+      </div>
+      <div class="card stile">
+        <div class="stat" id="stat">
+          <div class="shead">
+            <span class="sbt"><svg class="sic" viewBox="0 0 20 20" aria-hidden="true"></svg><span class="stitle" id="stitle">Sending request…</span></span>
+            <span class="smeta" id="smeta">4b9e02c7d1fa · 17 Dec 2026 09:41:07 UTC</span>
+          </div>
+          <ol class="slist" id="slist"></ol>
+        </div>
+      </div>
+    </div>
+    <div class="rpair" id="rec" data-reveal>
+      <figure class="card mapt" aria-label="One request's journey: the Tessel client masks the API key and swaps the name and email, Tessel hides the account; the clean request goes to Provider A, which passed its model tests, rather than Provider B, which costs more, or Provider G, which failed a health check; the reply comes back checked.">
+        <ol class="msteps" id="msteps"><li>Request</li><li>Mask</li><li>Route</li><li>Check</li><li>Receipt</li></ol>
+        <div class="mapview"><svg class="map" id="flow" viewBox="0 0 1000 600" aria-hidden="true"></svg></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================ FEATURES ============================ -->
+  <section class="blk wrap fx-feats" id="features" aria-label="Features">
+    <div data-reveal>
+      <h2 class="h2">Ten features, running live. <em>Drag a scene to turn it in 3D, click it to run it again.</em></h2>
+    </div>
+    <div class="fx-grid" id="fx-grid"></div>
+  </section>
+
+  <!-- ============================ DEVELOPERS ============================ -->
+  <section class="blk wrap dev" id="developers" aria-label="Developers">
+    <h2 class="h2 narrow" data-reveal>Connect in one step.</h2>
+    <div class="cards2 conn" data-reveal>
+      <article class="card cc">
+        <small>macOS · Linux</small>
+        <h3>The Tessel client</h3>
+        <p>Masks secrets locally with Grain, verifies the gateway on every connection and launches your coding tools.</p>
+        <button class="cmd" type="button" data-copy="curl -fsSL https://tessel.cc/install.sh | sh">curl -fsSL https://tessel.cc/install.sh | sh</button>
+      </article>
+      <article class="card cc">
+        <small>Any OpenAI SDK</small>
+        <h3>OpenAI-compatible API</h3>
+        <p>Point your SDK at Tessel and use your Tessel key. Messages and Responses protocols work too.</p>
+        <button class="cmd" type="button" data-copy="https://api.tessel.cc/v1">https://api.tessel.cc/v1</button>
+      </article>
+      <article class="card cc agent">
+        <div class="ahead"><small>Claude Code, Codex and other agents</small>
+          <div class="tabs xs" role="tablist" aria-label="Agent prompt" id="agentTabs"><i class="thumb"></i><button type="button" role="tab" aria-selected="true">Set up</button><button type="button" role="tab" aria-selected="false">Clean up</button></div>
+        </div>
+        <h3>Let your agent do it</h3>
+        <div class="prompt" id="prompt" tabindex="0" role="button" aria-label="Copy prompt">
+          <p id="promptText"></p>
+          <button class="pcopy" id="copyPrompt" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 3.5v-.4A1.6 1.6 0 0 0 8.9 1.5H3.1a1.6 1.6 0 0 0-1.6 1.6v5.8a1.6 1.6 0 0 0 1.6 1.6h.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>Copy prompt</span></button>
+        </div>
+      </article>
+      <article class="card cc">
+        <small>LiteLLM and other gateways</small>
+        <h3>Add an upstream</h3>
+        <p>Keep your gateway. Add Tessel as one more upstream with your key.</p>
+        <button class="cmd" type="button" data-copy="model: openai/anthropic/claude-haiku-5.5&#10;api_base: https://api.tessel.cc/v1">api_base: https://api.tessel.cc/v1</button>
+      </article>
+    </div>
+    <aside class="banner" data-reveal>
+      <div><b>Have GPUs and a model to serve?</b><p>Sell inference on Tessel. Set your price, pass the tests and get matched with buyers. Tessel keeps a 5% market fee.</p></div>
+      <div class="acts"><a class="btn dark" href="#provide-setup">Become a provider</a><a class="btn line" href="#docs-p-overview">How it works</a></div>
+    </aside>
+
+    <div class="models" data-reveal>
+      <h2 class="h2">Every model, one key.</h2>
+      <p class="lede">The vendor’s official price beside the lowest live offer on Tessel. No subscription, no minimum.</p>
+      <div class="card mtable">
+        <table>
+          <thead><tr><th>Model</th><th>Official input / 1M</th><th>On Tessel, from</th><th>Saving</th></tr></thead>
+          <tbody id="mrows"></tbody>
+        </table>
+        <p class="mfoot"><span id="mcount">9 models · one key</span><span>Input prices per million tokens. Offers change all the time. Preview data.</span></p>
+      </div>
+    </div>
+
+    <div class="split code-split" data-reveal>
+      <div class="copy">
+        <h2 class="h2">The whole switch is three lines.</h2>
+        <p class="lede">Keep your SDK and your code. Point it at Tessel, use your Tessel key and pick any model on the market.</p>
+        <div class="acts">
+          <a class="btn dark" href="#app-keys">Get a key</a>
+          <a class="btn line" href="#docs">Read the docs</a>
+        </div>
+      </div>
+      <div class="code">
+        <div class="cbar"><div class="tabs sm" role="tablist" aria-label="Languages" id="langTabs"><i class="thumb"></i></div>
+          <button class="pcopy" id="copyCode" type="button"><span>Copy</span></button></div>
+        <pre class="pre" id="pre"></pre>
+        <p class="cfoot">3 lines changed</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PAY ============================ -->
+  <section class="blk wrap pay" aria-label="Paying for inference" data-reveal>
+    <h2 class="h2 narrow">Top up once. Spend on any model.</h2>
+    <div class="rules3">
+      <div><small>Credits</small><h4>Prepaid, by card</h4><p>Add credits in the Console. New accounts start with $5 in trial credits.</p></div>
+      <div><small>Protection</small><h4>Pay only for what works</h4><p>Failed requests are not charged. Requests that fail a model check are refunded automatically.</p></div>
+      <div><small>Limits</small><h4>Hard caps per key</h4><p>Set a spending limit on each key, and see every charge in Activity.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================ PROVIDERS ============================ -->
+  <section class="blk wrap prov" id="provide" aria-label="Providers">
+    <div class="split" data-reveal>
+      <div class="copy">
+        <h2 class="h2">Your GPUs, on an open market.</h2>
+        <p class="lede">Register a node with the models you serve and your prices. Pass the model tests, and sessions route to you whenever you are the best offer for a buyer’s priorities.</p>
+        <div class="acts">
+          <a class="btn dark" href="#provide-setup">Become a provider <i>→</i></a>
+          <a class="btn line" href="#docs-p-overview">Provider docs</a>
+        </div>
+      </div>
+      <div class="card fee">
+        <small>Market fee</small>
+        <p class="big">5%</p>
+        <p>of what your nodes earn. Payouts settle weekly.</p>
+        <ul>
+          <li><span>01</span>Set your own price per model</li>
+          <li><span>02</span>Pass fingerprint and health tests</li>
+          <li><span>03</span>Get matched with buyers automatically</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ WHO ============================ -->
+  <section class="blk wrap who" aria-label="Who it is for" data-reveal>
+    <h2 class="h2 narrow">Who it’s for.</h2>
+    <div class="cards3">
+      <article class="card wc"><h3>You build apps</h3><p>One OpenAI-compatible key for leading models, priced by an open market.</p><a href="#app-keys">Get a key</a></article>
+      <article class="card wc"><h3>You run agents</h3><p>Long sessions stay on one provider, fail over cleanly, and every tool call is scanned.</p><a href="#docs-agents">Set up your agent</a></article>
+      <article class="card wc"><h3>You have GPUs</h3><p>List your models and your price. Tessel brings the buyers and the receipts.</p><a href="#provide-setup">Become a provider</a></article>
+    </div>
+  </section>
+
+  <!-- ============================ FAQ ============================ -->
+  <section class="blk wrap faq" id="questions" data-reveal>
+    <h2 class="h2">Questions, briefly.</h2>
+    <ul>
+      <li><details><summary>Who can see my data?</summary><div class="ans">
+        <p>Confidential routing keeps your prompts and replies private from Tessel itself. Providers receive requests without your account details or IP address, and the Tessel client masks sensitive values before they leave your machine.</p>
+        <p class="faq-link"><a href="#docs-privacy-security">Learn more about privacy &amp; security <i>→</i></a></p></div></details></li>
+      <li><details><summary>How do I know I’m getting the model I paid for?</summary><div class="ans">
+        <p>Tessel continuously tests providers for model swaps, quantization and silent downgrades. Providers that fail are removed from routing.</p>
+        <p>The tests check how a model behaves, not its weights.</p></div></details></li>
+      <li><details><summary>Why is inference cheaper on Tessel?</summary><div class="ans">
+        <p>Tessel is an open market. Providers set their own prices, and Tessel finds the best offer for your priorities.</p>
+        <p>Buyers often overpay because they can’t trust cheaper providers. Distillation lowers the trust you need, so more providers can compete on price.</p></div></details></li>
+      <li><details><summary>How is a provider chosen?</summary><div class="ans">
+        <p>When a session starts, Tessel ranks eligible providers by price, speed and reliability, weighted by your priority settings. The session stays with that provider unless it fails.</p></div></details></li>
+      <li><details><summary>Can Tessel switch me to a different model if a provider fails?</summary><div class="ans">
+        <p>Only if you’ve listed fallback models.</p>
+        <p>Tessel first looks for another eligible provider of the model you chose. If none is available, it moves through your fallbacks in order. Otherwise it returns an error.</p></div></details></li>
+      <li><details><summary>Is there a subscription?</summary><div class="ans">
+        <p>No. Tessel is prepaid: add credits and pay per request. There is no setup fee and no minimum.</p></div></details></li>
+    </ul>
+  </section>
+
+  <!-- ============================ CLOSE ============================ -->
+  <section class="blk wrap close" id="close" aria-label="Get started" data-reveal>
+    <canvas class="cmap" id="cmap" aria-hidden="true"></canvas>
+    <h2 class="say">Intelligence must never be rationed.</h2>
+    <div class="acts center">
+      <a class="btn dark" href="#app-keys">Get API key <i>→</i></a>
+      <a class="btn line" href="#provide-setup">Become a provider</a>
+    </div>
+  </section>
+  </div>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="foot" id="foot">
+    <div class="ftop">
+      <div class="fbrand"><span data-logo></span><p>The open market for AI inference.</p><small>Built on Distilled Intelligence.</small></div>
+      <div class="cols">
+        <nav aria-label="Product"><h3>Product</h3><ul><li><a href="#market">Market</a></li><li><a href="#security">Privacy &amp; Security</a></li><li><a href="#features">Features</a></li><li><a href="#grain">Grain</a></li><li><a href="#app-models">Models</a></li></ul></nav>
+        <nav aria-label="Developers"><h3>Developers</h3><ul><li><a href="#docs">Docs</a></li><li><a href="#docs-quickstart">Quickstart</a></li><li><a href="#app-keys">API keys</a></li><li><a href="#app-status">Status</a></li></ul></nav>
+        <nav aria-label="Company"><h3>Company</h3><ul><li><a href="#blog">Blog</a></li><li><a href="#provide-setup">Become a provider</a></li><li><button type="button" data-contact>Contact</button></li><li><a href="https://x.com/usetesselcc" target="_blank" rel="noopener">X · @usetesselcc</a></li></ul></nav>
+        <nav aria-label="Legal"><h3>Legal</h3><ul><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#dpa">DPA</a></li></ul></nav>
+      </div>
+    </div>
+    <div class="base"><small>Tessel is a preview. Prices, counts and receipts on this site are examples, not live market data.</small><span class="cr">© <span data-year>2026</span> Tessel · tessel.cc</span></div>
+  </footer>
+</div>
+
+<!-- other pages (docs, console, Grain, blog, legal) are rendered here -->
+<div id="views"></div>
+
+<!-- ============================ SIGN-IN OVERLAY ============================ -->
+<div class="auth" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-hidden="true">
+  <div class="scene"><span data-logo></span><canvas aria-hidden="true"></canvas><p class="say">The open market <em>for AI inference.</em></p></div>
+  <div class="panel">
+    <button class="close" type="button">Close</button>
+    <div class="auth-form"></div>
+    <small class="copyright">© 2026 Tessel</small>
+  </div>
+</div>
+
+<script src="assets/data/land.js"></script>
+<script src="assets/js/geo.js"></script>
+<script src="assets/js/live.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/shell.js"></script>
+<script src="assets/js/features.js"></script>
+<script src="assets/js/landing.js"></script>
+<script src="assets/js/docs.js"></script>
+<script src="assets/js/console.js"></script>
+<script src="assets/js/grain.js"></script>
+<script src="assets/js/pages.js"></script>
+<script src="assets/js/wallet.js"></script>
+</body>
+</html>
