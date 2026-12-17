@@ -135,7 +135,7 @@ def build(cat):
                 continue  # closed weights: only the maker and the clouds can serve them
             pname = PROVIDERS[pid]
             if pname not in offers or o['in'] < offers[pname]['in']:
-                offers[pname] = {'p': pname, 'id': pid, **{k: o[k] for k in ('in', 'out', 'cache', 'ctx')}}
+                offers[pname] = {'p': pname, 'id': pid, 'mid': o['model'], **{k: o[k] for k in ('in', 'out', 'cache', 'ctx')}}
         if not offers:
             missing.append(mid)
             continue
@@ -153,7 +153,8 @@ def build(cat):
             'id': mid, 'name': name, 'v': glyph, 'maker': PROVIDERS[maker] if maker else None,
             'open': open_w, 'ctx': ctx, 'released': released, 'updated': updated,
             'official': official, 'low': {'p': low['p'], 'in': low['in'], 'out': low['out']},
-            'offers': [{k: v for k, v in o.items() if v is not None and k != 'id'} for o in rows],
+            # pid: the provider's models.dev id, mid: the model id in that provider's own API
+            'offers': [{('pid' if k == 'id' else k): v for k, v in o.items() if v is not None} for o in rows],
         })
 
     have = {m['id'] for m in models}

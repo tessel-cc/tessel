@@ -24,6 +24,7 @@
 <h2 id="documentation">Documentation</h2>
 <div class="cards">
 <a class="card" href="#docs-quickstart"><b>${T.icon('play')}Quickstart</b><span>Sign in, create an API key and send your first request in minutes.</span></a>
+<a class="card" href="#docs-byok"><b>${T.icon('key')}Bring Your Own Keys</b><span>Use your own provider keys; Tessel picks the cheapest one for each request.</span></a>
 <a class="card" href="#docs-install"><b>${T.icon('term')}Install &amp; Launch</b><span>Install the Tessel Client, connect your key and launch CLI tools cleanly.</span></a>
 <a class="card" href="#docs-local-privacy"><b>${T.icon('mask')}Local Privacy Protection</b><span>Masking and restoring, history scanning, your Privacy Vault and filter rules.</span></a>
 <a class="card" href="#docs-routing"><b>${T.icon('route')}Smart Provider Routing</b><span>How routing modes are chosen and how to read each session.</span></a>
@@ -38,10 +39,10 @@
       { id: 'quickstart', icon: 'play', title: 'Quickstart', h1: 'Quickstart',
         lead: 'Create an API key and send your first request through Tessel in about two minutes.',
         html: `<h2 id="account">1. Create an account</h2>
-<p>Open the <a href="#app-keys">Console</a> and sign in. New accounts start with <b>$5 in trial credits</b>, enough for thousands of small requests on the cheaper models.</p>
+<p>Open the <a href="#app-keys">Console</a> and sign in with an email code or a wallet. Until payments open, add your own provider keys on the same page: see <a href="#docs-byok">Bring Your Own Keys</a>.</p>
 <h2 id="key">2. Create an API key</h2>
 <p>In <a href="#app-keys">API keys</a>, choose <b>Create key</b>, give it a name and copy it. Keys are shown once; store yours in an environment variable:</p>
-${code('bash', 'export TESSEL_API_KEY="tsl-live-…"')}
+${code('bash', 'export TESSEL_API_KEY="tsl_…"')}
 <h2 id="first-request">3. Send a request</h2>
 <p>Tessel speaks the OpenAI Chat Completions API, so any OpenAI SDK works once you change the base URL:</p>
 ${code('python', `from openai import OpenAI
@@ -65,6 +66,38 @@ ${code('curl', `curl ${API}/v1/chat/completions \\
 <ul><li>Try models side by side in <a href="#app-compare">Compare</a> or chat in the <a href="#app-playground">Playground</a>.</li>
 <li>Install the <a href="#docs-install">Tessel Client</a> for local privacy masking.</li>
 <li>Set your routing priorities and fallbacks in <a href="#app-settings">Settings</a>.</li></ul>` },
+      { id: 'byok', icon: 'key', title: 'Bring Your Own Keys', h1: 'Bring Your Own Keys',
+        lead: 'The first part of the Tessel API: use your own provider keys, and Tessel sends each request to the cheapest provider you hold a key for.',
+        html: `<h2 id="how">How it works</h2>
+<ol class="steps"><li><b>Add your provider keys</b> in <a href="#app-keys">API keys</a>: DeepInfra, Groq, Z.AI, Together AI or any of the others listed below. Each key is encrypted before it is stored, and only its last four characters are ever shown again.</li>
+<li><b>Create a Tessel API key</b> on the same page and use it with any OpenAI SDK.</li>
+<li><b>Send a request.</b> Tessel looks up the public list prices for that model, skips providers you hold no key for and anything above the maker’s own price, and calls the cheapest provider with your key. If it fails, the next one is tried, up to three.</li>
+<li><b>Check the receipt.</b> Every request gets one: who answered, the model id they used, tokens, the list prices and the cost.</li></ol>
+${callout('Each provider bills you directly, on your own account with them. Tessel does not resell inference and charges nothing for this.', 'coins')}
+<h2 id="request">Send a request</h2>
+${code('python', `import os
+from openai import OpenAI
+
+client = OpenAI(base_url="${API}/v1", api_key=os.environ["TESSEL_API_KEY"])
+reply = client.chat.completions.create(
+    model="zai/glm-5.3",
+    messages=[{"role": "user", "content": "Say hello in five words."}],
+)
+print(reply.choices[0].message.content)
+print(reply.tessel)  # receipt, provider, provider_model, cost_usd`)}
+<p>Model ids are the ones on the <a href="#app-models">Models</a> page, such as <code>zai/glm-5.3</code>, <code>openai/gpt-oss-120b</code> or <code>moonshot/kimi-k3</code>. A short id like <code>glm-5.3</code> works when it is unique. Chat Completions is the only protocol today; streaming works.</p>
+<h2 id="headers">Headers</h2>
+<table><thead><tr><th>Header</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>X-Tessel-Providers</code></td><td>Only use these providers, for example <code>deepinfra,groq</code></td></tr>
+<tr><td><code>X-Tessel-Max-Price</code></td><td>Highest input price you accept, USD per 1M tokens</td></tr>
+<tr><td><code>X-Tessel-Fallbacks</code></td><td>Other models to try, in order, if every provider of the first fails (at most 3)</td></tr>
+<tr><td><code>X-Tessel-Route</code></td><td>Only <code>price</code> is applied today; other values route by price and say so in <code>x-tessel-note</code></td></tr></tbody></table>
+<p>Every reply carries <code>x-tessel-receipt</code>, <code>x-tessel-provider</code> and <code>x-tessel-provider-model</code>. Open a receipt with <code>GET ${API}/v1/receipts/{id}</code> or in <a href="#app-activity">Activity</a>.</p>
+<h2 id="providers">Providers</h2>
+<p>Anthropic, OpenAI, Google AI Studio, xAI, DeepSeek, Moonshot AI, Z.AI, MiniMax, Alibaba Cloud, Mistral AI, DeepInfra, Together AI, Fireworks AI, Groq, Cerebras, SambaNova, Nebius, Baseten, Novita AI, SiliconFlow, Crusoe, Chutes, Friendli, CoreWeave, DigitalOcean, Scaleway, OVHcloud, Vultr, Wafer, IO.NET, Tenstorrent, Inceptron, Doubleword, Ambient, GMI Cloud, Huawei Cloud, Tencent Cloud and HPC-AI. Amazon Bedrock, Azure, Google Vertex AI and Modal are not supported yet.</p>
+<h2 id="data">What is stored</h2>
+<ul><li>Tessel API keys: only a hash.</li><li>Provider keys: encrypted with AES-256-GCM; the encryption key is a server secret.</li><li>Requests: the receipt only, never your prompt or the reply, kept for 30 days.</li></ul>
+<p>Deleting your account in <a href="#app-settings">Settings</a> removes all of it at once. The gateway’s code is open: see <a href="https://github.com/tessel-cc/tessel/tree/main/api" target="_blank" rel="noopener">api/ on GitHub</a>.</p>` },
     ] },
     { g: 'Tessel Client', items: [
       { id: 'install', icon: 'term', title: 'Install & Launch', h1: 'Install & Launch',
@@ -270,6 +303,17 @@ ${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "messa
       });
       window.addEventListener('scroll', () => this.spy(), { passive: true });
     },
+    banner(p) {
+      const live = !!(T.api && T.api.live);
+      if (p.id === 'byok') {
+        return live
+          ? `<p class="dsoon"><span class="soon on">Live</span> The gateway is open for bring-your-own-keys use at <code>${T.esc(T.api.base)}</code>.</p>`
+          : `<p class="dsoon"><span class="soon">In development</span> The gateway is built and tested but not deployed yet. This page describes how it works.</p>`;
+      }
+      return live
+        ? `<p class="dsoon"><span class="soon">In development</span> Most of what these docs describe is not open yet. Live today: model prices, and the API with your own provider keys (see <a href="#docs-byok">Bring Your Own Keys</a>).</p>`
+        : `<p class="dsoon"><span class="soon">In development</span> The Tessel API and client are not open yet. These docs describe how they will work. Model prices on the <a href="#app-models">Models</a> page are live.</p>`;
+    },
     show(sub) {
       const root = this.root;
       let anchor = '';
@@ -287,12 +331,13 @@ ${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "messa
       const list = p.kind === 'provider' ? ALL.filter((x) => x.kind === 'provider') : ALL.filter((x) => x.kind === 'user');
       const i = list.indexOf(p), prev = list[i - 1], next = list[i + 1];
       const art = $('.doc', root);
-      art.innerHTML = `<div class="doc-tools"><button class="b ghost" type="button" data-copy-md>${T.icon('copy')}Copy Markdown</button></div><h1>${p.h1}</h1><p class="lead">${p.lead}</p><p class="dsoon"><span class="soon">In development</span> The Tessel API and client are not open yet. These docs describe how they will work. Model prices on the <a href="#app-models">Models</a> page are live.</p>${p.html}
+      art.innerHTML = `<div class="doc-tools"><button class="b ghost" type="button" data-copy-md>${T.icon('copy')}Copy Markdown</button></div><h1>${p.h1}</h1><p class="lead">${p.lead}</p>${this.banner(p)}${p.html}
         <nav class="pager" aria-label="Pages">${prev ? `<a href="#${prev.href}"><small>Previous</small><b>${prev.title}</b></a>` : ''}${next ? `<a class="next" href="#${next.href}"><small>Next</small><b>${next.title}</b></a>` : ''}</nav>`;
       $$('h2[id], h3[id]', art).forEach((h) => { h.insertAdjacentHTML('beforeend', `<a class="hash" href="#docs-${p.id}-${h.id}" aria-label="Link to this section">#</a>`); });
       const hs = $$('h2[id]', art);
       $('.toc', root).innerHTML = hs.length ? `<p>On this page</p><ol>${hs.map((h, k) => `<li><a href="#docs-${p.id}-${h.id}" data-sec="${h.id}"><span>${T.esc(h.firstChild.textContent)}</span><i>${String(k + 1).padStart(2, '0')}</i></a></li>`).join('')}</ol><a class="top" href="#" data-top>${T.icon('up')}Back to top</a>` : '';
       this.page = p;
+      if (T.api && !T.api.live) T.api.ready().then((live) => { const b = $('.dsoon', art); if (live && this.page === p && b) b.outerHTML = this.banner(p); });
       this.lang = 'en';
       $('[data-lang] span', root).textContent = 'English';
       if (anchor) {

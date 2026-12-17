@@ -336,3 +336,4 @@ html[data-ui="dark"] .cmpcol { box-shadow: inset 0 0 0 1px var(--line); }
 .doc .dsoon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 26px; padding: 10px 14px; border-radius: 10px; background: var(--panel-2); color: var(--tx-2); font-size: 13.5px; line-height: 1.5; }
 .doc .dsoon .soon { margin: 0; background: transparent; color: var(--tx); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 12px; }
 .doc .dsoon a { color: var(--tx); }
+.doc .dsoon .soon.on::before { background: var(--green, #2f6b4a); }

@@ -27,6 +27,8 @@
    "offers": [
     {
      "p": "Anthropic",
+     "pid": "anthropic",
+     "mid": "claude-sonnet-5-5",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.1,
@@ -34,6 +36,8 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "global.anthropic.claude-sonnet-5-5",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.1,
@@ -41,6 +45,8 @@
     },
     {
      "p": "Google Vertex AI",
+     "pid": "google-vertex",
+     "mid": "claude-sonnet-5-5@default",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.1,
@@ -48,6 +54,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "claude-sonnet-5-5",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -77,6 +85,8 @@
    "offers": [
     {
      "p": "Anthropic",
+     "pid": "anthropic",
+     "mid": "claude-opus-5-5",
      "in": 4.0,
      "out": 20.0,
      "cache": 0.2,
@@ -84,6 +94,8 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "global.anthropic.claude-opus-5-5",
      "in": 4.0,
      "out": 20.0,
      "cache": 0.2,
@@ -91,6 +103,8 @@
     },
     {
      "p": "Google Vertex AI",
+     "pid": "google-vertex",
+     "mid": "claude-opus-5-5@default",
      "in": 4.0,
      "out": 20.0,
      "cache": 0.2,
@@ -98,6 +112,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "claude-opus-5-5",
      "in": 4.0,
      "out": 20.0,
      "cache": 0.2,
@@ -127,6 +143,8 @@
    "offers": [
     {
      "p": "Anthropic",
+     "pid": "anthropic",
+     "mid": "claude-haiku-5-5",
      "in": 0.1,
      "out": 0.5,
      "cache": 0.01,
@@ -134,6 +152,8 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "global.anthropic.claude-haiku-5-5",
      "in": 0.1,
      "out": 0.5,
      "cache": 0.01,
@@ -141,6 +161,8 @@
     },
     {
      "p": "Google Vertex AI",
+     "pid": "google-vertex",
+     "mid": "claude-haiku-5-5@default",
      "in": 0.1,
      "out": 0.5,
      "cache": 0.01,
@@ -148,6 +170,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "claude-haiku-5-5",
      "in": 0.1,
      "out": 0.5,
      "cache": 0.01,
@@ -177,6 +201,8 @@
    "offers": [
     {
      "p": "OpenAI",
+     "pid": "openai",
+     "mid": "gpt-6.2-sol",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.1,
@@ -184,6 +210,8 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "global.openai.gpt-6.2-sol",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.1,
@@ -191,6 +219,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "gpt-6.2-sol",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.1,
@@ -220,6 +250,8 @@
    "offers": [
     {
      "p": "Google AI Studio",
+     "pid": "google",
+     "mid": "gemini-4-hydrogen",
      "in": 1.5,
      "out": 7.5,
      "cache": 0.075,
@@ -227,6 +259,8 @@
     },
     {
      "p": "Google Vertex AI",
+     "pid": "google-vertex",
+     "mid": "gemini-4-hydrogen",
      "in": 1.5,
      "out": 7.5,
      "cache": 0.075,
@@ -256,6 +290,8 @@
    "offers": [
     {
      "p": "xAI",
+     "pid": "xai",
+     "mid": "grok-4.7",
      "in": 2.0,
      "out": 6.0,
      "cache": 0.5,
@@ -263,6 +299,8 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "global.xai.grok-4.7",
      "in": 2.0,
      "out": 6.0,
      "cache": 0.5,
@@ -270,6 +308,8 @@
     },
     {
      "p": "Google Vertex AI",
+     "pid": "google-vertex",
+     "mid": "xai/grok-4.7",
      "in": 2.0,
      "out": 6.0,
      "cache": 0.5,
@@ -277,6 +317,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "grok-4.7",
      "in": 2.0,
      "out": 6.0,
      "cache": 0.5,
@@ -306,6 +348,8 @@
    "offers": [
     {
      "p": "Wafer",
+     "pid": "wafer.ai",
+     "mid": "DeepSeek-V4-Pro",
      "in": 0.28,
      "out": 3.96,
      "cache": 0.044,
@@ -313,6 +357,8 @@
     },
     {
      "p": "DeepSeek",
+     "pid": "deepseek",
+     "mid": "deepseek-v4-pro",
      "in": 0.66,
      "out": 1.98,
      "cache": 0.022,
@@ -320,6 +366,8 @@
     },
     {
      "p": "Tencent Cloud",
+     "pid": "tencent-tokenhub",
+     "mid": "deepseek/deepseek-v4-pro",
      "in": 0.66,
      "out": 1.98,
      "cache": 0.022,
@@ -327,6 +375,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "deepseek-ai/DeepSeek-V4-Pro",
      "in": 1.3,
      "out": 2.6,
      "cache": 0.1,
@@ -334,6 +384,8 @@
     },
     {
      "p": "GMI Cloud",
+     "pid": "gmicloud",
+     "mid": "deepseek-ai/DeepSeek-V4-Pro",
      "in": 1.392,
      "out": 2.784,
      "cache": 0.116,
@@ -341,6 +393,8 @@
     },
     {
      "p": "SiliconFlow",
+     "pid": "siliconflow",
+     "mid": "deepseek-ai/DeepSeek-V4-Pro",
      "in": 1.50162,
      "out": 3.135,
      "cache": 0.135,
@@ -348,6 +402,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "deepseek/deepseek-v4-pro",
      "in": 1.6,
      "out": 3.2,
      "cache": 0.135,
@@ -355,6 +411,8 @@
     },
     {
      "p": "DigitalOcean",
+     "pid": "digitalocean",
+     "mid": "deepseek-v4-pro",
      "in": 1.74,
      "out": 3.48,
      "cache": 0.348,
@@ -362,6 +420,8 @@
     },
     {
      "p": "HPC-AI",
+     "pid": "hpc-ai",
+     "mid": "deepseek/deepseek-v4-pro",
      "in": 1.74,
      "out": 3.48,
      "cache": 0.145,
@@ -369,6 +429,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "deepseek-v4-pro",
      "in": 1.74,
      "out": 3.48,
      "cache": 0.145,
@@ -394,6 +456,8 @@
    "offers": [
     {
      "p": "CoreWeave",
+     "pid": "wandb",
+     "mid": "deepseek-ai/DeepSeek-V4.1-Flash",
      "in": 0.13,
      "out": 0.59,
      "cache": 0.002,
@@ -401,6 +465,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "deepseek-ai/DeepSeek-V4.1-Flash",
      "in": 0.14,
      "out": 0.42,
      "cache": 0.0042,
@@ -408,6 +474,8 @@
     },
     {
      "p": "Doubleword",
+     "pid": "doubleword",
+     "mid": "deepseek-ai/DeepSeek-V4.1-Flash",
      "in": 0.15,
      "out": 0.6,
      "cache": 0.003,
@@ -415,6 +483,8 @@
     },
     {
      "p": "Tencent Cloud",
+     "pid": "tencent-tokenhub",
+     "mid": "deepseek-v4.1-flash",
      "in": 0.15,
      "out": 0.6,
      "cache": 0.003,
@@ -422,12 +492,16 @@
     },
     {
      "p": "Vultr",
+     "pid": "vultr",
+     "mid": "deepseek-v4.1-flash",
      "in": 0.15,
      "out": 0.6,
      "ctx": 1048576
     },
     {
      "p": "Wafer",
+     "pid": "wafer.ai",
+     "mid": "DeepSeek-V4.1-Flash",
      "in": 0.19,
      "out": 0.65,
      "cache": 0.012,
@@ -435,6 +509,8 @@
     },
     {
      "p": "Crusoe",
+     "pid": "crusoe",
+     "mid": "deepseek-ai/DeepSeek-V4.1-Flash",
      "in": 0.29,
      "out": 1.2,
      "cache": 0.007,
@@ -442,6 +518,8 @@
     },
     {
      "p": "Huawei Cloud",
+     "pid": "huawei-maas",
+     "mid": "deepseek-v4.1-flash",
      "in": 0.29985,
      "out": 1.1994,
      "cache": 0.02999,
@@ -449,6 +527,8 @@
     },
     {
      "p": "Baseten",
+     "pid": "baseten",
+     "mid": "deepseek-ai/DeepSeek-V4.1-Flash",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.007,
@@ -456,6 +536,8 @@
     },
     {
      "p": "DigitalOcean",
+     "pid": "digitalocean",
+     "mid": "deepseek-v4.1-flash",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.006,
@@ -463,6 +545,8 @@
     },
     {
      "p": "Google Vertex AI",
+     "pid": "google-vertex",
+     "mid": "deepseek-ai/deepseek-v4.1-flash-maas",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.03,
@@ -470,6 +554,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "deepseek-v4.1-flash",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.006,
@@ -477,6 +563,8 @@
     },
     {
      "p": "Modal",
+     "pid": "modal",
+     "mid": "deepseek-ai/DeepSeek-V4.1-Flash",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.03,
@@ -484,6 +572,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "deepseek/deepseek-v4.1-flash",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.006,
@@ -491,6 +581,8 @@
     },
     {
      "p": "Together AI",
+     "pid": "togetherai",
+     "mid": "deepseek-ai/DeepSeek-V4.1-Flash",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.006,
@@ -520,6 +612,8 @@
    "offers": [
     {
      "p": "Wafer",
+     "pid": "wafer.ai",
+     "mid": "Kimi-K3",
      "in": 0.6,
      "out": 15.0,
      "cache": 0.2,
@@ -527,6 +621,8 @@
     },
     {
      "p": "SiliconFlow",
+     "pid": "siliconflow",
+     "mid": "moonshotai/Kimi-K3",
      "in": 2.7,
      "out": 13.5,
      "cache": 0.27,
@@ -534,6 +630,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "moonshotai/Kimi-K3",
      "in": 2.85,
      "out": 14.25,
      "cache": 0.285,
@@ -541,6 +639,8 @@
     },
     {
      "p": "Moonshot AI",
+     "pid": "moonshotai",
+     "mid": "kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -548,6 +648,8 @@
     },
     {
      "p": "Alibaba Cloud",
+     "pid": "alibaba",
+     "mid": "kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -555,6 +657,8 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "global.moonshotai.kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -562,6 +666,8 @@
     },
     {
      "p": "Baseten",
+     "pid": "baseten",
+     "mid": "moonshotai/Kimi-K3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -569,6 +675,8 @@
     },
     {
      "p": "DigitalOcean",
+     "pid": "digitalocean",
+     "mid": "kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -576,6 +684,8 @@
     },
     {
      "p": "Doubleword",
+     "pid": "doubleword",
+     "mid": "moonshotai/kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -583,6 +693,8 @@
     },
     {
      "p": "Fireworks AI",
+     "pid": "fireworks-ai",
+     "mid": "accounts/fireworks/models/kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -590,6 +702,8 @@
     },
     {
      "p": "Modal",
+     "pid": "modal",
+     "mid": "moonshotai/Kimi-K3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -597,6 +711,8 @@
     },
     {
      "p": "Nebius",
+     "pid": "nebius",
+     "mid": "moonshotai/Kimi-K3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -604,6 +720,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "moonshotai/kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -611,6 +729,8 @@
     },
     {
      "p": "Tencent Cloud",
+     "pid": "tencent-tokenhub",
+     "mid": "kimi-k3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -618,6 +738,8 @@
     },
     {
      "p": "Together AI",
+     "pid": "togetherai",
+     "mid": "moonshotai/Kimi-K3",
      "in": 3.0,
      "out": 15.0,
      "cache": 0.3,
@@ -647,6 +769,8 @@
    "offers": [
     {
      "p": "Alibaba Cloud",
+     "pid": "alibaba",
+     "mid": "kimi-k3.1-pro",
      "in": 1.837,
      "out": 9.611,
      "cache": 0.184,
@@ -654,6 +778,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "moonshotai/Kimi-K3.1-Pro",
      "in": 1.9,
      "out": 9.5,
      "cache": 0.19,
@@ -661,6 +787,8 @@
     },
     {
      "p": "Moonshot AI",
+     "pid": "moonshotai",
+     "mid": "kimi-k3.1-pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -668,6 +796,8 @@
     },
     {
      "p": "Baseten",
+     "pid": "baseten",
+     "mid": "moonshotai/Kimi-K3.1-Pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -675,6 +805,8 @@
     },
     {
      "p": "DigitalOcean",
+     "pid": "digitalocean",
+     "mid": "kimi-k3.1-pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -682,12 +814,16 @@
     },
     {
      "p": "Doubleword",
+     "pid": "doubleword",
+     "mid": "moonshotai/Kimi-K3.1-Pro",
      "in": 2.0,
      "out": 10.0,
      "ctx": 1048576
     },
     {
      "p": "Modal",
+     "pid": "modal",
+     "mid": "moonshotai/Kimi-K3.1-Pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -695,6 +831,8 @@
     },
     {
      "p": "Nebius",
+     "pid": "nebius",
+     "mid": "moonshotai/Kimi-K3.1-Pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -702,6 +840,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "moonshotai/kimi-k3.1-pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -709,6 +849,8 @@
     },
     {
      "p": "Tencent Cloud",
+     "pid": "tencent-tokenhub",
+     "mid": "kimi-k3.1-pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -716,6 +858,8 @@
     },
     {
      "p": "Together AI",
+     "pid": "togetherai",
+     "mid": "moonshotai/Kimi-K3.1-Pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -723,6 +867,8 @@
     },
     {
      "p": "Wafer",
+     "pid": "wafer.ai",
+     "mid": "Kimi-K3.1-Pro",
      "in": 2.0,
      "out": 10.0,
      "cache": 0.2,
@@ -730,6 +876,8 @@
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "kimi-k3.1-pro",
      "in": 2.3,
      "out": 11.5,
      "cache": 0.23,
@@ -759,6 +907,8 @@
    "offers": [
     {
      "p": "Wafer",
+     "pid": "wafer.ai",
+     "mid": "GLM-5.3",
      "in": 0.2,
      "out": 1.8,
      "cache": 0.18,
@@ -766,6 +916,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "zai-org/GLM-5.3",
      "in": 0.5625,
      "out": 2.5,
      "cache": 0.125,
@@ -773,6 +925,8 @@
     },
     {
      "p": "Tenstorrent",
+     "pid": "tenstorrent",
+     "mid": "zai-org/GLM-5.3",
      "in": 0.6,
      "out": 2.5,
      "cache": 0.1,
@@ -780,6 +934,8 @@
     },
     {
      "p": "CoreWeave",
+     "pid": "wandb",
+     "mid": "zai-org/GLM-5.3",
      "in": 0.75,
      "out": 3.0,
      "cache": 0.19,
@@ -787,12 +943,16 @@
     },
     {
      "p": "Vultr",
+     "pid": "vultr",
+     "mid": "glm-5.3",
      "in": 0.75,
      "out": 3.0,
      "ctx": 1048576
     },
     {
      "p": "Inceptron",
+     "pid": "inceptron",
+     "mid": "zai-org/GLM-5.3",
      "in": 0.8,
      "out": 2.46,
      "cache": 0.082,
@@ -800,6 +960,8 @@
     },
     {
      "p": "Huawei Cloud",
+     "pid": "huawei-maas",
+     "mid": "glm-5.3",
      "in": 1.1994,
      "out": 4.1979,
      "cache": 0.29985,
@@ -807,6 +969,8 @@
     },
     {
      "p": "Chutes",
+     "pid": "chutes",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.225,
      "out": 3.85,
      "cache": 0.245,
@@ -814,6 +978,8 @@
     },
     {
      "p": "Friendli",
+     "pid": "friendli",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.26,
      "out": 3.96,
      "cache": 0.234,
@@ -821,6 +987,8 @@
     },
     {
      "p": "Together AI",
+     "pid": "togetherai",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.26,
      "out": 3.96,
      "cache": 0.234,
@@ -828,6 +996,8 @@
     },
     {
      "p": "Z.AI",
+     "pid": "zai",
+     "mid": "glm-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -835,6 +1005,8 @@
     },
     {
      "p": "Alibaba Cloud",
+     "pid": "alibaba",
+     "mid": "ZHIPU/GLM-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -842,6 +1014,8 @@
     },
     {
      "p": "Baseten",
+     "pid": "baseten",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.14,
@@ -849,6 +1023,8 @@
     },
     {
      "p": "Cloudflare Workers AI",
+     "pid": "cloudflare-workers-ai",
+     "mid": "@cf/zai-org/glm-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -856,6 +1032,8 @@
     },
     {
      "p": "Crusoe",
+     "pid": "crusoe",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -863,6 +1041,8 @@
     },
     {
      "p": "DigitalOcean",
+     "pid": "digitalocean",
+     "mid": "glm-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -870,6 +1050,8 @@
     },
     {
      "p": "Doubleword",
+     "pid": "doubleword",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.28,
@@ -877,6 +1059,8 @@
     },
     {
      "p": "Modal",
+     "pid": "modal",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -884,6 +1068,8 @@
     },
     {
      "p": "Nebius",
+     "pid": "nebius",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -891,6 +1077,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "zai-org/glm-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -898,6 +1086,8 @@
     },
     {
      "p": "SiliconFlow",
+     "pid": "siliconflow",
+     "mid": "zai-org/GLM-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -905,6 +1095,8 @@
     },
     {
      "p": "Tencent Cloud",
+     "pid": "tencent-tokenhub",
+     "mid": "glm-5.3",
      "in": 1.4,
      "out": 4.4,
      "cache": 0.26,
@@ -912,6 +1104,8 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "global.zai.glm-5.3",
      "in": 1.68,
      "out": 5.28,
      "cache": 0.312,
@@ -919,12 +1113,16 @@
     },
     {
      "p": "Scaleway",
+     "pid": "scaleway",
+     "mid": "glm-5.3",
      "in": 2.01,
      "out": 6.15,
      "ctx": 256000
     },
     {
      "p": "SambaNova",
+     "pid": "sambanova",
+     "mid": "GLM-5.3",
      "in": 2.8,
      "out": 8.8,
      "cache": 0.14,
@@ -954,6 +1152,8 @@
    "offers": [
     {
      "p": "Wafer",
+     "pid": "wafer.ai",
+     "mid": "GLM-5.3-Flash",
      "in": 0.05,
      "out": 0.2,
      "cache": 0.03,
@@ -961,6 +1161,8 @@
     },
     {
      "p": "Tenstorrent",
+     "pid": "tenstorrent",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.075,
      "out": 0.25,
      "cache": 0.015,
@@ -968,12 +1170,16 @@
     },
     {
      "p": "Vultr",
+     "pid": "vultr",
+     "mid": "glm-5.3-flash",
      "in": 0.1,
      "out": 0.35,
      "ctx": 1048576
     },
     {
      "p": "CoreWeave",
+     "pid": "wandb",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.12,
      "out": 0.38,
      "cache": 0.02,
@@ -981,6 +1187,8 @@
     },
     {
      "p": "Inceptron",
+     "pid": "inceptron",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.13,
      "out": 0.5,
      "cache": 0.03,
@@ -988,6 +1196,8 @@
     },
     {
      "p": "Z.AI",
+     "pid": "zai",
+     "mid": "glm-5.3-flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -995,6 +1205,8 @@
     },
     {
      "p": "Baseten",
+     "pid": "baseten",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1002,6 +1214,8 @@
     },
     {
      "p": "Crusoe",
+     "pid": "crusoe",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1009,6 +1223,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1016,6 +1232,8 @@
     },
     {
      "p": "DigitalOcean",
+     "pid": "digitalocean",
+     "mid": "glm-5.3-flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1023,6 +1241,8 @@
     },
     {
      "p": "Doubleword",
+     "pid": "doubleword",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1030,6 +1250,8 @@
     },
     {
      "p": "Friendli",
+     "pid": "friendli",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1037,6 +1259,8 @@
     },
     {
      "p": "Nebius",
+     "pid": "nebius",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1044,6 +1268,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "zai-org/glm-5.3-flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1051,6 +1277,8 @@
     },
     {
      "p": "SiliconFlow",
+     "pid": "siliconflow",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1058,6 +1286,8 @@
     },
     {
      "p": "Tencent Cloud",
+     "pid": "tencent-tokenhub",
+     "mid": "glm-5.3-flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1065,6 +1295,8 @@
     },
     {
      "p": "Together AI",
+     "pid": "togetherai",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.15,
      "out": 0.5,
      "cache": 0.03,
@@ -1072,6 +1304,8 @@
     },
     {
      "p": "Modal",
+     "pid": "modal",
+     "mid": "zai-org/GLM-5.3-Flash",
      "in": 0.45,
      "out": 1.5,
      "cache": 0.09,
@@ -1097,6 +1331,8 @@
    "offers": [
     {
      "p": "Wafer",
+     "pid": "wafer.ai",
+     "mid": "Qwen3.8-27B",
      "in": 0.06,
      "out": 2.3,
      "cache": 0.05,
@@ -1104,12 +1340,16 @@
     },
     {
      "p": "Vultr",
+     "pid": "vultr",
+     "mid": "qwen3.8-27b",
      "in": 0.15,
      "out": 1.0,
      "ctx": 262144
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "Qwen/Qwen3.8-27B",
      "in": 0.15,
      "out": 1.875,
      "cache": 0.0375,
@@ -1117,6 +1357,8 @@
     },
     {
      "p": "Tenstorrent",
+     "pid": "tenstorrent",
+     "mid": "Qwen/Qwen3.8-27B",
      "in": 0.15,
      "out": 2.0,
      "cache": 0.05,
@@ -1124,6 +1366,8 @@
     },
     {
      "p": "CoreWeave",
+     "pid": "wandb",
+     "mid": "Qwen/Qwen3.8-27B",
      "in": 0.2,
      "out": 1.25,
      "cache": 0.15,
@@ -1131,6 +1375,8 @@
     },
     {
      "p": "Crusoe",
+     "pid": "crusoe",
+     "mid": "Qwen/Qwen3.8-27B",
      "in": 0.25,
      "out": 2.0,
      "cache": 0.15,
@@ -1138,6 +1384,8 @@
     },
     {
      "p": "Ambient",
+     "pid": "ambient",
+     "mid": "qwen/qwen3.8-27b",
      "in": 0.32,
      "out": 3.2,
      "cache": 0.16,
@@ -1145,6 +1393,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "qwen/qwen3.8-27b",
      "in": 0.42,
      "out": 3.0,
      "cache": 0.085,
@@ -1152,6 +1402,8 @@
     },
     {
      "p": "Doubleword",
+     "pid": "doubleword",
+     "mid": "Qwen/Qwen3.8-27B-FP8",
      "in": 0.45,
      "out": 3.0,
      "cache": 0.045,
@@ -1159,6 +1411,8 @@
     },
     {
      "p": "Nebius",
+     "pid": "nebius",
+     "mid": "Qwen/Qwen3.8-27B",
      "in": 0.45,
      "out": 3.0,
      "cache": 0.1,
@@ -1166,6 +1420,8 @@
     },
     {
      "p": "Cloudflare Workers AI",
+     "pid": "cloudflare-workers-ai",
+     "mid": "@cf/qwen/qwen3.8-27b",
      "in": 0.45,
      "out": 3.2,
      "cache": 0.05,
@@ -1173,12 +1429,16 @@
     },
     {
      "p": "OVHcloud",
+     "pid": "ovhcloud",
+     "mid": "qwen3.8-27b",
      "in": 0.47,
      "out": 3.19,
      "ctx": 262144
     },
     {
      "p": "Scaleway",
+     "pid": "scaleway",
+     "mid": "qwen3.8-27b",
      "in": 0.684,
      "out": 3.762,
      "cache": 0.137,
@@ -1186,6 +1446,8 @@
     },
     {
      "p": "Groq",
+     "pid": "groq",
+     "mid": "qwen/qwen3.8-27b",
      "in": 0.8,
      "out": 4.0,
      "ctx": 131072
@@ -1214,6 +1476,8 @@
    "offers": [
     {
      "p": "Ambient",
+     "pid": "ambient",
+     "mid": "minimax/minimax-m3",
      "in": 0.23,
      "out": 0.96,
      "cache": 0.05,
@@ -1221,6 +1485,8 @@
     },
     {
      "p": "CoreWeave",
+     "pid": "wandb",
+     "mid": "MiniMaxAI/MiniMax-M3",
      "in": 0.23,
      "out": 0.96,
      "cache": 0.05,
@@ -1228,6 +1494,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "MiniMaxAI/MiniMax-M3",
      "in": 0.28,
      "out": 1.1,
      "cache": 0.056,
@@ -1235,6 +1503,8 @@
     },
     {
      "p": "MiniMax",
+     "pid": "minimax",
+     "mid": "MiniMax-M3",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.06,
@@ -1242,6 +1512,8 @@
     },
     {
      "p": "Fireworks AI",
+     "pid": "fireworks-ai",
+     "mid": "accounts/fireworks/models/minimax-m3",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.06,
@@ -1249,6 +1521,8 @@
     },
     {
      "p": "Nebius",
+     "pid": "nebius",
+     "mid": "MiniMaxAI/MiniMax-M3",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.06,
@@ -1256,6 +1530,8 @@
     },
     {
      "p": "Novita AI",
+     "pid": "novita-ai",
+     "mid": "minimax/minimax-m3",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.06,
@@ -1263,6 +1539,8 @@
     },
     {
      "p": "SiliconFlow",
+     "pid": "siliconflow",
+     "mid": "MiniMaxAI/MiniMax-M3",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.06,
@@ -1270,6 +1548,8 @@
     },
     {
      "p": "Tencent Cloud",
+     "pid": "tencent-tokenhub",
+     "mid": "minimax-m3",
      "in": 0.3,
      "out": 1.2,
      "cache": 0.06,
@@ -1277,6 +1557,8 @@
     },
     {
      "p": "GMI Cloud",
+     "pid": "gmicloud",
+     "mid": "MiniMaxAI/MiniMax-M3",
      "in": 0.6,
      "out": 2.4,
      "cache": 0.12,
@@ -1302,6 +1584,8 @@
    "offers": [
     {
      "p": "CoreWeave",
+     "pid": "wandb",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.03,
      "out": 0.17,
      "cache": 0.03,
@@ -1309,6 +1593,8 @@
     },
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.037,
      "out": 0.17,
      "cache": 0.0185,
@@ -1316,6 +1602,8 @@
     },
     {
      "p": "Crusoe",
+     "pid": "crusoe",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.05,
      "out": 0.25,
      "cache": 0.05,
@@ -1323,24 +1611,32 @@
     },
     {
      "p": "SiliconFlow",
+     "pid": "siliconflow",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.05,
      "out": 0.45,
      "ctx": 131000
     },
     {
      "p": "Google Vertex AI",
+     "pid": "google-vertex",
+     "mid": "openai/gpt-oss-120b-maas",
      "in": 0.09,
      "out": 0.36,
      "ctx": 131072
     },
     {
      "p": "OVHcloud",
+     "pid": "ovhcloud",
+     "mid": "gpt-oss-120b",
      "in": 0.09,
      "out": 0.47,
      "ctx": 131072
     },
     {
      "p": "Baseten",
+     "pid": "baseten",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.1,
      "out": 0.5,
      "cache": 0.1,
@@ -1348,18 +1644,24 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "openai.gpt-oss-120b",
      "in": 0.15,
      "out": 0.6,
      "ctx": 131072
     },
     {
      "p": "Microsoft Azure",
+     "pid": "azure",
+     "mid": "gpt-oss-120b",
      "in": 0.15,
      "out": 0.6,
      "ctx": 131072
     },
     {
      "p": "Nebius",
+     "pid": "nebius",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.15,
      "out": 0.6,
      "cache": 0.1,
@@ -1367,12 +1669,16 @@
     },
     {
      "p": "Scaleway",
+     "pid": "scaleway",
+     "mid": "gpt-oss-120b",
      "in": 0.168225,
      "out": 0.6729,
      "ctx": 128000
     },
     {
      "p": "IO.NET",
+     "pid": "io-net",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.188,
      "out": 0.7,
      "cache": 0.094,
@@ -1380,12 +1686,16 @@
     },
     {
      "p": "SambaNova",
+     "pid": "sambanova",
+     "mid": "gpt-oss-120b",
      "in": 0.22,
      "out": 0.59,
      "ctx": 131072
     },
     {
      "p": "Groq",
+     "pid": "groq",
+     "mid": "openai/gpt-oss-120b",
      "in": 0.33,
      "out": 0.71,
      "cache": 0.17,
@@ -1393,6 +1703,8 @@
     },
     {
      "p": "Cerebras",
+     "pid": "cerebras",
+     "mid": "gpt-oss-120b",
      "in": 0.35,
      "out": 0.75,
      "cache": 0.35,
@@ -1400,6 +1712,8 @@
     },
     {
      "p": "Cloudflare Workers AI",
+     "pid": "cloudflare-workers-ai",
+     "mid": "@cf/openai/gpt-oss-120b",
      "in": 0.35,
      "out": 0.75,
      "ctx": 128000
@@ -1424,6 +1738,8 @@
    "offers": [
     {
      "p": "DeepInfra",
+     "pid": "deepinfra",
+     "mid": "google/gemma-4-31B-it-turbo",
      "in": 0.09,
      "out": 0.34,
      "cache": 0.05,
@@ -1431,6 +1747,8 @@
     },
     {
      "p": "CoreWeave",
+     "pid": "wandb",
+     "mid": "google/gemma-4-31B-it",
      "in": 0.1,
      "out": 0.34,
      "cache": 0.1,
@@ -1438,6 +1756,8 @@
     },
     {
      "p": "Doubleword",
+     "pid": "doubleword",
+     "mid": "google/gemma-4-31B-it",
      "in": 0.12,
      "out": 0.35,
      "cache": 0.12,
@@ -1445,12 +1765,16 @@
     },
     {
      "p": "Amazon Bedrock",
+     "pid": "amazon-bedrock",
+     "mid": "google.gemma-4-31b",
      "in": 0.14,
      "out": 0.4,
      "ctx": 262144
     },
     {
      "p": "Crusoe",
+     "pid": "crusoe",
+     "mid": "google/gemma-4-31b-it",
      "in": 0.14,
      "out": 0.4,
      "cache": 0.14,
@@ -1458,12 +1782,16 @@
     },
     {
      "p": "Friendli",
+     "pid": "friendli",
+     "mid": "google/gemma-4-31B-it",
      "in": 0.14,
      "out": 0.4,
      "ctx": 262144
     },
     {
      "p": "DigitalOcean",
+     "pid": "digitalocean",
+     "mid": "gemma-4-31B-it",
      "in": 0.18,
      "out": 0.5,
      "cache": 0.036,
@@ -1471,12 +1799,16 @@
     },
     {
      "p": "SambaNova",
+     "pid": "sambanova",
+     "mid": "gemma-4-31B-it",
      "in": 0.38,
      "out": 1.15,
      "ctx": 131072
     },
     {
      "p": "SiliconFlow",
+     "pid": "siliconflow",
+     "mid": "google/gemma-4-31B-it",
      "in": 0.75,
      "out": 1.0,
      "cache": 0.25,
@@ -1510,6 +1842,6 @@
   "offers_shown": 166,
   "median_low": 0.28
  },
- "hash": "0127674c4028",
- "fetched": "2026-12-17T20:57:00Z"
+ "hash": "834a164b6a9e",
+ "fetched": "2026-12-17T22:46:33Z"
 }

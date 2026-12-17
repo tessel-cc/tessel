@@ -1,0 +1,30 @@
+# Tessel API gateway, a Cloudflare Worker. See api/README.md.
+name = "tessel-api"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+
+# Once tessel.cc is a zone on this Cloudflare account, serve the API on
+# api.tessel.cc by removing the # from the next line, then deploy again.
+# routes = [{ pattern = "api.tessel.cc", custom_domain = true }]
+
+[vars]
+PRIVY_APP_ID = "cmxrywruv009a0glbl8piznpc"
+MARKET_URL = "https://tessel.cc/assets/data/market.json"
+ALLOWED_ORIGINS = "https://tessel.cc,https://www.tessel.cc"
+RATE_PER_MINUTE = "120"
+
+# Secret, never in this file: TESSEL_MASTER_KEY (32 random bytes, base64).
+# Set it with:  npx wrangler secret put TESSEL_MASTER_KEY
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tessel-api"
+# Replace with the id that "npx wrangler d1 create tessel-api" prints.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[triggers]
+crons = ["23 3 * * *"] # daily, 03:23 UTC: delete receipts older than 30 days
+
+[observability]
+enabled = true

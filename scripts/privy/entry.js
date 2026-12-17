@@ -7,6 +7,7 @@
 //   api.login()               sign in with a wallet (Privy's wallet modal)
 //   api.linkWallet()          add a wallet to a signed-in account
 //   api.logout()
+//   api.getAccessToken()      a short-lived Privy access token (JWT) for api.tessel.cc
 //   onChange({ ready, authenticated, userId, email, address, wallet, chain })
 import { createElement as h, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -27,6 +28,7 @@ function Bridge({ api, onChange }) {
   api.logout = () => ref.current.logout();
   api.sendCode = (email) => mail.current.sendCode({ email });
   api.loginWithCode = (code) => mail.current.loginWithCode({ code });
+  api.getAccessToken = () => ref.current.getAccessToken();
 
   const user = privy.user;
   const linked = user && user.wallet ? user.wallet : null;
@@ -47,7 +49,7 @@ export function start({ appId, config, onChange, onError }) {
   const host = document.createElement('div');
   host.setAttribute('data-wallet-root', '');
   document.body.appendChild(host);
-  const api = { login() {}, linkWallet() {}, logout() {}, sendCode() {}, loginWithCode() {} };
+  const api = { login() {}, linkWallet() {}, logout() {}, sendCode() {}, loginWithCode() {}, async getAccessToken() { return null; } };
   const root = createRoot(host, { onRecoverableError: (e) => onError && onError(e) });
   root.render(h(PrivyProvider, { appId, config }, h(Bridge, { api, onChange })));
   return api;

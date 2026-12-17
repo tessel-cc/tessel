@@ -32,7 +32,7 @@
   const M = ((T.market && T.market.models) || []).map((m) => {
     const ref = m.official || m.low;
     const tier = ref.in <= 0.3 ? 'quick' : ref.in <= 2.5 ? 'default' : 'complex';
-    const offers = m.offers.map((o) => ({ id: o.p, pin: o.in, pout: o.out, cache: o.cache, ctx: o.ctx, maker: !!(m.official && o.p === m.official.p) }));
+    const offers = m.offers.map((o) => ({ id: o.p, pid: o.pid, mid: o.mid, pin: o.in, pout: o.out, cache: o.cache, ctx: o.ctx, maker: !!(m.official && o.p === m.official.p) }));
     return { id: m.id, name: m.name, v: m.v, oin: ref.in, oout: ref.out, maker: m.official ? m.official.p : null, open: m.open, ctx: Math.round((m.ctx || 0) / 1000), tier, low: m.low.in, lowBy: m.low.p, offers, claude: m.v === 'anthropic' };
   });
   const model = (id) => M.find((m) => m.id === id) || M[0];
@@ -103,9 +103,289 @@
   const head = (t, sub, actions = '') => `<div class="chead"><div><h1 class="ch1">${t}</h1>${sub ? `<p class="csub">${sub}</p>` : ''}</div>${actions ? `<div class="toolbar">${actions}</div>` : ''}</div>`;
   const liveBanner = () => {
     const L = T.live;
-    const api = 'The Tessel API is not open yet, so keys, activity and nodes here are not used for real requests.';
+    const api = T.api && T.api.live ? 'Team and nodes are not connected to the Tessel API yet.' : 'The Tessel API is not open yet, so keys, activity and nodes here are not used for real requests.';
     const where = L.mode === 'live' ? (L.canWrite ? '' : L.note) : 'Your console is saved in this browser, under your account.';
     return `<p class="banner">${T.icon('alert')}<span>${E([where, api].filter(Boolean).join(' '))}</span></p>`;
+  };
+
+  /* ---------------- Tessel API (bring your own keys) ----------------
+     Used once the gateway answers (see assets/js/api.js). Only on tessel.cc
+     with Privy sign-in; inside Claude the console stays as it is. */
+  const connected = async () => !!(T.api && T.live && T.live.mode === 'local' && T.auth.signedIn() && (await T.api.ready()));
+  const apiBanner = () => `<p class="banner">${T.icon('alert')}<span>Bring your own keys: Tessel sends each request to the cheapest provider you hold a key for, never above the maker’s own price. You pay that provider directly. Costs shown here are worked out from its public list price.</span></p>`;
+  const makerIn = (m) => (m.maker ? m.oin : null);
+  // costs of single requests are often millionths of a dollar: show two significant digits
+  const usdTiny = (v) => (v == null ? '—' : v === 0 ? '$0' : Math.abs(v) < 0.001 ? '$' + Number(v.toPrecision(2)).toFixed(Math.min(12, 1 - Math.floor(Math.log10(Math.abs(v))))) : usdSmart(v));
+  // The provider a request for m would go to with these keys: the same rule as the gateway.
+  const byokRoute = (m, keyed, callable) => m.offers
+    .filter((o) => o.pid && o.mid && callable.has(o.pid) && (makerIn(m) == null || o.pin <= makerIn(m)))
+    .sort((a, b) => a.pin - b.pin || a.pout - b.pout || (b.maker ? 1 : 0) - (a.maker ? 1 : 0))
+    .find((o) => !keyed || keyed.has(o.pid)) || null;
+  const offerOf = (m, pid) => (m && m.offers.find((o) => o.pid === pid)) || null;
+  const costOf = (usage, o) => {
+    if (!usage || !o) return null;
+    const tin = +usage.prompt_tokens || 0, tout = +usage.completion_tokens || 0;
+    const cached = Math.min(tin, +(usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens) || 0);
+    return ((tin - cached) * o.pin + cached * (o.cache != null ? o.cache : o.pin) + tout * o.pout) / 1e6;
+  };
+  let acctCache = null;
+  const apiAccount = async (fresh) => {
+    if (!fresh && acctCache && Date.now() - acctCache.at < 30e3) return acctCache.data;
+    const d = await T.api.account();
+    acctCache = { at: Date.now(), data: d };
+    return d;
+  };
+  const apiFail = (el, e) => {
+    const box = $('[data-body]', el) || el;
+    box.innerHTML = `<div class="card2"><h3>The Tessel API didn’t answer</h3><p>${E((e && e.message) || 'Something went wrong.')}</p><button class="b ghost" type="button" data-retry>Try again</button></div>`;
+    const b = $('[data-retry]', box);
+    if (b) b.addEventListener('click', () => T.go(location.hash.slice(1)));
+  };
+  const receiptModal = async (id) => {
+    let r;
+    try { r = await T.api.receipt(id); } catch (e) { T.toast(e.message); return; }
+    const row = (k, v) => `<tr><td class="muted">${E(k)}</td><td>${v}</td></tr>`;
+    modal(`<h3>Receipt</h3><p class="muted mono" style="font-size:12.5px">${E(r.id)}</p><div class="scroll-x"><table class="tbl"><tbody>
+      ${row('Time', E(when(r.created)))}
+      ${row('Model', E(model(r.model).name) + ` <small class="muted">${E(r.model)}</small>`)}
+      ${row('Provider', r.provider ? E(r.provider.name) + ` <small class="muted">${E(r.provider_model || '')}</small>` : '—')}
+      ${row('Status', E(String(r.status)) + (r.note ? ` <small class="muted">${E(r.note)}</small>` : ''))}
+      ${row('Tokens', r.usage ? `${(r.usage.prompt_tokens || 0).toLocaleString('en-US')} in · ${(r.usage.completion_tokens || 0).toLocaleString('en-US')} out${r.usage.cached_tokens ? ` · ${r.usage.cached_tokens.toLocaleString('en-US')} cached` : ''}` : 'Not reported by the provider')}
+      ${row('List price', r.list_price ? `${usdSmart(r.list_price.input)} in · ${usdSmart(r.list_price.output)} out per 1M` : '—')}
+      ${row('Cost at list price', usdTiny(r.cost_usd))}
+      ${row('Latency', r.latency_ms != null ? `${r.latency_ms} ms${r.first_token_ms ? ` · first token ${r.first_token_ms} ms` : ''}` : '—')}
+      ${row('Tried', (r.attempts || []).map((a) => `${E(a.provider)} ${a.status ? E(String(a.status)) : E(a.error || 'failed')}`).join(' → ') || '—')}
+      </tbody></table></div><p class="muted" style="font-size:12.5px">${E(r.cost_note || '')} No prompt or reply text is stored.</p>
+      <div class="acts"><button class="b ghost" type="button" data-cp>${T.icon('copy')}Copy JSON</button><button class="b pri" type="button" data-close>Close</button></div>`, (m) => {
+      $('[data-cp]', m).addEventListener('click', () => T.copy(JSON.stringify(r, null, 2), 'Receipt copied'));
+    });
+  };
+
+  const API = {
+    /* ---------- API keys + provider keys ---------- */
+    async keys(el) {
+      el.innerHTML = head('API keys', 'Your Tessel API keys, and the provider keys Tessel routes with.', `<button class="b pri" type="button" data-new>${T.icon('plus')}Create key</button>`) + apiBanner() + '<div data-body><p class="muted">Loading…</p></div>';
+      let acct, provs;
+      try { [acct, provs] = await Promise.all([apiAccount(true), T.api.providers()]); } catch (e) { apiFail(el, e); return; }
+      const callable = new Set(provs.map((p) => p.id));
+      const pname = (id) => (provs.find((p) => p.id === id) || {}).name || id;
+      const draw = () => {
+        const keyed = new Set(acct.providers.map((p) => p.provider));
+        $('[data-body]', el).innerHTML = `
+          <div class="card2 scroll-x"><h3>Tessel API keys</h3><p>Use a key with any OpenAI SDK: base URL <code>${E(T.api.base)}/v1</code>, model ids as on the <a href="#app-models">Models</a> page. A key is shown once, when you create it.</p>
+            ${acct.keys.length ? `<table class="tbl"><thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody>${acct.keys.map((k) => `<tr><td><b style="font-weight:500">${E(k.name)}</b></td><td class="mono">${E(k.hint)}</td><td class="num">${E(when(k.created_at))}</td><td class="num">${k.last_used_at ? E(when(k.last_used_at)) : '<span class="muted">Never</span>'}</td><td class="r"><button class="b sm ghost red" type="button" data-revoke="${E(k.id)}">Revoke</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="margin:0">No keys yet.</p>'}</div>
+          <div class="card2 scroll-x"><h3>Your provider keys</h3><p>Tessel calls providers with your own keys, and each provider bills you directly. Keys are encrypted before they are stored and can’t be read back; only their last four characters are shown.</p>
+            <div class="toolbar" style="margin:0 0 12px"><button class="b" type="button" data-addp>${T.icon('plus')}Add provider key</button></div>
+            ${acct.providers.length ? `<table class="tbl"><thead><tr><th>Provider</th><th>Key</th><th>Added</th><th></th></tr></thead><tbody>${acct.providers.map((p) => `<tr><td><b style="font-weight:500">${E(p.name)}</b> <small class="muted">${E(p.provider)}</small></td><td class="mono">${E(p.hint)}</td><td class="num">${E(when(p.created_at))}</td><td class="r"><span class="muted" data-res="${E(p.provider)}" style="font-size:12.5px;margin-right:8px"></span><button class="b sm ghost" type="button" data-check="${E(p.provider)}">Check</button> <button class="b sm ghost" type="button" data-addp="${E(p.provider)}">Replace</button> <button class="b sm ghost red" type="button" data-delp="${E(p.provider)}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="margin:0">No provider keys yet. The table below shows where each model is cheapest.</p>'}</div>
+          <div class="card2 scroll-x"><h3>Where each model goes</h3><p>The cheapest provider Tessel can call for each model, at or under the maker’s price, and the one your keys reach today.</p>
+            <table class="tbl"><thead><tr><th>Model</th><th>Cheapest you can add</th><th class="r">Input / 1M</th><th>With your keys</th><th></th></tr></thead><tbody>${M.map((m) => {
+              const best = byokRoute(m, null, callable), mine = byokRoute(m, keyed, callable);
+              return `<tr><td><div class="mdl">${lgo(m)}<div><b>${E(m.name)}</b><small>${E(m.id)}</small></div></div></td><td>${best ? E(pname(best.pid)) : '<span class="muted">None yet</span>'}</td><td class="r num">${best ? usdSmart(best.pin) : '—'}</td><td>${mine ? `<span class="chip ok">${E(pname(mine.pid))}</span> <span class="num">${usdSmart(mine.pin)}</span>` : '<span class="muted">No key</span>'}</td><td class="r">${best && !keyed.has(best.pid) ? `<button class="b sm ghost" type="button" data-addp="${E(best.pid)}">Add ${E(pname(best.pid))} key</button>` : ''}</td></tr>`;
+            }).join('')}</tbody></table></div>`;
+        $$('[data-revoke]', el).forEach((b) => b.addEventListener('click', () => confirmBox('Revoke this key?', 'Requests that use it fail at once. This cannot be undone.', 'Revoke key', async () => {
+          try { await T.api.revokeKey(b.dataset.revoke); acct.keys = acct.keys.filter((k) => k.id !== b.dataset.revoke); draw(); T.toast('Key revoked'); } catch (e) { T.toast(e.message); }
+        })));
+        $$('[data-delp]', el).forEach((b) => b.addEventListener('click', () => confirmBox(`Remove your ${E(pname(b.dataset.delp))} key?`, 'Tessel deletes it at once and stops routing to this provider for you.', 'Remove key', async () => {
+          try { await T.api.delProvider(b.dataset.delp); acct.providers = acct.providers.filter((p) => p.provider !== b.dataset.delp); acctCache = null; draw(); T.toast('Provider key removed'); } catch (e) { T.toast(e.message); }
+        })));
+        $$('[data-check]', el).forEach((b) => b.addEventListener('click', async () => {
+          const out = $(`[data-res="${CSS.escape(b.dataset.check)}"]`, el);
+          b.disabled = true; out.textContent = 'Checking…';
+          try { const r = await T.api.checkProvider(b.dataset.check); out.textContent = r.message; } catch (e) { out.textContent = e.message; }
+          b.disabled = false;
+        }));
+        $$('[data-addp]', el).forEach((b) => b.addEventListener('click', () => addProvider(b.dataset.addp || '')));
+      };
+      const addProvider = (pid) => modal(`<h3>Add a provider key</h3><p class="muted">Paste an API key from the provider’s own dashboard. It is sent over HTTPS to the Tessel API, encrypted there and never shown again.</p>
+        <label class="fld"><span>Provider</span><select id="pSel">${[...provs].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="${E(p.id)}">${E(p.name)} (${E(p.host)})</option>`).join('')}</select></label>
+        <label class="fld"><span>API key</span><input id="pKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"></label><p class="muted" data-perr style="min-height:1.2em;font-size:13px"></p>
+        <div class="acts"><button class="b ghost" type="button" data-close>Cancel</button><button class="b pri" type="button" data-go>Save key</button></div>`, (m, close) => {
+        if (pid) $('#pSel', m).value = pid;
+        setTimeout(() => $('#pKey', m).focus(), 30);
+        $('[data-go]', m).addEventListener('click', async () => {
+          const id = $('#pSel', m).value, key = $('#pKey', m).value.trim();
+          if (!key) { $('[data-perr]', m).textContent = 'Paste the key first.'; return; }
+          $('[data-go]', m).disabled = true;
+          try {
+            const row = await T.api.putProvider(id, key);
+            $('#pKey', m).value = '';
+            acct.providers = [...acct.providers.filter((p) => p.provider !== id), row].sort((a, b) => a.provider.localeCompare(b.provider));
+            acctCache = null;
+            close(); draw(); T.toast(`${row.name} key saved`);
+          } catch (e) { $('[data-perr]', m).textContent = e.message; $('[data-go]', m).disabled = false; }
+        });
+      });
+      const create = () => modal(`<h3>Create API key</h3><label class="fld"><span>Name</span><input id="kName" placeholder="For example: laptop, CI, staging" maxlength="60"></label><div class="acts"><button class="b ghost" type="button" data-close>Cancel</button><button class="b pri" type="button" data-go>Create key</button></div>`, (m) => {
+        setTimeout(() => $('#kName', m).focus(), 30);
+        $('[data-go]', m).addEventListener('click', async () => {
+          $('[data-go]', m).disabled = true;
+          let k;
+          try { k = await T.api.createKey($('#kName', m).value.trim() || 'API key'); } catch (e) { T.toast(e.message); $('[data-go]', m).disabled = false; return; }
+          acct.keys.unshift({ id: k.id, name: k.name, hint: k.hint, created_at: k.created_at, last_used_at: null });
+          const box = $('.modal-box', m);
+          box.innerHTML = `<h3>Copy your new key</h3><p class="muted">This is the only time it is shown. Store it somewhere safe, such as a password manager or your environment.</p><div class="keybox"><span></span><button class="b sm" type="button" data-cp>${T.icon('copy')}Copy</button></div><div class="term" style="margin-top:12px"><span class="d"># then</span>\nexport TESSEL_API_KEY=…\nexport OPENAI_BASE_URL=${E(T.api.base)}/v1</div><div class="acts"><button class="b pri" type="button" data-close>Done</button></div>`;
+          $('.keybox span', box).textContent = k.key;
+          $('[data-cp]', box).addEventListener('click', () => T.copy(k.key, 'Key copied'));
+          draw();
+        });
+      });
+      $('[data-new]', el).addEventListener('click', create);
+      draw();
+    },
+
+    /* ---------- Activity ---------- */
+    async activity(el) {
+      el.innerHTML = head('Activity', 'Every request with its model, provider, tokens, latency and cost at list price. Prompts and replies are never stored. Kept for 30 days.', `<button class="b ghost" type="button" data-csv disabled>${T.icon('copy')}Copy CSV</button>`) + apiBanner() + '<div data-body><p class="muted">Loading…</p></div>';
+      let rows, provs;
+      try { [rows, provs] = await Promise.all([T.api.activity(200).then((d) => d.data), T.api.providers().catch(() => [])]); } catch (e) { apiFail(el, e); return; }
+      const pname = (id) => (provs.find((p) => p.id === id) || {}).name || id;
+      const ok = rows.filter((r) => r.status === 200);
+      const spent = rows.reduce((s, r) => s + (+r.cost_usd || 0), 0);
+      const avg = ok.length ? Math.round(ok.reduce((s, r) => s + (+r.ms || 0), 0) / ok.length) : 0;
+      $('[data-body]', el).innerHTML = `<div class="grid4" style="margin-bottom:12px"><div class="stat"><small>Requests</small><b>${rows.length}</b></div><div class="stat"><small>Cost at list price</small><b>${usdTiny(spent)}</b></div><div class="stat"><small>Tokens</small><b>${rows.reduce((s, r) => s + (+r.tokens_in || 0) + (+r.tokens_out || 0), 0).toLocaleString('en-US')}</b></div><div class="stat"><small>Avg. latency</small><b>${avg} ms</b></div></div>
+        <div class="card2 scroll-x">${rows.length ? `<table class="tbl"><thead><tr><th>Time</th><th>Model</th><th>Provider</th><th>Source</th><th class="r">Tokens</th><th class="r">Latency</th><th class="r">Cost</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td class="num">${E(when(r.created_at))}</td><td>${E(model(r.model).id === r.model ? model(r.model).name : r.model)}</td><td>${r.provider ? E(pname(r.provider)) : '—'}</td><td>${r.key_id ? 'API key' : 'Console'}</td><td class="r num">${r.tokens_in != null ? `${(+r.tokens_in).toLocaleString('en-US')} / ${(+r.tokens_out).toLocaleString('en-US')}` : '—'}</td><td class="r num">${r.ms != null ? r.ms + '\u00a0ms' : '—'}</td><td class="r num">${usdTiny(r.cost_usd != null ? +r.cost_usd : null)}</td><td>${r.status === 200 ? '<span class="chip ok">200</span>' : `<span class="chip">${E(String(r.status))}</span>`}</td><td class="r"><button class="b sm ghost" type="button" data-rc="${E(r.id)}">Receipt</button></td></tr>`).join('')}</tbody></table>` : `<div class="empty"><b>No requests yet</b>Send one from the <a href="#app-playground">Playground</a> or with an API key.</div>`}</div>`;
+      $$('[data-rc]', el).forEach((b) => b.addEventListener('click', () => receiptModal(b.dataset.rc)));
+      const csv = $('[data-csv]', el);
+      csv.disabled = !rows.length;
+      csv.addEventListener('click', () => T.copy(['time_utc,receipt,model,provider,source,tokens_in,tokens_out,latency_ms,cost_usd,status', ...rows.map((r) => [r.created_at, r.id, r.model, r.provider || '', r.key_id ? 'api_key' : 'console', r.tokens_in ?? '', r.tokens_out ?? '', r.ms ?? '', r.cost_usd ?? '', r.status].join(','))].join('\n'), 'CSV copied'));
+    },
+
+    /* ---------- Playground ---------- */
+    async playground(el) {
+      let mid = M[0].id;
+      try { mid = sessionStorage.getItem('tessel.pgModel') || mid; } catch (e) {}
+      const st = view.pgApi || (view.pgApi = { msgs: [], model: mid, system: '' });
+      st.model = mid || st.model;
+      el.innerHTML = head('Playground', 'Chat with any model through your own provider keys. Each reply goes to the cheapest provider you hold a key for.') + apiBanner() +
+        `<div class="pg2"><section class="chat" aria-label="Conversation"><div class="msgs" aria-live="polite"></div>
+          <form class="compose"><textarea rows="1" placeholder="Message the model…" aria-label="Message" id="pgIn"></textarea><button class="b pri" type="submit" data-send>${T.icon('send')}<span>Send</span></button></form></section>
+        <aside class="card2 opts"><label class="fld"><span>Model</span><select id="pgModel">${M.map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</select></label>
+          <div class="fld"><span>Provider</span><small data-sess>…</small></div>
+          <label class="fld"><span>System prompt</span><textarea id="pgSys" placeholder="Optional instructions"></textarea></label>
+          <button class="b ghost" type="button" data-clear>${T.icon('trash')}Clear chat</button>
+          <p class="muted" style="font-size:12.5px">Replies come from the provider, billed to your own key. The cost shown is worked out from its public list price. Nothing you type is stored by Tessel.</p></aside></div>`;
+      const box = $('.msgs', el), inp = $('#pgIn', el), sel = $('#pgModel', el), sys = $('#pgSys', el);
+      sel.value = st.model; sys.value = st.system;
+      let keyed = null, callable = null, pname = (id) => id;
+      const sess = () => {
+        const s = $('[data-sess]', el);
+        if (!keyed) return;
+        const m = model(sel.value), o = byokRoute(m, keyed, callable);
+        s.innerHTML = o ? `${E(pname(o.pid))} · ${usdSmart(o.pin)} / M input (list price)` : `No key for this model yet. <a href="#app-keys">Add a provider key</a>`;
+      };
+      Promise.all([apiAccount(), T.api.providers()]).then(([a, p]) => {
+        keyed = new Set(a.providers.map((x) => x.provider)); callable = new Set(p.map((x) => x.id));
+        pname = (id) => (p.find((x) => x.id === id) || {}).name || id;
+        sess();
+      }).catch((e) => { $('[data-sess]', el).textContent = e.message; });
+      const msgEl = (m) => {
+        const d = document.createElement('div');
+        d.className = 'msg ' + (m.role === 'user' ? 'user' : 'asst') + (m.err ? ' err' : '');
+        d.textContent = m.content;
+        if (m.meta) { const meta = document.createElement('div'); meta.className = 'meta'; m.meta.forEach((x) => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = x; meta.appendChild(c); }); d.appendChild(meta); }
+        if (m.receipt) { const a = document.createElement('button'); a.type = 'button'; a.className = 'b sm ghost'; a.textContent = 'Receipt'; a.addEventListener('click', () => receiptModal(m.receipt)); (d.querySelector('.meta') || d).appendChild(a); }
+        return d;
+      };
+      const drawAll = () => {
+        box.innerHTML = '';
+        if (!st.msgs.length) box.innerHTML = `<div class="empty"><b>Start a conversation</b>Ask anything. Try “Explain open-market inference in two sentences.”</div>`;
+        st.msgs.forEach((m) => box.appendChild(msgEl(m)));
+        box.scrollTop = box.scrollHeight;
+      };
+      drawAll();
+      sel.addEventListener('change', () => { st.model = sel.value; sess(); });
+      sys.addEventListener('input', () => (st.system = sys.value));
+      $('[data-clear]', el).addEventListener('click', () => { st.msgs = []; drawAll(); });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('.compose', el).requestSubmit(); } });
+      inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(200, inp.scrollHeight) + 'px'; });
+      let busy = null;
+      $('.compose', el).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) { busy.abort(); return; }
+        const text = inp.value.trim();
+        if (!text) return;
+        const m = model(sel.value);
+        st.msgs.push({ role: 'user', content: text });
+        inp.value = ''; inp.style.height = '';
+        const reply = { role: 'assistant', content: '…' };
+        st.msgs.push(reply);
+        drawAll();
+        const out = box.lastElementChild;
+        const btn = $('[data-send]', el);
+        busy = new AbortController();
+        btn.innerHTML = `${T.icon('stop')}<span>Stop</span>`;
+        const messages = st.msgs.slice(0, -1).filter((x) => !x.err).map((x) => ({ role: x.role, content: x.content }));
+        if (st.system.trim()) messages.unshift({ role: 'system', content: st.system.trim() });
+        try {
+          const r = await T.api.chat({ model: m.id, messages }, { signal: busy.signal, onText: ({ text: t }) => { out.textContent = t; box.scrollTop = box.scrollHeight; } });
+          reply.content = r.text || '(no text)';
+          const cost = costOf(r.usage, offerOf(m, r.provider));
+          reply.meta = [m.name, pname(r.provider), r.usage ? `${r.usage.prompt_tokens} in · ${r.usage.completion_tokens} out` : 'tokens not reported', `${r.ms} ms`, cost != null ? usdTiny(cost) : 'cost unknown'];
+          reply.receipt = r.receipt;
+        } catch (err) {
+          if (err && err.name === 'AbortError') reply.content = out.textContent.replace(/^…$/, '') || 'Stopped.';
+          else { reply.content = (err && err.message) || 'The request failed.'; reply.err = true; }
+        } finally {
+          busy = null;
+          btn.innerHTML = `${T.icon('send')}<span>Send</span>`;
+          drawAll();
+        }
+      });
+    },
+
+    /* ---------- Compare ---------- */
+    async compare(el) {
+      const st = view.cmpApi || (view.cmpApi = { a: (M.find((m) => m.id === 'zai/glm-5.3') || M[0]).id, b: (M.find((m) => m.id === 'deepseek/deepseek-v4-pro') || M[1] || M[0]).id, prompt: '' });
+      const col = (k) => `<section class="cmpcol" data-col="${k}"><label class="fld"><span>Model ${k.toUpperCase()}</span><select data-sel="${k}">${M.map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</select></label><div class="kv" data-kv></div><div class="out" data-out><span class="muted">The reply appears here.</span></div></section>`;
+      el.innerHTML = head('Compare', 'Send one prompt to two models, through your own provider keys, and compare quality, speed and cost.') + apiBanner() +
+        `<form class="card2" data-form><label class="fld"><span>Prompt</span><textarea id="cmpIn" placeholder="For example: Summarise the trade-offs of open-market inference in three bullet points."></textarea></label><div class="toolbar" style="margin:12px 0 0"><button class="b pri" type="submit">${T.icon('send')}Run both</button></div></form>
+        <div class="cmpg" style="margin-top:12px">${col('a')}${col('b')}</div>`;
+      $('[data-sel="a"]', el).value = st.a; $('[data-sel="b"]', el).value = st.b; $('#cmpIn', el).value = st.prompt;
+      let keyed = null, callable = null, pname = (id) => id;
+      const kv = (k) => {
+        if (!keyed) return;
+        const m = model($(`[data-sel="${k}"]`, el).value), o = byokRoute(m, keyed, callable);
+        $(`[data-col="${k}"] [data-kv]`, el).innerHTML = o ? `<span class="chip">${E(pname(o.pid))}</span><span class="chip">${usdSmart(o.pin)} / M in</span>` : '<span class="chip">No key for this model</span>';
+      };
+      Promise.all([apiAccount(), T.api.providers()]).then(([a, p]) => {
+        keyed = new Set(a.providers.map((x) => x.provider)); callable = new Set(p.map((x) => x.id));
+        pname = (id) => (p.find((x) => x.id === id) || {}).name || id;
+        kv('a'); kv('b');
+      }).catch(() => {});
+      ['a', 'b'].forEach((k) => $(`[data-sel="${k}"]`, el).addEventListener('change', (e) => { st[k] = e.target.value; kv(k); }));
+      $('#cmpIn', el).addEventListener('input', (e) => (st.prompt = e.target.value));
+      $('[data-form]', el).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = $('#cmpIn', el).value.trim();
+        if (!text) return;
+        const btn = $('[type=submit]', el);
+        btn.disabled = true;
+        await Promise.all(['a', 'b'].map(async (k) => {
+          const m = model($(`[data-sel="${k}"]`, el).value);
+          const out = $(`[data-col="${k}"] [data-out]`, el);
+          out.textContent = 'Waiting for the first token…';
+          try {
+            const r = await T.api.chat({ model: m.id, messages: [{ role: 'user', content: text }] }, { onText: ({ text: t }) => { out.textContent = t; } });
+            out.textContent = r.text || '(no text)';
+            const cost = costOf(r.usage, offerOf(m, r.provider));
+            $(`[data-col="${k}"] [data-kv]`, el).innerHTML = [pname(r.provider), `${r.ttft != null ? r.ttft : r.ms} ms first token`, `${r.ms} ms total`, r.usage ? `${r.usage.prompt_tokens} in · ${r.usage.completion_tokens} out` : 'tokens not reported', cost != null ? usdTiny(cost) : 'cost unknown'].map((x) => `<span class="chip">${E(x)}</span>`).join('');
+          } catch (err) {
+            out.textContent = (err && err.message) || 'The request failed.';
+          }
+        }));
+        btn.disabled = false;
+      });
+    },
+
+    /* ---------- Credits ---------- */
+    async credits(el) {
+      el.innerHTML = head('Credits', 'With your own provider keys there is nothing to top up: each provider bills you directly.') + apiBanner() + '<div data-body><p class="muted">Loading…</p></div>';
+      let a;
+      try { a = await apiAccount(true); } catch (e) { apiFail(el, e); return; }
+      const u = a.usage_30d || {};
+      $('[data-body]', el).innerHTML = `<div class="grid3" style="margin-bottom:12px"><div class="stat"><small>Requests, last 30 days</small><b>${(+u.requests || 0).toLocaleString('en-US')}</b></div><div class="stat"><small>Cost at list price</small><b>${usdTiny(+u.cost_usd || 0)}</b></div><div class="stat"><small>Tokens</small><b>${((+u.tokens_in || 0) + (+u.tokens_out || 0)).toLocaleString('en-US')}</b></div></div>
+        <div class="card2"><h3>How billing works today</h3><p>Every request uses your own key for the provider that serves it, so that provider bills you on its own invoice. Tessel charges nothing for routing. One prepaid Tessel balance for every provider comes later, with payments.</p><div class="toolbar" style="margin:0"><a class="b ghost" href="#app-activity">See activity</a><a class="b ghost" href="#app-keys">Manage provider keys</a></div></div>`;
+    },
   };
 
   const PAGES = {
@@ -140,6 +420,7 @@
 
     /* ---------- Playground ---------- */
     async playground(el) {
+      if (await connected()) return API.playground(el);
       await load('ledger', 'activity');
       let mid = M[0].id;
       try { mid = sessionStorage.getItem('tessel.pgModel') || mid; } catch (e) {}
@@ -220,6 +501,7 @@
 
     /* ---------- Compare ---------- */
     async compare(el) {
+      if (await connected()) return API.compare(el);
       await load('ledger', 'activity');
       const st = view.cmp || (view.cmp = { a: 'anthropic/claude-haiku-5.5', b: 'anthropic/claude-sonnet-5.5', prompt: '' });
       const col = (k) => `<section class="cmpcol" data-col="${k}"><label class="fld"><span>Model ${k.toUpperCase()}</span><select data-sel="${k}">${M.map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</select></label><div class="kv" data-kv></div><div class="out" data-out><span class="muted">The reply appears here.</span></div></section>`;
@@ -261,6 +543,7 @@
 
     /* ---------- Activity ---------- */
     async activity(el) {
+      if (await connected()) return API.activity(el);
       await load('activity');
       const draw = () => {
         const rows = data.activity;
@@ -278,6 +561,7 @@
 
     /* ---------- Credits ---------- */
     async credits(el) {
+      if (await connected()) return API.credits(el);
       await load('ledger', 'activity');
       const draw = () => {
         const days = 14, now = new Date(); now.setUTCHours(0, 0, 0, 0);
@@ -306,6 +590,7 @@
 
     /* ---------- API keys ---------- */
     async keys(el) {
+      if (await connected()) return API.keys(el);
       await load('keys');
       const draw = () => {
         el.innerHTML = head('API keys', 'Keys authenticate your requests to the Tessel API. A key is shown once, when you create it.', `<button class="b pri" type="button" data-new>${T.icon('plus')}Create key</button>`) + liveBanner() +
@@ -395,23 +680,26 @@
         $('[data-saved]', el).textContent = 'Saved ' + T.utcTime(Date.now());
       });
       $('[data-out]', el).addEventListener('click', () => { T.auth.signOut(); T.go('top'); });
-      $('[data-del]', el).addEventListener('click', () => confirmBox('Delete your Tessel account?', 'This deletes your keys, activity, team and nodes, and signs you out. It cannot be undone.', 'Delete account', async () => { await T.auth.destroy(); Object.keys(data).forEach((k) => (data[k] = [])); T.toast('Account deleted'); T.go('top'); }));
+      $('[data-del]', el).addEventListener('click', () => confirmBox('Delete your Tessel account?', 'This deletes your keys, activity, team and nodes, and signs you out. It cannot be undone.', 'Delete account', async () => { if (await connected()) { try { await T.api.deleteAccount(); } catch (e) { T.toast(e.message); return; } } await T.auth.destroy(); Object.keys(data).forEach((k) => (data[k] = [])); T.toast('Account deleted'); T.go('top'); }));
     },
 
     /* ---------- Status (live checks of this page's own services) ---------- */
     async status(el) {
       const L = T.live;
+      if (T.api && L.mode === 'local') await T.api.ready();
       // what exists today, and what is still being built (no invented uptime)
       const PARTS = [
         ['Model prices', 'live', 'Public list prices via models.dev, refreshed hourly'],
         ['Sign-in', 'live', L.mode === 'live' ? 'Your Claude account' : 'Privy: emailed code or wallet'],
         ['Console', 'live', L.mode === 'live' ? 'Saved to your account' : 'Saved in this browser, per account'],
-        ['API gateway (api.tessel.cc)', 'dev', 'Not launched'],
-        ['Router', 'dev', 'Not launched'],
-        ['Payments', 'dev', 'Not launched'],
+        ...(T.api && T.api.live
+          ? [['API gateway', 'live', 'Bring your own provider keys, routed by price'], ['Receipts', 'live', 'Model, provider, tokens and cost for each request']]
+          : [['API gateway (api.tessel.cc)', 'dev', 'Not launched']]),
+        ['Routing by speed and reliability', 'dev', 'Not launched'],
+        ['Payments and Tessel credits', 'dev', 'Not launched'],
         ['Tessel client and Grain', 'dev', 'Not released'],
         ['Confidential (TEE) gateway', 'dev', 'Not launched'],
-        ['Model tests and receipts', 'dev', 'Not launched'],
+        ['Hidden model tests', 'dev', 'Not launched'],
         ['Provider network', 'dev', 'Not launched'],
       ];
       el.innerHTML = head('Status', 'Checks run in your browser, and the state of each part of Tessel.') +
@@ -432,7 +720,8 @@
           return T.auth.signedIn() ? 'Signed in as ' + T.auth.displayName() : 'Available';
         });
         await t('Console data', async () => { await T.store.account(); return L.mode === 'live' ? (L.canWrite ? 'Read and write' : 'Read only') : 'This browser'; });
-        await t('Model responses', async () => { if (!L.sample) throw new Error('Opens with the API'); return 'Available through Claude'; });
+        if (L.mode === 'live') await t('Model responses', async () => { if (!L.sample) throw new Error('Not available here'); return 'Available through Claude'; });
+        else await t('API gateway', async () => { if (!T.api || !(await T.api.ready(true))) throw new Error('Not launched yet'); return 'Version ' + T.api.health.version + ' · bring your own keys'; });
         $('[data-live]', el).innerHTML = rows.map(([n, ok, ms, v]) => `<tr><td><span class="dot ${ok ? '' : 'off'}"></span>&nbsp;&nbsp;${E(n)}</td><td>${ok ? '<span class="chip ok">Operational</span>' : '<span class="chip">Unavailable</span>'}</td><td class="muted">${E(v)}</td><td class="r num muted">${E(ms)}</td></tr>`).join('');
       };
       $('[data-rerun]', el).addEventListener('click', run);

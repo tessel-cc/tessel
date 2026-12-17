@@ -7,3 +7,7 @@ Thumbs.db
 .vscode/
 .idea/
 node_modules/
+
+# gateway local state and secrets
+.dev.vars
+.wrangler/

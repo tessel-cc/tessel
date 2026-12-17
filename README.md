@@ -23,9 +23,12 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 > - **The console.** Your keys, activity, team and settings, saved in your browser under your account.
 > - **The Status page**, with checks that run in your browser.
 >
+> **Built, not deployed yet**
+> - **The API gateway** in [`api/`](api): an OpenAI-compatible API on Cloudflare Workers. You bring your own provider keys and it sends each request to the cheapest provider you hold a key for, with a receipt. Tested end to end against mock providers. See [API gateway (bring your own keys)](#api-gateway-bring-your-own-keys).
+>
 > **In development**
-> - The inference API at `api.tessel.cc`, and routing between providers.
-> - Receipts, hidden model tests and the confidential (TEE) gateway.
+> - Routing by speed and reliability, the Anthropic and Gemini protocols, and `api.tessel.cc` itself.
+> - Hidden model tests and the confidential (TEE) gateway.
 > - Payments and credits.
 > - The Tessel client, Grain, and the provider network.
 >
@@ -43,17 +46,18 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 6. [On a phone](#on-a-phone)
 7. [Model prices (models.dev)](#model-prices-modelsdev)
 8. [Sign-in and wallet (Privy)](#sign-in-and-wallet-privy)
-9. [Where data lives](#where-data-lives)
-10. [Design](#design)
-11. [How the code is put together](#how-the-code-is-put-together)
-12. [Accessibility and motion](#accessibility-and-motion)
-13. [Project structure](#project-structure)
-14. [Run it locally](#run-it-locally)
-15. [Build a single file](#build-a-single-file)
-16. [Deploy to tessel.cc (GitHub Pages)](#deploy-to-tesselcc-github-pages)
-17. [Brand assets for X](#brand-assets-for-x)
-18. [Media index](#media-index)
-19. [Credits and licences](#credits-and-licences)
+9. [API gateway (bring your own keys)](#api-gateway-bring-your-own-keys)
+10. [Where data lives](#where-data-lives)
+11. [Design](#design)
+12. [How the code is put together](#how-the-code-is-put-together)
+13. [Accessibility and motion](#accessibility-and-motion)
+14. [Project structure](#project-structure)
+15. [Run it locally](#run-it-locally)
+16. [Build a single file](#build-a-single-file)
+17. [Deploy to tessel.cc (GitHub Pages)](#deploy-to-tesselcc-github-pages)
+18. [Brand assets for X](#brand-assets-for-x)
+19. [Media index](#media-index)
+20. [Credits and licences](#credits-and-licences)
 
 ---
 
@@ -481,6 +485,38 @@ The build writes a fresh `assets/vendor/privy/` (entry `tessel-privy.js`). Remov
 
 ---
 
+## API gateway (bring your own keys)
+
+The first part of the Tessel API lives in [`api/`](api). It is a [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a D1 database, and its full documentation is in [`api/README.md`](api/README.md).
+
+**What it does.** You save your own keys for the providers you already use (DeepInfra, Groq, Z.AI, Together AI and 34 others) and create a Tessel API key. Then any OpenAI SDK pointed at the gateway works:
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(base_url="https://api.tessel.cc/v1", api_key=os.environ["TESSEL_API_KEY"])
+client.chat.completions.create(model="zai/glm-5.3", messages=[{"role": "user", "content": "Hi"}])
+```
+
+For each request the gateway reads the hourly price data, keeps the providers you hold a key for whose price is not above the model maker's own, calls the cheapest with your key, moves on to the next if it fails (up to three) and writes a receipt. Each provider bills you directly; Tessel resells nothing and charges nothing.
+
+| | |
+|---|---|
+| Protocol | OpenAI Chat Completions, streaming or not, plus `GET /v1/models` |
+| Routing | By list price. `X-Tessel-Providers`, `X-Tessel-Max-Price` and `X-Tessel-Fallbacks` narrow or extend it |
+| Receipts | Provider, the provider's model id, tokens, list prices, cost, time to first token and every attempt, at `GET /v1/receipts/{id}` and in the console's Activity |
+| Sign-in | Tessel API keys (`tsl_…`, stored as a hash) for code; a Privy session for the console and account endpoints |
+| Provider keys | Encrypted with AES-256-GCM; the master key is a Worker secret |
+| Stored | No prompts or replies. Receipts are deleted after 30 days |
+| Tests | `cd api && npm test`: 60 end-to-end checks against mock providers |
+
+**Status.** Built and tested, not deployed. It has not yet called a real provider with a real key. [`api/README.md`](api/README.md#deploy) has the deploy steps: a D1 database, a secret, `wrangler deploy`, and optionally moving tessel.cc's DNS to Cloudflare for `api.tessel.cc`.
+
+**How the site uses it.** [`assets/js/api.js`](assets/js/api.js) reads the gateway address from `<meta name="tessel-api">` in `index.html`. While that is empty, as it is now, the site calls no API and the console works from your browser alone. Once it holds an address that answers `GET /v1/health`, the console's **API keys**, **Playground**, **Compare**, **Activity** and **Credits** pages switch to the gateway for signed-in users: real provider keys, real replies with their receipts, and usage over 30 days. The Status page and the docs say so too.
+
+---
+
 ## Where data lives
 
 The site has a small data layer, [`assets/js/live.js`](assets/js/live.js), that runs in one of two modes.
@@ -489,12 +525,12 @@ The site has a small data layer, [`assets/js/live.js`](assets/js/live.js), that 
 |---|---|---|
 | Sign-in | Privy: an email code or a wallet | The viewer's Claude account |
 | Console data | `localStorage` in this browser, under the signed-in Privy user (`tessel.u.<user id>.acct`, `tessel.u.<user id>.list.*`) | A database, private to each person |
-| Playground and Compare replies | Not connected: they open with the Tessel API | Real model replies |
+| Playground and Compare replies | From the API gateway with your own provider keys, once it is deployed; until then not connected | Real model replies |
 | Docs translation | English only | Live translation |
 
 Two people who sign in on the same browser see separate consoles. Other keys in `localStorage`: `tessel.theme` (light, system or dark), `tessel.session`, `tessel.signedout` and `tessel.wallet` (a flag that you signed in before). Clearing site data resets everything.
 
-**What leaves your browser.** Your email address or wallet address goes to Privy, which runs sign-in. The page fetches its price data from tessel.cc itself. There are no analytics, and there is no Tessel server yet, so console data is not sent anywhere.
+**What leaves your browser.** Your email address or wallet address goes to Privy, which runs sign-in. The page fetches its price data from tessel.cc itself. There are no analytics. Console data is not sent anywhere until the API gateway is deployed; after that, the provider keys you add, your Tessel API keys and your requests go to the gateway (see [API gateway](#api-gateway-bring-your-own-keys)), while team and node data stay in your browser.
 
 ---
 
@@ -578,12 +614,17 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 ```
 .
 ├── index.html                  landing page + header/footer + script tags
+├── api/                        API gateway (Cloudflare Worker + D1), see api/README.md
+│   ├── src/                    router, chat routing, providers, auth, key vault
+│   ├── schema.sql              D1 tables
+│   ├── wrangler.toml           Worker settings
+│   └── test/run.mjs            end-to-end tests with mock providers
 ├── CNAME                       tessel.cc (GitHub Pages custom domain)
 ├── .nojekyll                   serve files as they are
 ├── assets/
 │   ├── css/                    base · landing · shell (console/docs) · grain
 │   ├── js/                     common · live · shell · features · geo · landing
-│   │                           grain · docs · console · pages · wallet
+│   │                           grain · docs · console · pages · wallet · api
 │   ├── data/
 │   │   ├── land.js             world land bitmap for the dotted maps
 │   │   ├── market.js / .json   model prices from models.dev (generated)

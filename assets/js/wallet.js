@@ -147,6 +147,8 @@
     async loginWithCode(code) { await needReady(); return api.loginWithCode(code); },
     async loginWallet() { const s = await needReady(); return s.authenticated ? api.linkWallet() : api.login(); },
     async logout() { if (!api) { mem(KEY, null); return; } await api.logout(); mem(KEY, null); },
+    // a short-lived access token for the Tessel API (null when signed out)
+    async token() { const s = await needReady(); return s.authenticated ? api.getAccessToken() : null; },
     fileMessage: FILE_MSG,
   };
 
