@@ -40,6 +40,7 @@
   T.NAME = 'Tessel';
   T.logoHTML = () => `<span class="logo">${T.MARK}<b>Tessel</b></span>`;
   document.querySelectorAll('[data-logo]').forEach((el) => (el.innerHTML = T.logoHTML()));
+  document.querySelectorAll('[data-mark]').forEach((el) => (el.innerHTML = T.MARK));
 
   /* ---------- toast ---------- */
   let toastEl, toastTimer;
@@ -140,6 +141,9 @@
   T.scrollToId = (id, smooth = true) => {
     const el = document.getElementById(id);
     if (!el) return false;
+    // a FAQ entry opens when you jump to it
+    const det = el.querySelector(':scope > details');
+    if (det) det.open = true;
     // leave room under the fixed header: data-offset, else the element's own scroll-margin-top
     const off = el.dataset.offset ? +el.dataset.offset : parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
