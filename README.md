@@ -157,7 +157,7 @@ This section uses **real list prices**. Pick a model from the chips (GLM 5.3, De
 
 The globe shows the same offers with their prices. Its pins are illustrative: the catalog does not say where each provider's servers are.
 
-Three short notes close the section: **Any model**, **Your priorities** (routing on price, speed, reliability or a balance, when the API opens) and **Never more than list** (you will never pay more than the maker's official rate). [Full section video (MP4)](docs/media/video/market.mp4).
+Three short notes close the section: **Any model**, **Your priorities** (routing on price is live; speed, reliability and a balance of the three are in development) and **Never more than list** (you will never pay more than the maker's official rate). [Full section video (MP4)](docs/media/video/market.mp4).
 
 ### 5. Privacy and security
 
@@ -351,7 +351,7 @@ Grain is the small model planned for the Tessel client, to find and mask secrets
 </tr>
 </table>
 
-Two sets of guides, **User Docs** and **Provider Docs**, with search, an *On this page* index and a **Copy Markdown** button on every page. Each page opens with a note that the API and the client are not open yet, so the docs describe how they will work.
+Two sets of guides, **User Docs** and **Provider Docs**, with search, an *On this page* index and a **Copy Markdown** button on every page. Each page opens with a note on what is live today (model prices, and the API with your own provider keys); the rest of the docs describe how the client and the other parts will work.
 
 - **User Docs:** Overview, Quickstart, Install & Launch, Local Privacy Protection, Smart Provider Routing, AI Coding Tools & Agents, SDK & Multi-Protocol API, Local Gateways, Errors, Pricing & Billing, Privacy, Security & Model Authenticity, Model Metrics & Request Logs.
 - **Provider Docs:** Provider overview, Requirements, Run a node, Pricing & payouts, Model tests.
@@ -369,7 +369,8 @@ The developer console has **Models**, **Compare**, **Playground**, **Activity**,
 
 - **Models** is live: the same price data as the landing page, with each model's context length, the maker's input price, the lowest list price, how far below the maker that is, the number of providers and who is cheapest. Filter by closed or open-weights models; click a model for every provider's input, output and cache-read prices.
 - **Status** checks, in your browser, that the price data loads and how old it is, that sign-in is reachable and that console data can be saved. A second table lists each part of Tessel as *Live* or *In development*.
-- Everything else (keys, activity, credits, team, nodes) is saved in your browser under your account, and a banner on every console page says that the API is not open yet, so none of it is used for real requests. Test credits are not money.
+- **API keys**, **Playground**, **Compare**, **Activity** and **Credits** use the live API gateway for signed-in users: real provider keys, real replies with receipts, and usage over 30 days (see [API gateway](#api-gateway-bring-your-own-keys)).
+- **Team**, **Settings** and nodes are still saved in your browser under your account, and those pages say so. Test credits are not money.
 
 ### Provider area · [`#provide-setup`](https://tessel.cc/#provide-setup)
 
