@@ -612,6 +612,8 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 ```
 .
 ├── index.html                  landing page + header/footer + script tags
+├── 404.html                    page-not-found page (sends /docs, /privacy … to #docs, #privacy …)
+├── robots.txt, sitemap.xml     for search engines
 ├── api/                        API gateway (Cloudflare Worker + D1), see api/README.md
 │   ├── src/                    router, chat routing, providers, auth, key vault
 │   ├── schema.sql              D1 tables
@@ -628,6 +630,8 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 │   │   ├── market.js / .json   model prices from models.dev (generated)
 │   │   └── models-dev-LICENSE.txt
 │   ├── fonts/                  Geist, Geist Mono, Instrument Serif + OFL licences
+│   ├── og.png                  1200×630 link preview for X and other sites
+│   ├── apple-touch-icon.png, favicon-96.png
 │   └── vendor/privy/           Privy bundle for sign-in and wallet (built, loaded on demand)
 ├── brand/
 │   ├── hero-3d-preview.png

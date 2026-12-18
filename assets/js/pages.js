@@ -56,7 +56,7 @@
   });
 
   /* ------------------------------------------------------------------ legal */
-  const NOTE = '<p class="demo">Draft, not in effect. Tessel’s paid service has not launched, and this text has not been reviewed by a lawyer. What applies today is the note “Today” at the end of the Privacy Policy.</p>';
+  const NOTE = '<p class="demo">Draft, not in effect. Tessel’s paid service has not launched, and this text has not been reviewed by a lawyer. What applies today is the section “Today” at the start of the <a href="#privacy">Privacy Policy</a>.</p>';
   const LEGAL = {
     terms: { t: 'Terms of Use', body: `
 <h3>1. Using Tessel</h3><p>Tessel gives you access to AI models served by independent providers through a single API, a web console and a local client. You must be old enough to form a binding contract where you live and must keep your account and API keys secure.</p>
@@ -67,12 +67,24 @@
 <h3>6. Changes and termination</h3><p>We may update these terms with notice. You may close your account at any time from Settings.</p>
 <h3>7. Disclaimer</h3><p>The service is provided “as is”. Model outputs can be wrong; review them before relying on them.</p>` },
     privacy: { t: 'Privacy Policy', body: `
+<h3>Today</h3><p>This section is what Tessel does with data right now. The sections after it describe the paid service, which has not launched.</p>
+<ul>
+<li><b>Sign-in.</b> <a href="https://www.privy.io" target="_blank" rel="noopener">Privy</a> handles sign-in. It receives the email address or wallet address you sign in with and keeps your sign-in record under <a href="https://www.privy.io/privacy-policy" target="_blank" rel="noopener">its privacy policy</a>. Tessel receives only your Privy user ID.</li>
+<li><b>Tessel API keys.</b> We store a SHA-256 hash of each key, never the key itself, with its name, its last four characters and when it was created and last used. The full key is shown once, when you create it.</li>
+<li><b>Your provider keys.</b> They are encrypted with AES-256-GCM before they are stored, and decrypted only in memory to send your request to that provider. The console shows only their last four characters.</li>
+<li><b>Prompts and replies.</b> They pass through the gateway to the provider that serves the request. Tessel does not store or log them. That provider receives them on your key and handles them under its own terms.</li>
+<li><b>Receipts.</b> For each request we keep a receipt: the model, the provider that served it, token counts, list prices, cost, timings and the providers tried. Receipts are deleted after 30 days.</li>
+<li><b>Hosting.</b> The website is hosted on GitHub Pages. The API gateway runs on Cloudflare Workers and stores the data above in a Cloudflare D1 database. Like any host, they receive your IP address when you connect (see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub’s</a> and <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare’s</a> privacy policies). Tessel does not store IP addresses. Gateway error messages, which contain no prompts, replies or keys, are kept in Cloudflare’s logs for a few days.</li>
+<li><b>In your browser.</b> The team, nodes and settings pages of the console keep their data in your browser’s storage, and Privy keeps your sign-in session there.</li>
+<li><b>No tracking.</b> There are no analytics, advertising or tracking cookies. Model prices come from the public <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a> catalog.</li>
+<li><b>Deleting your account.</b> Settings → Delete account (or <code>DELETE /v1/account</code>) removes your user record, API keys, provider keys and receipts at once. Database backups that may still hold them expire within 30 days. To remove your sign-in record at Privy as well, contact us.</li>
+<li><b>Contact.</b> Send a direct message to <a href="https://x.com/usetesselcc" target="_blank" rel="noopener">@usetesselcc</a> on X, or open an issue on <a href="https://github.com/tessel-cc/tessel/issues" target="_blank" rel="noopener">GitHub</a> for anything that is not private.</li>
+</ul>
 <h3>What we collect</h3><ul><li><b>Account data:</b> your name, email address and organization.</li><li><b>Usage data:</b> request metadata such as model, provider, token counts, latency and cost.</li><li><b>Billing data:</b> handled by our payment processor; we do not store card numbers.</li></ul>
 <h3>What we do not collect</h3><p>When you use the Tessel client, sensitive values are masked on your machine before a request is sent. Tessel does not store prompt or completion content by default.</p>
 <h3>How we use data</h3><p>To run and secure the service, route requests, bill usage, prevent abuse and improve routing quality.</p>
 <h3>Sharing</h3><p>The provider that serves a request receives the (masked) request needed to answer it. We do not sell personal data.</p>
-<h3>Your choices</h3><p>You can export or delete your account data from Settings, and contact us with any privacy question.</p>
-<h3>Today</h3><p>Sign-in is handled by <a href="https://www.privy.io" target="_blank" rel="noopener">Privy</a>, which receives the email address or wallet address you sign in with, under <a href="https://www.privy.io/privacy-policy" target="_blank" rel="noopener">its privacy policy</a>. Console data you create (keys, activity, team, settings) stays in your own browser, under your account. The site uses no analytics or advertising cookies. Model prices come from the public models.dev catalog.</p>` },
+<h3>Your choices</h3><p>You can export or delete your account data from Settings, and contact us with any privacy question.</p>` },
     dpa: { t: 'Data Processing Addendum', body: `
 <h3>1. Scope</h3><p>This addendum applies when Tessel processes personal data on behalf of a customer under the Terms of Use.</p>
 <h3>2. Roles</h3><p>The customer is the controller; Tessel is the processor. Providers that serve requests act as sub-processors.</p>
@@ -92,7 +104,7 @@
     show(sub, r, root) {
       const k = LEGAL[r.base] ? r.base : 'terms', L = LEGAL[k];
       $('[data-lt]', root).textContent = L.t;
-      $('[data-lb]', root).innerHTML = `<p class="upd">Last updated December 1, 2026</p>${NOTE}${L.body}`;
+      $('[data-lb]', root).innerHTML = `<p class="upd">Last updated ${k === 'privacy' ? 'December 18, 2026' : 'December 1, 2026'}</p>${NOTE}${L.body}`;
       $$('.legal nav a', root).forEach((a) => a.classList.toggle('on', a.dataset.k === k));
       return false;
     },

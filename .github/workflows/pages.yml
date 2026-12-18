@@ -1,6 +1,7 @@
 # Publishes the site to GitHub Pages (tessel.cc) on every push to main, and
 # once an hour so the model prices follow the public price lists.
-# Only the site itself is deployed: index.html, CNAME and assets/.
+# Only the site itself is deployed: index.html, 404.html, robots.txt,
+# sitemap.xml, CNAME and assets/.
 # README media (docs/), brand files and scripts stay in the repository.
 name: Deploy site
 
@@ -39,8 +40,10 @@ jobs:
       - name: Collect the site files
         run: |
           mkdir -p _site
-          cp -r index.html CNAME assets _site/
+          cp -r index.html 404.html robots.txt sitemap.xml CNAME assets _site/
           touch _site/.nojekyll
+          # the prices change every hour, so the sitemap carries the deploy date
+          sed -i -E "s#<lastmod>[^<]*</lastmod>#<lastmod>$(date -u +%F)</lastmod>#" _site/sitemap.xml
 
       # Browsers cache CSS and JS for a while. Tag every stylesheet and
       # script link with this commit, so a new deploy never mixes new HTML
