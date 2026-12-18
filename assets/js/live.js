@@ -154,7 +154,7 @@
 
   /* ---------------- ask a model (Playground / Compare) ---------------- */
   T.ask = async (input, opts = {}) => {
-    if (!L.sample) throw { code: 'unavailable', message: 'Model replies open with the Tessel API, which is not live yet.' };
+    if (!L.sample) throw { code: 'unavailable', message: 'Model replies come from the Tessel API with your own provider keys. Sign in and add a key on the API keys page.' };
     return L.sample(input, { cache: false, ...opts });
   };
 

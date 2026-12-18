@@ -10,6 +10,17 @@
   let probe = null;
   let providersList = null;
 
+  // Inside Claude (the artifact) the site uses the viewer's Claude account, not the gateway.
+  const inClaude = () => new Promise((res) => {
+    const check = () => !!(window.claude && typeof window.claude.use === 'function');
+    // our own site and local copies are never inside Claude: no need to wait for the runtime check
+    if (check() || /(^|\.)tessel\.cc$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || !T.live || !T.live.on) return res(check());
+    let done = false;
+    const finish = () => { if (!done) { done = true; clearTimeout(timer); res(check()); } };
+    const timer = setTimeout(finish, 6000);
+    T.live.on(() => { if (T.live.mode !== 'pending') finish(); });
+  });
+
   const fail = (status, message, code, extra) => Object.assign(new Error(message), { status, code: code || null, ...(extra || {}) });
 
   async function readError(r) {
@@ -29,6 +40,7 @@
       if (probe && !force) return probe;
       probe = (async () => {
         if (!BASE || location.protocol === 'file:') return (A.live = false);
+        if (await inClaude()) { A.inClaude = true; return (A.live = false); }
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), 5000);
         try {
@@ -43,7 +55,7 @@
           clearTimeout(timer);
         }
         return A.live;
-      })();
+      })().then((v) => { A.checked = true; return v; });
       return probe;
     },
 
@@ -127,4 +139,5 @@
   };
 
   T.api = A;
+  if (BASE) A.ready(); // start the health check early, so pages that show it rarely wait
 })();

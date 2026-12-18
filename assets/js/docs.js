@@ -307,9 +307,12 @@ ${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "messa
     banner(p) {
       const live = !!(T.api && T.api.live);
       if (p.id === 'byok') {
+        if (!live && T.api && T.api.base && !T.api.checked) return `<p class="dsoon"><span class="soon">Checking</span> Checking whether the gateway answers…</p>`;
         return live
           ? `<p class="dsoon"><span class="soon on">Live</span> The gateway is open for bring-your-own-keys use at <code>${T.esc(T.api.base)}</code>.</p>`
-          : `<p class="dsoon"><span class="soon">In development</span> The gateway is built and tested but not deployed yet. This page describes how it works.</p>`;
+          : T.api && T.api.inClaude && T.api.base
+            ? `<p class="dsoon"><span class="soon on">Live</span> The gateway runs at <code>${T.esc(T.api.base)}</code> for <a href="https://tessel.cc/#docs-byok" target="_blank" rel="noopener">tessel.cc</a>. This copy of the site, inside Claude, uses your Claude account instead.</p>`
+            : `<p class="dsoon"><span class="soon">In development</span> The gateway is not reachable from this page right now. This page describes how it works.</p>`;
       }
       return live
         ? `<p class="dsoon"><span class="soon">In development</span> Most of what these docs describe is not open yet. Live today: model prices, and the API with your own provider keys (see <a href="#docs-byok">Bring Your Own Keys</a>).</p>`
@@ -338,7 +341,7 @@ ${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "messa
       const hs = $$('h2[id]', art);
       $('.toc', root).innerHTML = hs.length ? `<p>On this page</p><ol>${hs.map((h, k) => `<li><a href="#docs-${p.id}-${h.id}" data-sec="${h.id}"><span>${T.esc(h.firstChild.textContent)}</span><i>${String(k + 1).padStart(2, '0')}</i></a></li>`).join('')}</ol><a class="top" href="#" data-top>${T.icon('up')}Back to top</a>` : '';
       this.page = p;
-      if (T.api && !T.api.live) T.api.ready().then((live) => { const b = $('.dsoon', art); if (live && this.page === p && b) b.outerHTML = this.banner(p); });
+      if (T.api && !T.api.live) T.api.ready().then(() => { const b = $('.dsoon', art); if (this.page === p && b) b.outerHTML = this.banner(p); });
       this.lang = 'en';
       $('[data-lang] span', root).textContent = 'English';
       if (anchor) {
