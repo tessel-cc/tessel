@@ -15,6 +15,7 @@
     ['Failover', 'Up to three providers per request'],
     ['Receipts', 'Every request, every attempt, kept 30 days'],
     ['Console', 'API keys, provider keys, Activity, Usage and the Playground'],
+    ['$TESSEL', 'The token, live on Robinhood Chain; its uses come next'],
   ];
 
   const ITEMS = [
@@ -22,8 +23,8 @@
       d: 'One prepaid balance for every provider: top up by card, pay per request at the provider’s price, and set a hard spending cap on each key. Tessel buys the inference for you, so you no longer need an account at each provider.',
       needs: 'A payment processor and provider accounts that Tessel pays for.' },
     { id: 'token', when: 'Next', t: '$TESSEL utilities',
-      d: 'Pay for credits in $TESSEL at 30% off, and lock it for higher limits, in the Console. Both switch on when the contract address is published.',
-      needs: 'The contract address, and credits.', link: ['#token', 'About $TESSEL'] },
+      d: 'The token is live on Robinhood Chain. Next, pay for credits in $TESSEL at 30% off, and lock it for higher limits, in the Console. Both arrive with Tessel credits.',
+      needs: 'Credits.', link: ['#token', 'About $TESSEL'] },
     { id: 'network', when: 'Later', t: 'Provider network and payouts',
       d: 'Independent GPU hosts list their own models and prices and win traffic on price, speed and reliability. Payouts settle weekly, minus a 5% market fee. $TESSEL bonds and voting open with it.',
       needs: 'Credits, the model tests below and a payout partner.' },

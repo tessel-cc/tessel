@@ -29,7 +29,7 @@ Tessel compares what every provider charges for the same model and sends each re
 > - Next: credits and payments, and the `$TESSEL` utilities.
 > - Later: the provider network and payouts, model tests, Grain and the Tessel client, the confidential (TEE) gateway, the security scanner and team workspaces.
 >
-> The `$TESSEL` section on the main page is the one exception: its contract address (CA) is *Coming soon*, and its utilities switch on when the CA is published.
+> The `$TESSEL` section on the main page is the one exception: the token is live on Robinhood Chain (contract address `0x59a90ec84925aa310455194a212288a64719cd8b`), and its utilities switch on with Tessel credits and the provider network.
 
 ---
 
@@ -201,9 +201,9 @@ The model table uses the real price data: for each model it shows the maker's ow
 
 ### 10. $TESSEL and who it is for
 
-<img src="docs/media/screens/10-token-and-who.png" alt="The $TESSEL section: a 3D coin, the ticker, the contract address as Coming soon, the network Robinhood Chain and the four uses">
+<img src="docs/media/screens/10-token-and-who.png" alt="The $TESSEL section: a 3D coin, the ticker marked Live, the contract address with Copy and View on explorer buttons, the network Robinhood Chain, the four uses and how they roll out">
 
-- **$TESSEL, a token you use.** The utility token of the Tessel market, on Robinhood Chain (EVM, chain ID 4663): pay for requests with it at 30% off, lock it for higher limits, and, for providers, post it as a bond. Holders vote on which models and providers are listed next. The contract address (CA) is *Coming soon*; the utilities switch on when it is published, and it will be posted only on tessel.cc and [@usetesselcc](https://x.com/usetesselcc). The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel. Tessel is not affiliated with Robinhood.
+- **$TESSEL, a token you use.** The utility token of the Tessel market, on Robinhood Chain (EVM, chain ID 4663): pay for requests with it at 30% off, lock it for higher limits, and, for providers, post it as a bond. Holders vote on which models and providers are listed next. The token is live: its contract address (CA) is `0x59a90ec84925aa310455194a212288a64719cd8b`, posted only on tessel.cc and [@usetesselcc](https://x.com/usetesselcc), with a Copy button and a link to the [Robinhood Chain explorer](https://robinhoodchain.blockscout.com/token/0x59a90ec84925aa310455194a212288a64719cd8b). Pay and Lock arrive with Tessel credits, and bonds and voting with the provider network. The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel. Tessel is not affiliated with Robinhood.
 - **Who it's for.** People who build apps, people who run agents, and people who compare providers.
 
 ### 11. Questions, briefly · Intelligence must never be rationed
@@ -325,14 +325,14 @@ The site is a single page with hash routes, so every page below has its own link
 
 ### Roadmap · [`#roadmap`](https://tessel.cc/#roadmap)
 
-<img src="docs/media/screens/26-roadmap.png" alt="The Roadmap page: a Live today list, then Next cards for credits and payments, and the $TESSEL utilities">
+<img src="docs/media/screens/26-roadmap.png" alt="The Roadmap page: a Live today list that includes the $TESSEL token, then Next cards for credits and payments, and the $TESSEL utilities">
 
 Everything that is planned, in one place. **Live today** lists what runs now. **Next** and **Later** list each planned item with what it does and what it still **needs** before it can ship:
 
 | | Item | Needs |
 |---|---|---|
 | Next | Credits and payments | A payment processor and provider accounts that Tessel pays for |
-| Next | `$TESSEL` utilities | The contract address, and credits |
+| Next | `$TESSEL` utilities | Credits |
 | Later | Provider network and payouts (5% market fee) | Credits, model tests and a payout partner |
 | Later | Model tests | Reference answers per model and a budget for test traffic |
 | Later | Grain and the Tessel client | Training and evaluation, then a signed client for macOS and Linux |

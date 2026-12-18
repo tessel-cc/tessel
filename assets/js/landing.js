@@ -821,6 +821,13 @@
     });
   });
 
+  /* the $TESSEL contract address: copy button */
+  document.querySelectorAll('[data-copy-ca]').forEach((b) => b.addEventListener('click', async () => {
+    await T.copy(b.dataset.copyCa, 'Contract address copied');
+    b.textContent = 'Copied'; b.classList.add('done');
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
+  }));
+
   /* ==================================================================
      CLOSE — flat dot map
      ================================================================== */
