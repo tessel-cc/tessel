@@ -5,7 +5,7 @@ One API over the providers you already pay. It sends each request to the provide
 Tessel does not resell anything here. You add your own keys for the providers you already use (DeepInfra, Groq, Z.AI and so on). Tessel compares their public list prices for the model you ask for, calls the one your route picks with **your** key and gives you a receipt. Each provider bills you directly.
 
 > [!NOTE]
-> **Status.** Version 0.2.0, live at **`https://api.tessel.cc`**, the address in `<meta name="tessel-api">` in [`index.html`](../index.html). The Worker's own address, `https://api.tessel.cc`, answers too.
+> **Status.** Version 0.2.0, live at **`https://api.tessel.cc`**, the address in `<meta name="tessel-api">` in [`index.html`](../index.html). The Worker's own address, `https://tessel-api.tessel-cc.workers.dev`, answers too.
 >
 > Checked against the live deployment: health, models, providers, statistics, the errors for a missing or wrong key or sign-in, CORS and unknown endpoints. All three protocols, the four routes, retries, streaming, sealing and receipts are covered by the [tests](#tests) against mock providers. The Anthropic and Gemini protocols and the speed, reliability and balanced routes have not yet been tried against a real provider.
 
