@@ -3,6 +3,7 @@ name = "tessel-api"
 main = "src/index.js"
 compatibility_date = "2026-12-16"
 workers_dev = true
+send_metrics = false
 
 # Once tessel.cc is a zone on this Cloudflare account, serve the API on
 # api.tessel.cc by removing the # from the next line, then deploy again.
