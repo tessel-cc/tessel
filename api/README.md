@@ -4,8 +4,10 @@ An OpenAI-compatible API that sends each request to the **cheapest provider you 
 
 Tessel does not resell anything here. You add your own keys for the providers you already use (DeepInfra, Groq, Z.AI and so on). Tessel compares their public list prices for the model you ask for, calls the cheapest one with **your** key and gives you a receipt. Each provider bills you directly.
 
-> [!IMPORTANT]
-> **Status.** The gateway is built and its test suite passes against mock providers on this machine. It is not deployed yet, and it has not called a real provider with a real key. Until it answers at the address in `<meta name="tessel-api">` in [`index.html`](../index.html), the site does not call it and the console keeps working from the browser alone.
+> [!NOTE]
+> **Status.** Live at **`https://tessel-api.tessel-cc.workers.dev`**, the address in `<meta name="tessel-api">` in [`index.html`](../index.html). It moves to `api.tessel.cc` once tessel.cc's DNS is on Cloudflare (see [Deploy](#deploy), step 6).
+>
+> Checked against the live deployment: health, models, providers, the errors for a missing or wrong key or sign-in, CORS and unknown endpoints. Routing, retries, streaming, sealing and receipts are covered by the [tests](#tests) against mock providers. The first request through a real provider happens when someone adds their own key.
 
 ---
 
@@ -79,7 +81,7 @@ Create a Tessel API key and add at least one provider key in the console, on [AP
 import os
 from openai import OpenAI
 
-client = OpenAI(base_url="https://api.tessel.cc/v1", api_key=os.environ["TESSEL_API_KEY"])
+client = OpenAI(base_url="https://tessel-api.tessel-cc.workers.dev/v1", api_key=os.environ["TESSEL_API_KEY"])
 reply = client.chat.completions.create(
     model="zai/glm-5.3",
     messages=[{"role": "user", "content": "Say hello in five words."}],
@@ -90,7 +92,7 @@ print(reply.tessel)  # {'receipt': ..., 'provider': ..., 'provider_model': ..., 
 ```
 
 ```bash
-curl https://api.tessel.cc/v1/chat/completions \
+curl https://tessel-api.tessel-cc.workers.dev/v1/chat/completions \
   -H "Authorization: Bearer $TESSEL_API_KEY" \
   -H "Content-Type: application/json" \
   -H "X-Tessel-Providers: deepinfra,groq" \
@@ -286,7 +288,7 @@ Keep a copy in a password manager. If it is lost, saved provider keys cannot be 
 npm run deploy
 ```
 
-Wrangler prints the address, `https://tessel-api.<your-subdomain>.workers.dev`. Check it with `curl <address>/v1/health`: `ok`, `encryption` and `database` should all be `true`.
+Wrangler prints the address, `https://tessel-api.<your-subdomain>.workers.dev`. An account without a workers.dev subdomain gets one when you first open **Workers & Pages** in the dashboard, often named after your email address; to pick your own name first, change it under **Workers & Pages → Settings**. A new subdomain can take a few minutes before it answers over HTTPS. Check it with `curl <address>/v1/health`: `ok`, `encryption` and `database` should all be `true`.
 
 **5. Point the site at it.** Put the address in [`index.html`](../index.html):
 

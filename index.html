@@ -7,7 +7,7 @@
   <meta name="claude:search" content="Tessel is a website for an open market for AI inference: one OpenAI-compatible API that routes each request to the cheapest trusted provider of the model you pick. Warm cream paper look with a thin serif, ink pills and a deep green accent. It has a 3D dotted-arc hero, a live routing board and dotted globe, a privacy and security walkthrough, request receipts, ten interactive 3D feature scenes, a model price table, developer docs, a research article on the Grain privacy model and a working console with API keys, credits, activity and a live model playground.">
   <meta name="description" content="The open market for AI inference. Built on Distilled Intelligence. Access leading models through one API.">
   <meta name="theme-color" content="#f3f0e8">
-  <meta name="tessel-api" content="">
+  <meta name="tessel-api" content="https://tessel-api.tessel-cc.workers.dev">
   <meta property="og:title" content="Tessel — The open market for AI inference">
   <meta property="og:description" content="Built on Distilled Intelligence. Access leading models through one API.">
   <meta property="og:type" content="website">
@@ -231,9 +231,9 @@
         <button class="cmd" type="button" data-soon="The installer isn’t published yet. It comes with the Tessel client.">curl -fsSL https://tessel.cc/install.sh | sh</button>
       </article>
       <article class="card cc">
-        <small>Any OpenAI SDK · opens with the API</small>
+        <small>Any OpenAI SDK · open now, with your own provider keys</small>
         <h3>OpenAI-compatible API</h3>
-        <p>Point your SDK at Tessel and use your Tessel key. Messages and Responses protocols work too.</p>
+        <p>Point your SDK at Tessel and use your Tessel key. Each request goes to the cheapest provider you hold a key for. Chat Completions today; Messages and Responses come later.</p>
         <button class="cmd" type="button" data-copy="https://api.tessel.cc/v1">https://api.tessel.cc/v1</button>
       </article>
       <article class="card cc agent">
@@ -340,8 +340,8 @@
     <h2 class="h2">Questions, briefly.</h2>
     <ul>
       <li id="faq-today"><details open><summary>What works today?</summary><div class="ans">
-        <p><b>Live:</b> the model prices on this site, which are each provider’s public list price from <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a>, refreshed every hour; sign-in with an emailed code or a wallet, through Privy; and your console, saved in this browser for your account.</p>
-        <p><b>In development:</b> the API at api.tessel.cc, routing, the Tessel client and Grain, the confidential gateway, model tests, receipts, payments and the provider network. Sections marked “In development” describe how they will work.</p></div></details></li>
+        <p><b>Live:</b> the model prices on this site, which are each provider’s public list price from <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a>, refreshed every hour; sign-in with an emailed code or a wallet, through Privy; your console; and the API with your own provider keys: OpenAI Chat Completions, sent to the cheapest provider you hold a key for, with a receipt for every request (see <a href="#docs-byok">Bring Your Own Keys</a>).</p>
+        <p><b>In development:</b> the api.tessel.cc address, routing by speed and reliability, the Anthropic and Gemini protocols, the Tessel client and Grain, the confidential gateway, model tests, payments and the provider network. Sections marked “In development” describe how they will work.</p></div></details></li>
       <li><details><summary>Who can see my data?</summary><div class="ans">
         <p>Confidential routing keeps your prompts and replies private from Tessel itself. Providers receive requests without your account details or IP address, and the Tessel client masks sensitive values before they leave your machine.</p>
         <p class="faq-link"><a href="#docs-privacy-security">Learn more about privacy &amp; security <i>→</i></a></p></div></details></li>

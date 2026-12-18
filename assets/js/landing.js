@@ -735,6 +735,11 @@
       ["  }'"],
     ],
   };
+  // The API address follows <meta name="tessel-api"> (see assets/js/api.js).
+  const API_BASE = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://api.tessel.cc';
+  const apiUrl = (s) => s.split('https://api.tessel.cc').join(API_BASE);
+  for (const k of Object.keys(CODE)) CODE[k] = CODE[k].map(([t, ...rest]) => [apiUrl(t), ...rest]);
+  document.querySelectorAll('#developers .cmd[data-copy*="https://api.tessel.cc"]').forEach((b) => { b.dataset.copy = apiUrl(b.dataset.copy); b.textContent = apiUrl(b.textContent); });
   const PROMPTS = [
     'Set up Tessel as the model provider for this coding agent. Follow https://api.tessel.cc/v1/setup/agent.md step by step. Ask me for a setup code when you need one. Never print or paste the API key anywhere.',
     'Remove Tessel as the model provider for this coding agent. Follow https://api.tessel.cc/v1/setup/agent-cleanup.md step by step. Restore the settings you had before and delete any stored Tessel API key.',

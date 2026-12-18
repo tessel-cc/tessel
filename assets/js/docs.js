@@ -4,7 +4,8 @@
   const T = window.Tessel;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const API = 'https://api.tessel.cc';
+  // The API address follows <meta name="tessel-api"> (see assets/js/api.js).
+  const API = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://api.tessel.cc';
   const code = (lang, src) => `<div class="pre"><div class="pre-h"><span>${lang}</span><button class="b sm ghost" type="button" data-copy-code>${T.icon('copy')}Copy</button></div><pre><code>${T.esc(src)}</code></pre></div>`;
   const callout = (html, icon = 'alert') => `<div class="callout">${T.icon(icon)}<p>${html}</p></div>`;
 

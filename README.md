@@ -22,12 +22,10 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 > - **Sign-in.** An email code or a wallet, run by [Privy](https://privy.io).
 > - **The console.** Your keys, activity, team and settings, saved in your browser under your account.
 > - **The Status page**, with checks that run in your browser.
->
-> **Built, not deployed yet**
-> - **The API gateway** in [`api/`](api): an OpenAI-compatible API on Cloudflare Workers. You bring your own provider keys and it sends each request to the cheapest provider you hold a key for, with a receipt. Tested end to end against mock providers. See [API gateway (bring your own keys)](#api-gateway-bring-your-own-keys).
+> - **The API, with your own provider keys**, at `https://tessel-api.tessel-cc.workers.dev/v1`. OpenAI Chat Completions on Cloudflare Workers: you save keys for the providers you use, and each request goes to the cheapest one you hold a key for, with a receipt. See [API gateway (bring your own keys)](#api-gateway-bring-your-own-keys).
 >
 > **In development**
-> - Routing by speed and reliability, the Anthropic and Gemini protocols, and `api.tessel.cc` itself.
+> - Routing by speed and reliability, the Anthropic and Gemini protocols, and the `api.tessel.cc` address.
 > - Hidden model tests and the confidential (TEE) gateway.
 > - Payments and credits.
 > - The Tessel client, Grain, and the provider network.
@@ -197,12 +195,12 @@ Marked *In development*. Ten cards, each with its own interactive 3D scene that 
 
 <img src="docs/media/screens/08-developers.png" alt="Four ways to connect: The Tessel client, OpenAI-compatible API, Let your agent do it, Add an upstream; and a banner for GPU owners">
 
-Marked *In development*. Four ways in, each with a command or snippet you can copy once the API and the client are out. Until then the install command is shown but not live: its button explains that the installer is not published yet.
+Marked *In development*. Four ways in, each with a command or snippet you can copy. The API card works today with your own provider keys; the client is not out yet, so the install command is shown but not live: its button explains that the installer is not published yet. The base URL in this section follows `<meta name="tessel-api">`.
 
 - **The Tessel client** (macOS and Linux): `curl -fsSL https://tessel.cc/install.sh | sh`
-- **OpenAI-compatible API**: base URL `https://api.tessel.cc/v1`
+- **OpenAI-compatible API**: base URL `https://tessel-api.tessel-cc.workers.dev/v1` (Chat Completions, with your own provider keys)
 - **Let your agent do it**: a prompt you paste into Claude Code, Codex or another coding agent, with a tab to remove Tessel again
-- **Add an upstream**: `api_base: https://api.tessel.cc/v1` for LiteLLM and other gateways
+- **Add an upstream**: `api_base: https://tessel-api.tessel-cc.workers.dev/v1` for LiteLLM and other gateways
 
 A banner at the end invites GPU owners to become providers.
 
@@ -495,7 +493,7 @@ The first part of the Tessel API lives in [`api/`](api). It is a [Cloudflare Wor
 import os
 from openai import OpenAI
 
-client = OpenAI(base_url="https://api.tessel.cc/v1", api_key=os.environ["TESSEL_API_KEY"])
+client = OpenAI(base_url="https://tessel-api.tessel-cc.workers.dev/v1", api_key=os.environ["TESSEL_API_KEY"])
 client.chat.completions.create(model="zai/glm-5.3", messages=[{"role": "user", "content": "Hi"}])
 ```
 
@@ -511,9 +509,9 @@ For each request the gateway reads the hourly price data, keeps the providers yo
 | Stored | No prompts or replies. Receipts are deleted after 30 days |
 | Tests | `cd api && npm test`: 60 end-to-end checks against mock providers |
 
-**Status.** Built and tested, not deployed. It has not yet called a real provider with a real key. [`api/README.md`](api/README.md#deploy) has the deploy steps: a D1 database, a secret, `wrangler deploy`, and optionally moving tessel.cc's DNS to Cloudflare for `api.tessel.cc`.
+**Status.** Live at `https://tessel-api.tessel-cc.workers.dev`. It moves to `api.tessel.cc` once tessel.cc's DNS is on Cloudflare. The public endpoints, sign-in checks, error replies and CORS were checked against the live deployment; routing, retries, streaming and receipts were tested end to end against mock providers. The first request through a real provider happens when someone adds their own key. [`api/README.md`](api/README.md#deploy) has the deploy steps.
 
-**How the site uses it.** [`assets/js/api.js`](assets/js/api.js) reads the gateway address from `<meta name="tessel-api">` in `index.html`. While that is empty, as it is now, the site calls no API and the console works from your browser alone. Once it holds an address that answers `GET /v1/health`, the console's **API keys**, **Playground**, **Compare**, **Activity** and **Credits** pages switch to the gateway for signed-in users: real provider keys, real replies with their receipts, and usage over 30 days. The Status page and the docs say so too.
+**How the site uses it.** [`assets/js/api.js`](assets/js/api.js) reads the gateway address from `<meta name="tessel-api">` in `index.html`. While that is empty, the site calls no API and the console works from your browser alone. When it holds an address that answers `GET /v1/health`, as it does now, the console's **API keys**, **Playground**, **Compare**, **Activity** and **Credits** pages switch to the gateway for signed-in users: real provider keys, real replies with their receipts, and usage over 30 days. The Status page and the docs say so too.
 
 ---
 
@@ -525,12 +523,12 @@ The site has a small data layer, [`assets/js/live.js`](assets/js/live.js), that 
 |---|---|---|
 | Sign-in | Privy: an email code or a wallet | The viewer's Claude account |
 | Console data | `localStorage` in this browser, under the signed-in Privy user (`tessel.u.<user id>.acct`, `tessel.u.<user id>.list.*`) | A database, private to each person |
-| Playground and Compare replies | From the API gateway with your own provider keys, once it is deployed; until then not connected | Real model replies |
+| Playground and Compare replies | From the API gateway, with your own provider keys | Real model replies |
 | Docs translation | English only | Live translation |
 
 Two people who sign in on the same browser see separate consoles. Other keys in `localStorage`: `tessel.theme` (light, system or dark), `tessel.session`, `tessel.signedout` and `tessel.wallet` (a flag that you signed in before). Clearing site data resets everything.
 
-**What leaves your browser.** Your email address or wallet address goes to Privy, which runs sign-in. The page fetches its price data from tessel.cc itself. There are no analytics. Console data is not sent anywhere until the API gateway is deployed; after that, the provider keys you add, your Tessel API keys and your requests go to the gateway (see [API gateway](#api-gateway-bring-your-own-keys)), while team and node data stay in your browser.
+**What leaves your browser.** Your email address or wallet address goes to Privy, which runs sign-in. The page fetches its price data from tessel.cc itself. There are no analytics. When you are signed in, the provider keys you add, your Tessel API keys and your Playground and Compare requests go to the API gateway (see [API gateway](#api-gateway-bring-your-own-keys)); team and node data stay in your browser.
 
 ---
 
