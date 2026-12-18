@@ -29,7 +29,7 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 > - Hidden model tests and the confidential (TEE) gateway.
 > - Payments and credits.
 > - The Tessel client, Grain, and the provider network.
-> - The `$TESSEL` utility token. Its contract address (CA) is not published yet; the utilities switch on after it is.
+> - The `$TESSEL` utility token on Robinhood Chain. Its contract address (CA) is not published yet; the utilities switch on after it is.
 >
 > Scenes, figures and examples in the parts marked *In development* are illustrations of how Tessel will work, not measurements.
 
@@ -217,7 +217,7 @@ The model table uses the real price data: for nine models it shows the maker's o
 
 - **Top up once. Spend on any model.** *In development.* Prepaid credits, pay only for what works, hard caps per key.
 - **Your GPUs, on an open market.** *In development.* Register a node, set your price, pass the tests. Tessel plans to keep a 5% market fee.
-- **$TESSEL, a token you use.** *In development.* The planned utility token: pay for credits at a lower price than by card, lock it for higher limits, and, for providers, post it as a bond that is cut for overcharging or failed tests. Holders vote on which models and providers are listed next. A card shows the ticker, the contract address (CA) as *Coming soon*, the network as *To be announced* and the status. The utilities switch on after the CA is published. The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel.
+- **$TESSEL, a token you use.** *In development.* The planned utility token, on Robinhood Chain: pay for credits at 30% below the card price, lock it for higher limits, and, for providers, post it as a bond that is cut for overcharging or failed tests. Holders vote on which models and providers are listed next. A card shows the ticker, the contract address (CA) as *Coming soon*, the network as Robinhood Chain (EVM, chain ID 4663) and the status. The utilities switch on after the CA is published. The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel.
 - **Who it's for.** People who build apps, people who run agents, and people who have GPUs.
 
 ### 11. Questions, briefly · Intelligence must never be rationed
