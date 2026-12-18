@@ -5,9 +5,8 @@ compatibility_date = "2026-12-16"
 workers_dev = true
 send_metrics = false
 
-# Once tessel.cc is a zone on this Cloudflare account, serve the API on
-# api.tessel.cc by removing the # from the next line, then deploy again.
-# routes = [{ pattern = "api.tessel.cc", custom_domain = true }]
+# Served on api.tessel.cc (tessel.cc is a zone on this Cloudflare account).
+routes = [{ pattern = "api.tessel.cc", custom_domain = true }]
 
 [vars]
 PRIVY_APP_ID = "cmxrywruv009a0glbl8piznpc"
