@@ -41,9 +41,15 @@ def inline_js(match):
     return '<script>\n' + text + '\n</script>'
 
 
+def inline_icon(match):
+    data = base64.b64encode((ROOT / match.group(2)).read_bytes()).decode()
+    return f'{match.group(1)}href="data:image/png;base64,{data}"'
+
+
 def build():
     html = (ROOT / 'index.html').read_text()
     html = re.sub(r'\s*<link rel="preload"[^>]*as="font"[^>]*>', '', html)  # fonts are embedded
+    html = re.sub(r'(<link rel="(?:icon|apple-touch-icon)"[^>]*?)href="(assets/[^"]+\.png)"', inline_icon, html)  # small PNG icons
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', inline_css, html)
     html = re.sub(r'<script src="([^"]+)"></script>', inline_js, html)
     left = re.findall(r'(?:href|src)="assets/[^"]+"', html)
