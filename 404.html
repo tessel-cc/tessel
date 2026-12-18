@@ -12,7 +12,7 @@
     // tessel.cc is one page with hash routes: send /docs, /privacy and the like to /#docs, /#privacy.
     (function () {
       var p = location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').toLowerCase();
-      var known = /^(market|developers|grain|docs|app|provide|blog|terms|privacy|dpa|signin)(-[a-z0-9-]+)?$/;
+      var known = /^(market|developers|token|roadmap|grain|docs|app|provide|blog|terms|privacy|dpa|signin)(-[a-z0-9-]+)?$/;
       if (known.test(p)) location.replace('/#' + p);
     })();
   </script>

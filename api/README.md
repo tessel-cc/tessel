@@ -1,13 +1,13 @@
 # Tessel API gateway (bring your own keys)
 
-An OpenAI-compatible API that sends each request to the **cheapest provider you hold a key for**. It runs as a [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a [D1](https://developers.cloudflare.com/d1/) database and is meant to be served at `https://api.tessel.cc`.
+One API over the providers you already pay. It sends each request to the provider that fits your route (**the lowest price, the fastest replies, the highest success rate, or a balance of the three**) among those you hold a key for, and speaks three protocols: OpenAI Chat Completions, Anthropic Messages and Gemini `generateContent`. It runs as a [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a [D1](https://developers.cloudflare.com/d1/) database.
 
-Tessel does not resell anything here. You add your own keys for the providers you already use (DeepInfra, Groq, Z.AI and so on). Tessel compares their public list prices for the model you ask for, calls the cheapest one with **your** key and gives you a receipt. Each provider bills you directly.
+Tessel does not resell anything here. You add your own keys for the providers you already use (DeepInfra, Groq, Z.AI and so on). Tessel compares their public list prices for the model you ask for, calls the one your route picks with **your** key and gives you a receipt. Each provider bills you directly.
 
 > [!NOTE]
-> **Status.** Live at **`https://tessel-api.tessel-cc.workers.dev`**, the address in `<meta name="tessel-api">` in [`index.html`](../index.html). It moves to `api.tessel.cc` once tessel.cc's DNS is on Cloudflare (see [Deploy](#deploy), step 6).
+> **Status.** Version 0.2.0, live at **`https://tessel-api.tessel-cc.workers.dev`**, the address in `<meta name="tessel-api">` in [`index.html`](../index.html). The address `api.tessel.cc` is on the [Roadmap](https://tessel.cc/#roadmap-address): it needs tessel.cc's DNS on Cloudflare (see [Deploy](#deploy), step 6).
 >
-> Checked against the live deployment: health, models, providers, the errors for a missing or wrong key or sign-in, CORS and unknown endpoints. Routing, retries, streaming, sealing and receipts are covered by the [tests](#tests) against mock providers. The first request through a real provider happens when someone adds their own key.
+> Checked against the live deployment: health, models, providers, statistics, the errors for a missing or wrong key or sign-in, CORS and unknown endpoints. All three protocols, the four routes, retries, streaming, sealing and receipts are covered by the [tests](#tests) against mock providers. The Anthropic and Gemini protocols and the speed, reliability and balanced routes have not yet been tried against a real provider.
 
 ---
 
@@ -39,12 +39,23 @@ Tessel does not resell anything here. You add your own keys for the providers yo
    - it is in your `X-Tessel-Providers` list, if you sent one,
    - its input price is not above the model maker's own price, and
    - its input price is not above your `X-Tessel-Max-Price`, if you sent one.
-4. **Sort by price.** Input price first, then output price.
-5. **Call the cheapest.** The provider's model id replaces Tessel's, and your key for that provider is used. If the provider is down, rate-limited, refuses the key or does not know the model (HTTP 401, 402, 403, 404, 408, 409, 425, 429, 5xx, or a timeout), the next offer is tried. At most three providers are tried per request. A request the provider refuses for its content (other 4xx) is returned to you as it is, and not retried elsewhere.
-6. **Fallback models.** Models listed in `X-Tessel-Fallbacks` are tried, cheapest offer first, after the offers for `model`, within the same limit of three attempts. Tessel never switches models unless you list fallbacks. If `model` itself is unknown, the first fallback Tessel knows is used instead.
-7. **Write the receipt.** Who answered, the prices used, tokens, cost, time to first token, every attempt and the offers considered.
+4. **Order them by your route** (`X-Tessel-Route`, see [Routes](#routes) below). On `price`, the default: input price first, then output price, with the maker winning a tie.
+5. **Call the first.** The provider's model id replaces Tessel's, and your key for that provider is used. If the provider is down, rate-limited, refuses the key or does not know the model (HTTP 401, 402, 403, 404, 408, 409, 425, 429, 5xx, or a timeout), the next offer is tried. At most three providers are tried per request. A request the provider refuses for its content (other 4xx) is returned to you as it is, and not retried elsewhere.
+6. **Fallback models.** Models listed in `X-Tessel-Fallbacks` are tried, in the same route order, after the offers for `model`, within the same limit of three attempts. Tessel never switches models unless you list fallbacks. If `model` itself is unknown, the first fallback Tessel knows is used instead.
+7. **Write the receipt.** Who answered, the route, the prices used, tokens, cost, time to first token, every attempt and the offers considered (with their measured figures on routes other than `price`).
 
-Only **price** routing exists today. `X-Tessel-Route: speed`, `reliability` or `balanced` is accepted, routes by price, and the reply carries `x-tessel-note: Only price routing is available today.`
+Every route keeps the same eligibility rules, so no route ever picks an offer above the maker's price or your `X-Tessel-Max-Price`.
+
+### Routes
+
+| `X-Tessel-Route` | Order |
+|---|---|
+| `price` (default) | Lowest input price first, then output price. While prices hold the same provider keeps winning, so its prompt cache keeps working. |
+| `speed` | Shortest expected time for a typical reply (300 output tokens): time to first token plus 300 tokens at the measured output speed. Offers with nothing measured count as the median of the others. |
+| `reliability` | Highest success rate first, then cheapest. |
+| `balanced` | The price, speed and reliability ranks added up, with price counted twice. |
+
+**What is measured.** Every attempt made through Tessel adds to one row per provider, model and UTC day: whether it was answered, its time to first token (streamed answers) and its output tokens per second. Routing reads the last 7 days. A provider counts as failing when it is down, overloaded, rate-limited or times out (0, 404, 408, 409, 425, 429 and 5xx); a refused key or a refused request counts against neither side. A success rate starts from one imagined success and one imagined failure, so a provider with no history sits in the middle rather than at either end. The rows hold counts and times only: no user, key, prompt or reply. They are public at `GET /v1/stats`, for pairs with at least five answers, and deleted after 30 days.
 
 ---
 
@@ -55,7 +66,10 @@ Only **price** routing exists today. `X-Tessel-Route: speed`, `reliability` or `
 | `GET /v1/health` | none | `ok`, `version`, and whether the price data, encryption and database are ready. The site calls this to decide whether to use the gateway. |
 | `GET /v1/models` | none | OpenAI-style model list. Each model has its maker's price and its offers, with prices per 1M tokens, the provider's own model id, `byok: true` when the gateway can call that provider, and `eligible: true` when the offer is not above the maker's price. |
 | `GET /v1/providers` | none | Every provider the gateway can call, with its name. |
+| `GET /v1/stats` | none | Measured success rate, time to first token and output speed per provider and model over the last 7 days, for pairs with at least five answers. |
 | `POST /v1/chat/completions` | key or session | OpenAI Chat Completions, streaming or not. |
+| `POST /v1/messages` | key or session | Anthropic Messages, streaming or not. Text, images, tools and tool results are carried over; extended thinking and Anthropic-only options (`top_k`, `metadata`, `cache_control`) are not sent on. |
+| `POST /v1beta/models/{model}:generateContent` | key or session | Gemini. `:streamGenerateContent?alt=sse` streams. Text, images, function declarations, calls and responses are carried over; safety settings, cached content and thinking are not sent on. `/v1/models/…` works too. |
 | `GET /v1/receipts/{id}` | key or session | One receipt, only for its owner. |
 | `GET /v1/account` | session | You, your Tessel API keys, your provider keys (last four characters only) and usage over 30 days. |
 | `DELETE /v1/account` | session | Deletes your account, keys, provider keys and receipts. |
@@ -66,9 +80,9 @@ Only **price** routing exists today. `X-Tessel-Route: speed`, `reliability` or `
 | `DELETE /v1/account/providers/{provider}` | session | Removes it. |
 | `POST /v1/account/providers/{provider}/check` | session | Calls the provider's `GET /models` with your saved key and says whether it worked. |
 
-**Auth.** Send `Authorization: Bearer <token>`.
+**Auth.** Send `Authorization: Bearer <token>`. For the Anthropic and Gemini protocols a Tessel API key also works the way their SDKs send it: `x-api-key`, `x-goog-api-key` or `?key=`.
 
-- A **Tessel API key** (`tsl_` followed by 40 letters and digits) works for chat completions, receipts and the model list.
+- A **Tessel API key** (`tsl_` followed by 40 letters and digits) works for the three chat protocols, receipts and the model list.
 - A **session** is a Privy access token from signing in on [tessel.cc](https://tessel.cc). The console sends it for you. Account endpoints accept only a session, so a leaked API key cannot read or change your provider keys.
 
 ---
@@ -96,8 +110,37 @@ curl https://tessel-api.tessel-cc.workers.dev/v1/chat/completions \
   -H "Authorization: Bearer $TESSEL_API_KEY" \
   -H "Content-Type: application/json" \
   -H "X-Tessel-Providers: deepinfra,groq" \
+  -H "X-Tessel-Route: speed" \
   -d '{"model": "openai/gpt-oss-120b", "stream": true, "messages": [{"role": "user", "content": "Hi"}]}'
 ```
+
+The Anthropic SDK takes the address without `/v1`:
+
+```python
+import os
+import anthropic
+
+client = anthropic.Anthropic(base_url="https://tessel-api.tessel-cc.workers.dev", api_key=os.environ["TESSEL_API_KEY"])
+reply = client.messages.create(
+    model="moonshot/kimi-k3",
+    max_tokens=200,
+    messages=[{"role": "user", "content": "Say hello in five words."}],
+)
+print(reply.content[0].text)
+```
+
+And so does the Google Gen AI SDK:
+
+```python
+import os
+from google import genai
+
+client = genai.Client(api_key=os.environ["TESSEL_API_KEY"], http_options={"base_url": "https://tessel-api.tessel-cc.workers.dev"})
+reply = client.models.generate_content(model="deepseek/deepseek-v4-pro", contents="Say hello in five words.")
+print(reply.text)
+```
+
+The model is always a Tessel model id from `GET /v1/models`, whichever protocol you use.
 
 ---
 
@@ -105,12 +148,12 @@ curl https://tessel-api.tessel-cc.workers.dev/v1/chat/completions \
 
 | Header | Values | Default |
 |---|---|---|
-| `X-Tessel-Route` | `price`, `speed`, `reliability`, `balanced` (only `price` is applied today) | `price` |
+| `X-Tessel-Route` | `price`, `speed`, `reliability`, `balanced` (see [Routes](#routes)) | `price` |
 | `X-Tessel-Max-Price` | Highest input price you accept, in USD per 1M tokens, for example `0.5` | none |
 | `X-Tessel-Providers` | Comma-separated provider ids to allow, for example `deepinfra,groq` | all you hold keys for |
 | `X-Tessel-Fallbacks` | Comma-separated model ids to try, in order, if every offer for `model` fails (at most 3) | none |
 
-The body is passed on to the provider as you sent it, apart from `model`. For a stream the gateway asks for usage at the end (`stream_options.include_usage`) so it can price the request; if a provider refuses that option, the request is sent again without it. `n` above 1 is refused.
+On the OpenAI protocol the body is passed on to the provider as you sent it, apart from `model`; the Anthropic and Gemini protocols are translated to it first. For a stream the gateway asks for usage at the end (`stream_options.include_usage`) so it can price the request; if a provider refuses that option, the request is sent again without it. `n` above 1 is refused.
 
 ---
 
@@ -139,11 +182,12 @@ A reply that is not streamed also gets a `tessel` object:
 
 ## Errors
 
-Errors use the OpenAI shape, `{"error": {"message", "type", "code"}}`.
+Errors come in each protocol's own shape, so its SDK shows them as they are: OpenAI `{"error": {"message", "type", "code"}}` on `/v1/chat/completions` and the other endpoints, Anthropic `{"type": "error", "error": {"type", "message"}}` on `/v1/messages`, and Google `{"error": {"code", "message", "status"}}` on the Gemini paths. The codes below are in each.
 
 | Status | `code` | When |
 |---|---|---|
-| 400 | `missing_model`, `missing_messages`, `unsupported_n`, `invalid_json`, `invalid_max_price` | The request is not usable. |
+| 400 | `missing_model`, `missing_messages`, `unsupported_n`, `invalid_json`, `invalid_max_price`, `invalid_route` | The request is not usable. |
+| 400 | `missing_max_tokens`, `invalid_message`, `invalid_image`, `unsupported_block`, `missing_contents` | An Anthropic or Gemini request is not usable. |
 | 400 | `no_provider_key` | You hold no key for any provider of this model. `error.providers` lists the ones that would work. |
 | 400 | `no_supported_provider` | No provider of this model can be called by the gateway yet. |
 | 400 | `no_allowed_provider`, `over_max_price`, `above_maker_price` | Your `X-Tessel-Providers` or `X-Tessel-Max-Price` left nothing, or every offer costs more than the maker's own price. |
@@ -197,7 +241,8 @@ The base URLs are in [`src/providers.js`](src/providers.js). **Not supported yet
 - **Tessel API keys** are stored only as a SHA-256 hash, plus a hint (`tsl_…abcd`). The full key is shown once.
 - **Provider keys** are sealed with AES-256-GCM before they are written to D1. The 256-bit master key is a Worker secret (`TESSEL_MASTER_KEY`), never in the code or the database. Each sealed key is bound to its user and provider (additional authenticated data `tessel-provider-key|<user>|<provider>`), so a sealed value copied to another row does not open. Only the last four characters are ever sent back.
 - **Sign-in** tokens are Privy ES256 JWTs, checked against Privy's published keys (JWKS) for this app: signature, issuer `privy.io`, audience = the app id, expiry and user id.
-- **No prompts or replies are stored.** A receipt holds the model, provider, status, token counts, prices, cost, timings, the attempts and the offers considered. Receipts are deleted after 30 days by a daily job at 03:23 UTC.
+- **No prompts or replies are stored.** A receipt holds the model, provider, route, protocol, status, token counts, prices, cost, timings, the attempts and the offers considered. Receipts are deleted after 30 days by a daily job at 03:23 UTC.
+- **Provider statistics** hold counts and times per provider, model and UTC day only, with no user or key, and are deleted after 30 days by the same job.
 - **Provider calls** carry only your key, `content-type`, `accept` and a `user-agent` of `tessel-gateway/<version>`. Your own headers, cookies and IP are not passed on.
 - **CORS.** `/v1/account*` answers only `https://tessel.cc` and `https://www.tessel.cc`. Other endpoints allow any origin, since they need a key.
 - **Deleting your account** (Settings in the console, or `DELETE /v1/account`) removes your user, API keys, provider keys and receipts at once.
@@ -249,7 +294,7 @@ cd api
 npm test
 ```
 
-[`test/run.mjs`](test/run.mjs) starts `wrangler dev` with a local D1 database, two mock providers, a test signing key standing in for Privy and a small test price list, then runs 60 checks end to end: health, models, sign-in token checks, CORS, API keys (hashed, shown once, revoked), provider keys (sealed, checked, replaced, removed), routing to the cheapest key, moving on when a provider fails, refused requests, the provider and price headers, fallback models, never above the maker's price, the 4 MB limit, streaming with usage and time to first token, receipts and their privacy, and account deletion. The mock providers and the test signing key are accepted only from `127.0.0.1` or `localhost` addresses.
+[`test/run.mjs`](test/run.mjs) starts `wrangler dev` with a local D1 database, two mock providers, a test signing key standing in for Privy and a small test price list, then runs 91 checks end to end: health, models, sign-in token checks, CORS, API keys (hashed, shown once, revoked), provider keys (sealed, checked, replaced, removed), routing to the cheapest key, the speed, reliability and balanced routes on measured statistics, `GET /v1/stats`, moving on when a provider fails, refused requests, the provider and price headers, fallback models, never above the maker's price, the 4 MB limit, streaming with usage and time to first token, the Anthropic Messages and Gemini protocols (plain, streamed, tools and their error shapes), receipts and their privacy, and account deletion. The mock providers and the test signing key are accepted only from `127.0.0.1` or `localhost` addresses.
 
 ---
 
@@ -296,7 +341,7 @@ Wrangler prints the address, `https://tessel-api.<your-subdomain>.workers.dev`. 
 <meta name="tessel-api" content="https://tessel-api.<your-subdomain>.workers.dev">
 ```
 
-Commit and push. The console's API keys, Playground, Compare, Activity and Credits pages switch to the gateway for signed-in users.
+Commit and push. The console's API keys, Playground, Compare, Activity and Usage pages switch to the gateway for signed-in users.
 
 **6. Serve it on api.tessel.cc (optional).** A Worker custom domain needs the domain's DNS on Cloudflare:
 
@@ -316,11 +361,14 @@ With the DNS on Cloudflare, Cloudflare Email Routing can also forward `hello@`, 
 ```
 api/
 ├── wrangler.toml      Worker settings, D1 binding, daily cron, public vars
-├── schema.sql         D1 tables: users, api_keys, provider_keys, requests
+├── schema.sql         D1 tables: users, api_keys, provider_keys, requests, provider_stats
 ├── package.json
 ├── src/
-│   ├── index.js       router, CORS, health, models, account, keys, receipts
+│   ├── index.js       router, CORS, health, models, stats, account, keys, receipts
 │   ├── chat.js        /v1/chat/completions: routing, retries, streaming, receipts
+│   ├── anthropic.js   /v1/messages: Anthropic Messages to and from Chat Completions
+│   ├── gemini.js      Gemini generateContent to and from Chat Completions
+│   ├── stats.js       measured success rate and speed, route ordering, /v1/stats
 │   ├── providers.js   provider ids, names and OpenAI-compatible base URLs
 │   ├── market.js      loads and caches the price data
 │   ├── auth.js        Tessel API keys and Privy JWT checks

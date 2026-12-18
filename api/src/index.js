@@ -1,8 +1,11 @@
 // Tessel API gateway: a Cloudflare Worker with a D1 database.
 //
-// Public:   GET /v1/health, GET /v1/models, GET /v1/providers
+// Public:   GET /v1/health, GET /v1/models, GET /v1/providers, GET /v1/stats
 // API key or console sign-in:
-//           POST /v1/chat/completions, GET /v1/receipts/:id
+//           POST /v1/chat/completions                 (OpenAI)
+//           POST /v1/messages                         (Anthropic)
+//           POST /v1beta/models/{model}:generateContent, :streamGenerateContent (Gemini)
+//           GET /v1/receipts/:id
 // Console sign-in only (tessel.cc):
 //           GET /v1/account, DELETE /v1/account
 //           POST /v1/account/keys, DELETE /v1/account/keys/:id
@@ -15,6 +18,9 @@ import { seal, unseal, checkSecret, hint } from './vault.js';
 import { market, makerPrice } from './market.js';
 import { provider, providerIds } from './providers.js';
 import { chatCompletions } from './chat.js';
+import { anthropicMessages, anthropicError } from './anthropic.js';
+import { geminiGenerate, geminiError } from './gemini.js';
+import { publicStats } from './stats.js';
 
 const MAX_KEYS = 25;
 const KEEP_DAYS = 30;
@@ -26,7 +32,7 @@ function cors(req, env, path) {
   const origin = req.headers.get('origin');
   const h = {
     'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'access-control-expose-headers': 'x-tessel-receipt, x-tessel-model, x-tessel-provider, x-tessel-provider-model, x-tessel-route, x-tessel-cost-usd, x-tessel-note',
+    'access-control-expose-headers': 'x-tessel-receipt, x-tessel-model, x-tessel-provider, x-tessel-provider-model, x-tessel-route, x-tessel-cost-usd',
     'access-control-max-age': '86400',
     vary: 'Origin',
   };
@@ -52,6 +58,8 @@ async function health(env) {
     out.market = null;
   }
   out.encryption = !!env.TESSEL_MASTER_KEY;
+  out.protocols = ['openai', 'anthropic', 'gemini'];
+  out.routes = ['price', 'speed', 'reliability', 'balanced'];
   try {
     await env.DB.prepare('SELECT 1').first();
     out.database = true;
@@ -112,7 +120,8 @@ function receiptOut(env, r) {
     provider_model: r.provider_model,
     status: r.status,
     stream: !!r.stream,
-    route: 'price',
+    route: r.route || 'price',
+    protocol: r.protocol || 'openai',
     usage: r.tokens_in == null ? null : { prompt_tokens: r.tokens_in, completion_tokens: r.tokens_out, cached_tokens: r.tokens_cached },
     list_price: r.price_in == null ? null : { input: r.price_in, output: r.price_out, cache_read: r.price_cache, unit: 'USD per 1M tokens' },
     cost_usd: r.cost_usd,
@@ -250,10 +259,19 @@ async function route(req, env, ctx, url) {
   if (m === 'GET' && p === '/v1/health') return health(env);
   if (m === 'GET' && p === '/v1/models') return models(env);
   if (m === 'GET' && p === '/v1/providers') return providers(env);
+  if (m === 'GET' && p === '/v1/stats') return json(await publicStats(env), 200, { 'cache-control': 'public, max-age=60' });
 
   if (p === '/v1/chat/completions') {
     if (m !== 'POST') throw new HttpError(405, 'Use POST.', 'method_not_allowed');
     return chatCompletions(req, env, ctx, await authenticate(req, env, 'any'));
+  }
+  if (p === '/v1/messages') {
+    if (m !== 'POST') throw new HttpError(405, 'Use POST.', 'method_not_allowed');
+    return anthropicMessages(req, env, ctx, await authenticate(req, env, 'any'));
+  }
+  if ((g = /^\/v1(?:beta)?\/models\/(.+):(generateContent|streamGenerateContent)$/.exec(p))) {
+    if (m !== 'POST') throw new HttpError(405, 'Use POST.', 'method_not_allowed');
+    return geminiGenerate(req, env, ctx, await authenticate(req, env, 'any'), decodeURIComponent(g[1]), g[2], url);
   }
   if (m === 'GET' && (g = /^\/v1\/receipts\/(req_[A-Za-z0-9]{8,40})$/.exec(p))) {
     return receipt(env, await authenticate(req, env, 'any'), g[1]);
@@ -284,13 +302,17 @@ export default {
     try {
       res = await route(req, env, ctx, url);
     } catch (e) {
-      if (e instanceof HttpError) {
-        const extra = e.extra || null;
-        res = errorResponse(e.status, e.message, e.code, extra, extra && extra.receipt ? { 'x-tessel-receipt': extra.receipt } : {});
-      } else {
-        console.error('unhandled', e && e.stack ? e.stack : String(e));
-        res = errorResponse(500, 'Something went wrong in the Tessel gateway.', 'internal_error');
-      }
+      const known = e instanceof HttpError;
+      if (!known) console.error('unhandled', e && e.stack ? e.stack : String(e));
+      const status = known ? e.status : 500;
+      const message = known ? e.message : 'Something went wrong in the Tessel gateway.';
+      const extra = known ? e.extra || null : null;
+      const code = known ? e.code : 'internal_error';
+      const rh = extra && extra.receipt ? { 'x-tessel-receipt': extra.receipt } : {};
+      // each protocol gets errors in its own shape, so its SDK shows them as they are
+      if (url.pathname === '/v1/messages') res = json(anthropicError(status, message, { code, ...(extra || {}) }), status, rh);
+      else if (/^\/v1(beta)?\/models\/.+:/.test(url.pathname)) res = json(geminiError(status, message, { reason: code, ...(extra || {}) }), status, rh);
+      else res = errorResponse(status, message, code, extra, rh);
     }
     const out = new Response(res.body, res);
     for (const [k, v] of Object.entries(h)) out.headers.set(k, v);
@@ -298,8 +320,12 @@ export default {
     return out;
   },
 
-  // Daily: receipts are kept for 30 days.
+  // Daily: receipts and provider statistics are kept for 30 days.
   async scheduled(event, env) {
-    await env.DB.prepare('DELETE FROM requests WHERE created_at < ?').bind(nowIso(Date.now() - KEEP_DAYS * 864e5)).run();
+    const cut = nowIso(Date.now() - KEEP_DAYS * 864e5);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM requests WHERE created_at < ?').bind(cut),
+      env.DB.prepare('DELETE FROM provider_stats WHERE day < ?').bind(cut.slice(0, 10)),
+    ]);
   },
 };

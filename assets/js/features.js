@@ -1,11 +1,12 @@
-/* Tessel — landing "Features": ten small 3D scenes drawn on 2D canvas.
+/* Tessel — "Features": small 3D scenes drawn on 2D canvas.
    Each scene runs the feature it describes. Drag a scene to turn it,
-   click it (or its button) to run it again.                               */
+   click it (or its button) to run it again. The landing page shows the
+   live features (#fx-grid); the Roadmap shows the planned ones, through
+   T.featureGrid(el, keys).                                               */
 (function () {
   'use strict';
   const T = window.Tessel;
-  const grid = document.getElementById('fx-grid');
-  if (!grid || !T) return;
+  if (!T) return;
 
   const TAU = Math.PI * 2;
   const clamp = T.clamp, lerp = T.lerp;
@@ -375,7 +376,7 @@
     init(S) {
       S.N = [{ n: 'A', z: -1.1, down: 0 }, { n: 'B', z: 0, down: 0 }, { n: 'C', z: 1.1, down: 0 }];
       S.act = 0; S.pk = []; S.drop = []; S.gen = 0;
-      S.say('Session on Provider A · it stays there unless A fails');
+      S.say('Requests go to Provider A, the cheapest you hold a key for');
     },
     poke(S) {
       const from = S.N[S.act];
@@ -386,7 +387,7 @@
       for (let k = 1; k <= 3; k++) { const j = (S.act + k) % 3; if (!S.N[j].down) { nx = j; break; } }
       S.act = nx;
       const ms = 140 + Math.floor(R() * 90);
-      S.say(`Provider ${from.n} failed · session moved to ${S.N[nx].n} in ${ms} ms · 0 errors reached your app`);
+      S.say(`Provider ${from.n} answered 503 · request moved to ${S.N[nx].n} in ${ms} ms · both attempts on the receipt`);
     },
     path(S, i) { const z = S.N[i].z; return [[-2.0, 0, 0], [0, 0.95, z * 0.5], [1.72, 0, z]]; },
     update(S, dt) {
@@ -570,7 +571,7 @@
     },
     tell(S) {
       const d = S.sl[S.sl.length - 1].d;
-      S.say(`Receipt #${d.id} · ${d.m} · Provider ${d.prov} · ${fmt(d.tok)} tokens · $${d.cost.toFixed(5)} · tests passed`);
+      S.say(`Receipt #${d.id} · ${d.m} · Provider ${d.prov} · ${fmt(d.tok)} tokens · $${d.cost.toFixed(5)} at list price`);
     },
     poke(S) { this.add(S, false); this.tell(S); },
     update(S, dt) {
@@ -610,7 +611,7 @@
       const n = S.pl.filter((p) => !p.out).length;
       S.pl.push({ y: 2.4, tgt: -1.05 + n * 0.21, hot: 0, a: 1, fresh: true });
       S.scan = 0;
-      if (S.turn === 1) S.say(`New session · turn 1 · ${fmt(tok)} input tokens · nothing cached yet`);
+      if (S.turn === 1) S.say(`Turn 1 · ${fmt(tok)} input tokens · nothing cached yet`);
       else S.say(`Turn ${S.turn} · ${fmt(S.cached)} of ${fmt(S.total)} input tokens from cache · effective price −${Math.round((S.cached * 0.9 / S.total) * 100)}%`);
     },
     update(S, dt) {
@@ -707,19 +708,19 @@
      Cards
      ================================================================== */
   const FEATS = [
-    { k: 'route', w: 3, t: 'Smart routing', fn: 'Every session goes to the provider that best fits your priority: lowest price, fastest tokens, highest success rate, or a balance of all three.', run: 'Change priority', href: '#docs-routing-modes', more: 'Routing modes', label: 'Seven provider bars in a ring around the Tessel router. Bar height is each provider’s score for the current priority, and the winner turns green.' },
+    { k: 'route', w: 3, t: 'Routing you choose', fn: 'Each request goes to the provider that fits your route: lowest price, fastest replies, highest success rate, or a balance of the three, measured from real requests.', run: 'Change priority', href: '#docs-routing-modes', more: 'Routing modes', label: 'Seven provider bars in a ring around the Tessel router. Bar height is each provider’s score for the current priority, and the winner turns green.' },
     { k: 'mask', w: 3, t: 'Local masking with Grain', fn: 'Grain runs on your machine and swaps API keys, emails and passwords for placeholders before a prompt is sent. Replies are restored locally.', run: 'Scan again', href: '#grain', more: 'Meet Grain', label: 'A grid of prompt tokens. A scan line passes over it and the tokens holding secrets flip over to green placeholders.' },
-    { k: 'tee', w: 2, t: 'Confidential gateway', fn: 'Requests pass through a gateway inside a trusted execution environment. Tessel sees the model and token count, never the contents.', run: 'Verify attestation', href: '#docs-privacy-security-confidential-routing', more: 'Confidential routing', label: 'Sealed requests travel from you through a wireframe gateway to a provider. They open only inside the green enclave at its centre.' },
-    { k: 'fp', w: 2, t: 'Model authenticity', fn: 'Hidden test prompts compare each provider’s output with the model’s fingerprint. Quantized or swapped models are removed and refunded.', run: 'Test next provider', href: '#docs-privacy-security-model-authenticity', more: 'How tests work', label: 'Two rows of bars: the model’s reference fingerprint at the back and a provider’s answers in front. Matching rows pass, mismatched rows turn red.' },
-    { k: 'fail', w: 2, t: 'Automatic failover', fn: 'If a provider fails mid-session, Tessel moves you to the next eligible provider of the same model. Your app never sees the error.', run: 'Fail a provider', href: '#docs-routing-sessions', more: 'Sticky sessions', label: 'Your app sends a stream of requests to one of three providers. When that provider turns red, the stream switches to the next one.' },
-    { k: 'market', w: 2, t: 'Open price market', fn: 'Providers set their own prices for each model. Offers change all the time, and the cheapest eligible one wins when you route on price.', run: 'Refresh prices', href: '#app-models', more: 'Browse models', label: 'A landscape of price bars, one row per model and one bar per provider offer. The cheapest offer in each row is green.' },
-    { k: 'globe', w: 2, t: 'Global provider network', fn: 'Providers run nodes around the world. Each request goes to a nearby node that serves your model, so latency stays low.', run: 'New request', href: '#provide-setup', more: 'Become a provider', label: 'A dotted globe with provider nodes in green. An arc travels from a user’s city to the nearest node.' },
-    { k: 'receipt', w: 2, t: 'Receipts for every request', fn: 'Each request leaves a receipt: which model and provider served it, how they were tested and exactly what you paid.', run: 'Send a request', href: '#app-activity', more: 'Open activity', label: 'Receipt slabs drop onto a growing stack, each stamped in green once the provider’s tests pass.' },
-    { k: 'cache', w: 3, t: 'Prompt caching', fn: 'Sessions stay with one provider, so earlier turns are served from its cache. Cached input tokens cost a tenth of new ones.', run: 'Next turn', href: '#docs-pricing-effective', more: 'Effective price', label: 'Plates stack up, one per conversation turn. Earlier plates glow green as they are served from the provider’s cache.' },
-    { k: 'guard', w: 3, t: 'Security scanner', fn: 'Tool calls in replies are checked against the tools your agent declared. Undeclared or suspicious calls are held before your agent runs them.', run: 'Inject a bad call', href: '#docs-privacy-security-security-scanner', more: 'Security scanner', label: 'Tool calls ride a conveyor through a scanner ring. Declared calls continue to the agent; undeclared ones turn red and move to a held tray.' },
+    { k: 'tee', w: 2, t: 'Confidential gateway', fn: 'Requests pass through a gateway inside a trusted execution environment. Tessel sees the model and token count, never the contents.', run: 'Verify attestation', href: '#roadmap-tee', more: 'On the roadmap', label: 'Sealed requests travel from you through a wireframe gateway to a provider. They open only inside the green enclave at its centre.' },
+    { k: 'fp', w: 2, t: 'Model authenticity', fn: 'Hidden test prompts compare each provider’s output with the model’s fingerprint. Quantized or swapped models are removed and refunded.', run: 'Test next provider', href: '#roadmap-tests', more: 'On the roadmap', label: 'Two rows of bars: the model’s reference fingerprint at the back and a provider’s answers in front. Matching rows pass, mismatched rows turn red.' },
+    { k: 'fail', w: 2, t: 'Automatic failover', fn: 'If a provider is down, overloaded or rate-limited, the same request moves to the next eligible provider, up to three. The receipt lists every attempt.', run: 'Fail a provider', href: '#docs-routing-sessions', more: 'Failover', label: 'Your app sends a stream of requests to one of three providers. When that provider turns red, the stream switches to the next one.' },
+    { k: 'market', w: 2, t: 'Open price market', fn: 'Providers set their own prices for each model. Tessel reads every public list price each hour, and the cheapest offer you hold a key for wins on the price route.', run: 'Refresh prices', href: '#app-models', more: 'Browse models', label: 'A landscape of price bars, one row per model and one bar per provider offer. The cheapest offer in each row is green.' },
+    { k: 'globe', w: 2, t: 'Global provider network', fn: 'Independent providers will run nodes around the world and list them on Tessel. Each request would go to a nearby node that serves your model.', run: 'New request', href: '#roadmap-network', more: 'On the roadmap', label: 'A dotted globe with provider nodes in green. An arc travels from a user’s city to the nearest node.' },
+    { k: 'receipt', w: 2, t: 'Receipts for every request', fn: 'Each request leaves a receipt: the provider and model id that served it, the route, tokens, list price, cost and every attempt. Never your prompt.', run: 'Send a request', href: '#app-activity', more: 'Open activity', label: 'Receipt slabs drop onto a growing stack, each stamped in green once the provider’s tests pass.' },
+    { k: 'cache', w: 3, t: 'Prompt caching', fn: 'On the price route the same provider keeps winning while prices hold, so earlier turns are read from its prompt cache, at its cache price where it lists one.', run: 'Next turn', href: '#docs-pricing-effective', more: 'What a request costs', label: 'Plates stack up, one per conversation turn. Earlier plates glow green as they are served from the provider’s cache.' },
+    { k: 'guard', w: 3, t: 'Security scanner', fn: 'Tool calls in replies are checked against the tools your agent declared. Undeclared or suspicious calls are held before your agent runs them.', run: 'Inject a bad call', href: '#roadmap-scanner', more: 'On the roadmap', label: 'Tool calls ride a conveyor through a scanner ring. Declared calls continue to the agent; undeclared ones turn red and move to a held tray.' },
   ];
 
-  grid.innerHTML = FEATS.map((f, i) => `
+  const cardHTML = (f, i) => `
     <article class="fx-card fx-w${f.w}" data-k="${f.k}">
       <div class="fx-scene">
         <canvas role="img" aria-label="${T.esc ? T.esc(f.label) : f.label}"></canvas>
@@ -735,13 +736,14 @@
           <a class="fx-more" href="${f.href}">${f.more} <i>→</i></a>
         </div>
       </div>
-    </article>`).join('');
+    </article>`;
 
   /* ==================================================================
      Runner: one RAF loop for the scenes that are on screen
      ================================================================== */
   const all = [];
   let raf = 0, lastT = 0;
+  const LIVE = ['route', 'cache', 'fail', 'market', 'receipt'];
 
   function make(card) {
     const def = SCENES[card.dataset.k];
@@ -832,8 +834,6 @@
   }
   function kick() { if (!raf && !reduce()) { lastT = performance.now(); raf = requestAnimationFrame(loop); } }
 
-  grid.querySelectorAll('.fx-card').forEach((card) => all.push(make(card)));
-
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => {
       const S = all.find((s) => s.card === e.target);
@@ -842,17 +842,28 @@
       if (S.vis) { S.dirty = true; if (reduce()) settle(S); else kick(); }
     });
   }, { rootMargin: '120px 0px' });
-  all.forEach((S) => io.observe(S.card));
+  const ro = window.ResizeObserver ? new ResizeObserver(() => all.forEach((S) => { S.dirty = true; })) : null;
+
+  // Fill el with the cards for keys and start their scenes. Cards dropped
+  // from the page (a view re-rendered) are let go on the next call.
+  T.featureGrid = (el, keys) => {
+    if (!el) return;
+    for (let i = all.length - 1; i >= 0; i--) if (!all[i].card.isConnected) { io.unobserve(all[i].card); all.splice(i, 1); }
+    el.innerHTML = keys.map((k, i) => cardHTML(FEATS.find((f) => f.k === k), i)).join('');
+    el.querySelectorAll('.fx-card').forEach((card) => {
+      const S = make(card);
+      all.push(S);
+      io.observe(card);
+      if (ro) ro.observe(card.querySelector('.fx-scene'));
+    });
+  };
+  T.featureGrid(document.getElementById('fx-grid'), LIVE);
 
   let rt = 0;
   window.addEventListener('resize', () => {
     clearTimeout(rt);
     rt = setTimeout(() => { all.forEach((S) => { S.dirty = true; if (S.vis && reduce()) draw(S); }); }, 80);
   });
-  if (window.ResizeObserver) {
-    const ro = new ResizeObserver(() => all.forEach((S) => { S.dirty = true; }));
-    all.forEach((S) => ro.observe(S.card.querySelector('.fx-scene')));
-  }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => all.forEach((S) => { if (S.vis && reduce()) draw(S); }));
 })();
 

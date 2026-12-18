@@ -16,7 +16,7 @@
 <h2>What changes for developers</h2>
 <ul class="dots"><li><b>One API.</b> Point any OpenAI-compatible SDK at Tessel and keep your code.</li><li><b>Fair prices.</b> Offers compete per request, in the open.</li><li><b>A receipt for every call.</b> See which provider ran it, what it cost, and what was masked.</li></ul>
 <h2>What changes for providers</h2>
-<p>Any host that passes Tessel’s checks can list models and win traffic on merit: latency, uptime, quality and price. Read the <a href="#docs-p-overview">provider docs</a> to get started.</p>` },
+<p>Any host that passes Tessel’s checks can list models and win traffic on merit: latency, uptime, quality and price. See the <a href="#roadmap-network">provider network on the Roadmap</a> to get started.</p>` },
     { id: 'privacy', tag: 'Product', date: 'Oct 30, 2026', t: 'How Tessel keeps prompts private', d: 'Local masking, deterministic placeholders and a fingerprint vault: the three layers between your agent and the network.',
       body: `<p class="lead">Every request that passes through the Tessel client is inspected on your machine before it goes anywhere. Here is what happens in those few milliseconds.</p>
 <h2>1. Rules and the vault</h2>
@@ -32,17 +32,17 @@
 <p>Register an OpenAI-compatible endpoint, choose the models you serve and set a price at or below each model’s official rate. Tessel runs a short battery of checks for correctness, latency and throughput before your offers go live.</p>
 <h2>How you win requests</h2>
 <p>Each request goes to the best eligible offer for the buyer’s settings. Faster, cheaper and more reliable endpoints win more often; nothing else counts.</p>
-<p>Start in the console: <a href="#provide-setup">Set up a node</a>.</p>` },
+<p>The provider network is planned; where it stands is on the <a href="#roadmap-network">Roadmap</a>.</p>` },
     { id: 'receipts', tag: 'Product', date: 'Sep 16, 2026', t: 'A receipt for every request', d: 'Which provider ran it, what it cost, what was masked. Every call, on the record.',
       body: `<p class="lead">Opaque routing makes it hard to trust a marketplace. So every Tessel request will come with a receipt.</p>
 <p>The receipt lists what you sent (with sensitive values masked), the provider that received it, the model that was requested and served, the price per million tokens and the final charge. You can see receipts in <a href="#app-activity">Activity</a> and export them as CSV.</p>` },
   ];
 
-  const blogList = () => `<div class="sheet"><header class="pghead"><h1>Blog</h1><p>Design notes on how Tessel is being built. The features they describe are in development.</p></header>
+  const blogList = () => `<div class="sheet"><header class="pghead"><h1>Blog</h1><p>Design notes from the Tessel team. What runs today is on the main page; what is planned is on the <a href="#roadmap">Roadmap</a>.</p></header>
     <div class="posts">${POSTS.map((p) => `<a class="post ${p.cls || ''}" href="#${p.href || 'blog-' + p.id}"><small>${p.tag} · Design note</small><div><h3>${p.t}</h3><p>${p.d}</p><span class="go">Read <i>→</i></span></div></a>`).join('')}</div></div>${T.footerHTML()}`;
 
   const blogPost = (p) => `<div class="sheet blogpost"><header class="pghead"><a class="back" href="#blog">← All posts</a><small>${p.tag} · Design note</small><h1>${p.t}</h1></header>
-    <article class="art">${p.body}<p class="sample">Tessel is in development. This note describes how the product is designed to work, not features that are live today.</p></article></div>${T.footerHTML()}`;
+    <article class="art">${p.body}<p class="sample">This note describes a design. Which parts run today and which are planned is on the <a href="#roadmap">Roadmap</a>.</p></article></div>${T.footerHTML()}`;
 
   T.view('blog', {
     chrome: 'site',
@@ -59,9 +59,9 @@
   const NOTE = '<p class="demo">Draft, not in effect. Tessel’s paid service has not launched, and this text has not been reviewed by a lawyer. What applies today is the section “Today” at the start of the <a href="#privacy">Privacy Policy</a>.</p>';
   const LEGAL = {
     terms: { t: 'Terms of Use', body: `
-<h3>1. Using Tessel</h3><p>Tessel gives you access to AI models served by independent providers through a single API, a web console and a local client. You must be old enough to form a binding contract where you live and must keep your account and API keys secure.</p>
+<h3>1. Using Tessel</h3><p>Tessel gives you access to AI models served by independent providers through a single API and a web console. You must be old enough to form a binding contract where you live and must keep your account and API keys secure.</p>
 <h3>2. Acceptable use</h3><ul><li>Do not use Tessel to break the law, infringe others’ rights or harm people.</li><li>Do not attempt to probe, overload or reverse-engineer the service or providers’ endpoints.</li><li>Follow the usage policies of the model developers whose models you call.</li></ul>
-<h3>3. Credits and billing</h3><p>Usage is charged per token at the price of the provider that served each request, never above the model’s official list price. Credits are prepaid and non-refundable except where required by law.</p>
+<h3>3. Billing</h3><p>Requests use your own provider keys, so each provider bills you directly under its own terms. Tessel charges nothing for routing. If paid credits are offered later, they will be charged per token at the price of the provider that served each request, never above the model’s official list price.</p>
 <h3>4. Providers</h3><p>Providers are independent businesses. Tessel checks them before listing and monitors their performance, but does not control their infrastructure.</p>
 <h3>5. Your content</h3><p>You keep all rights to your prompts and outputs. You grant Tessel only the rights needed to route requests and operate the service.</p>
 <h3>6. Changes and termination</h3><p>We may update these terms with notice. You may close your account at any time from Settings.</p>
@@ -83,13 +83,13 @@
 <h3>What we collect</h3><ul><li><b>Account data:</b> your name, email address and organization.</li><li><b>Usage data:</b> request metadata such as model, provider, token counts, latency and cost.</li><li><b>Billing data:</b> handled by our payment processor; we do not store card numbers.</li></ul>
 <h3>What we do not collect</h3><p>When you use the Tessel client, sensitive values are masked on your machine before a request is sent. Tessel does not store prompt or completion content by default.</p>
 <h3>How we use data</h3><p>To run and secure the service, route requests, bill usage, prevent abuse and improve routing quality.</p>
-<h3>Sharing</h3><p>The provider that serves a request receives the (masked) request needed to answer it. We do not sell personal data.</p>
+<h3>Sharing</h3><p>The provider that serves a request receives the request needed to answer it, on your own key. We do not sell personal data.</p>
 <h3>Your choices</h3><p>You can export or delete your account data from Settings, and contact us with any privacy question.</p>` },
     dpa: { t: 'Data Processing Addendum', body: `
 <h3>1. Scope</h3><p>This addendum applies when Tessel processes personal data on behalf of a customer under the Terms of Use.</p>
 <h3>2. Roles</h3><p>The customer is the controller; Tessel is the processor. Providers that serve requests act as sub-processors.</p>
 <h3>3. Instructions</h3><p>Tessel processes personal data only to provide the service and as documented by the customer.</p>
-<h3>4. Security</h3><ul><li>Encryption in transit and at rest.</li><li>Local masking of sensitive values before requests leave the customer’s machine when the client is used.</li><li>Access controls, logging and regular review of providers.</li></ul>
+<h3>4. Security</h3><ul><li>Encryption in transit and at rest.</li><li>Access controls, logging and regular review of providers.</li></ul>
 <h3>5. Sub-processors</h3><p>Tessel keeps a list of sub-processors and gives notice before adding new ones.</p>
 <h3>6. Assistance and deletion</h3><p>Tessel helps customers answer data-subject requests and deletes customer personal data at the end of the service, unless law requires otherwise.</p>` },
   };

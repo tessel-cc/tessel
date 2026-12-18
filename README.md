@@ -6,32 +6,30 @@
 
 **The open market for AI inference.**
 
-Tessel sends every request to the provider that fits your priorities, keeps your prompts private and leaves a receipt you can check. Built on Distilled Intelligence.
+Tessel compares what every provider charges for the same model and sends each request to the cheapest, fastest or most reliable one you hold a key for, with a receipt you can check.
 
-[tessel.cc](https://tessel.cc) · [X @usetesselcc](https://x.com/usetesselcc) · [Docs](https://tessel.cc/#docs) · [Grain](https://tessel.cc/#grain) · [Console](https://tessel.cc/#app-models)
+[tessel.cc](https://tessel.cc) · [X @usetesselcc](https://x.com/usetesselcc) · [Docs](https://tessel.cc/#docs) · [Console](https://tessel.cc/#app-models) · [Roadmap](https://tessel.cc/#roadmap)
 
 <img src="docs/media/gif/hero.gif" width="760" alt="The Tessel hero: a large dome of small dots in 3D standing on rings of dots, with green arcs between points on it and a card below with the number of public price offers">
 
 </div>
 
 > [!NOTE]
-> **Tessel is in development.** Some of it is live today and most of it is not built yet. The site says which is which: anything not built yet carries an **In development** label.
+> **Everything on tessel.cc's main page is live.** Planned work is not on it: it is listed on one page, the [Roadmap](https://tessel.cc/#roadmap), with what each item still needs.
 >
-> **Live today**
+> **Live**
 > - **Model prices.** Each provider's public list price for 16 models, from the [models.dev](https://models.dev) catalog, refreshed every hour.
 > - **Sign-in.** An email code or a wallet, run by [Privy](https://privy.io).
-> - **The console.** Your keys, activity, team and settings, saved in your browser under your account.
-> - **The Status page**, with checks that run in your browser.
-> - **The API, with your own provider keys**, at `https://tessel-api.tessel-cc.workers.dev/v1`. OpenAI Chat Completions on Cloudflare Workers: you save keys for the providers you use, and each request goes to the cheapest one you hold a key for, with a receipt. See [API gateway (bring your own keys)](#api-gateway-bring-your-own-keys).
+> - **The API, on your own provider keys**, at `https://tessel-api.tessel-cc.workers.dev`: OpenAI Chat Completions, Anthropic Messages and Gemini `generateContent`, streamed or not, with tools and images.
+> - **Routing** by price, speed, reliability or a balance of the three, measured from real requests, never above the model maker's own price.
+> - **Failover** across up to three providers per request, and **a receipt for every request** with every attempt on it.
+> - **The console**: API keys, provider keys, Activity, Usage, Playground, Compare, Models and Status.
 >
-> **In development**
-> - Routing by speed and reliability, the Anthropic and Gemini protocols, and the `api.tessel.cc` address.
-> - Hidden model tests and the confidential (TEE) gateway.
-> - Payments and credits.
-> - The Tessel client, Grain, and the provider network.
-> - The `$TESSEL` utility token on Robinhood Chain. Its contract address (CA) is not published yet; the utilities switch on after it is.
+> **On the [Roadmap](https://tessel.cc/#roadmap)**
+> - Next: the `api.tessel.cc` address, credits and payments, and the `$TESSEL` utilities.
+> - Later: the provider network and payouts, model tests, Grain and the Tessel client, the confidential (TEE) gateway, the security scanner and team workspaces.
 >
-> Scenes, figures and examples in the parts marked *In development* are illustrations of how Tessel will work, not measurements.
+> The `$TESSEL` section on the main page is the one exception: its contract address (CA) is *Coming soon*, and its utilities switch on when the CA is published.
 
 ---
 
@@ -40,7 +38,7 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 1. [What Tessel is](#what-tessel-is)
 2. [The 3D hero](#the-3d-hero)
 3. [A tour of the landing page](#a-tour-of-the-landing-page)
-4. [Ten features in 3D](#ten-features-in-3d)
+4. [Ten feature scenes in 3D](#ten-feature-scenes-in-3d)
 5. [The other pages](#the-other-pages)
 6. [On a phone](#on-a-phone)
 7. [Model prices (models.dev)](#model-prices-modelsdev)
@@ -62,15 +60,13 @@ Tessel sends every request to the provider that fits your priorities, keeps your
 
 ## What Tessel is
 
-Tessel is being built as a marketplace and a single API for AI model inference. This is the plan:
+Providers list the same open models at very different prices, and the spread is often more than ten times. Tessel is a market view and a single API on top of that:
 
-- **One key, every model.** You call frontier and open models through the OpenAI, Anthropic and Google Gemini APIs you already use. Point your SDK at `https://api.tessel.cc/v1` and pick a model.
-- **Providers compete.** Independent providers set their own price for each model. Tessel routes each session to the provider that best fits your priority: lowest price, fastest tokens, highest success rate, or a balance of all three.
-- **Less trust needed.** *Grain*, a small privacy model that runs on your machine, masks secrets before a prompt leaves it. A confidential gateway inside a trusted execution environment hides the rest, so providers never see who you are.
-- **Proof, not promises.** Hidden test prompts check that every provider serves the real, full-precision model. Every request leaves a receipt: the model and provider that served it, the tests it passed and exactly what you paid.
-- **Distilled Intelligence.** Distillation makes strong models small enough for many providers to serve. The less trust you need, the more providers can compete, and the cheaper inference gets.
-
-The site explains the plan and lets you try each idea in a 3D scene. The parts that are live today are real: model prices from public lists, sign-in and the console.
+- **One key, every provider you use.** Save keys for the providers you already pay (DeepInfra, Groq, Together AI, Z.AI and 34 others), create one Tessel key, and point the OpenAI, Anthropic or Gemini SDK at Tessel.
+- **Routing you choose.** By price (the default), speed, reliability or a balance of the three. Speed and reliability are measured from real requests over the last 7 days. Tessel never routes above the model maker's own price.
+- **Failover.** If a provider is down, overloaded or rate-limited, the same request moves to the next one, up to three.
+- **Receipts.** Every request leaves one: the provider and model id that served it, the route, tokens, list price, cost and every attempt. Never the prompt or the reply.
+- **No markup.** Each provider bills you on your own account. Tessel charges nothing for routing.
 
 ---
 
@@ -78,24 +74,18 @@ The site explains the plan and lets you try each idea in a 3D scene. The parts t
 
 <table>
 <tr>
-<td width="68%"><img src="docs/media/gif/hero.gif" alt="Desktop hero: the dotted dome turns slowly while green requests arc across it and the counter climbs"></td>
+<td width="68%"><img src="docs/media/gif/hero.gif" alt="Desktop hero: the dotted dome turns slowly while green requests arc across it"></td>
 <td width="32%"><img src="docs/media/gif/hero-mobile.gif" alt="Phone hero: the same dome, smaller, under the headline"></td>
 </tr>
 <tr>
-<td>Desktop · <a href="docs/media/video/hero.mp4">full video (MP4, 11.6 s)</a></td>
-<td>Phone · <a href="docs/media/video/hero-mobile.mp4">video (MP4)</a></td>
+<td>Desktop</td>
+<td>Phone</td>
 </tr>
 </table>
 
 **What you see.** A large dome made only of small dots stands on three rings of dots, like a building on a plaza. The dome is drawn as a dotted wireframe: 11 horizontal rings and 16 ribs from the rim to the crown. The camera turns slowly around it and tilts a little, so the near side of the dome is darker and sharper and the far side fades away.
 
-**What moves.** Each green bead is a request. It leaves one point on the dome (a provider), arcs over the surface along a great-circle path with a fading trail, and lands on another point. When it lands:
-
-- the dots of the nearest ring light up green for a moment,
-- a small ripple spreads from the landing point,
-- the counter below the dome (**Routed last hour**) goes up by one.
-
-About fourteen requests are in the air at any time (eight in the small version on the sign-in page).
+**What moves.** Each green bead is a request. It leaves one point on the dome (a provider), arcs over the surface along a great-circle path with a fading trail, and lands on another point. When it lands the dots of the nearest ring light up green for a moment and a small ripple spreads from the landing point. Below the dome, a card shows the number of public price offers in the catalog, the number of providers and the median price.
 
 **What you can do.**
 
@@ -105,7 +95,7 @@ About fourteen requests are in the air at any time (eight in the small version o
 | Drag up or down | Tilts the camera between a low and a high view. |
 | Click or tap | Sends a burst of ten requests at once. |
 
-**How it is drawn.** Plain Canvas 2D, no WebGL and no libraries. Every dot has a fixed position in a small 3D world. Each frame, the dots are rotated by the camera's yaw and elevation, projected with perspective and sorted into sixteen alpha buckets. Each bucket is filled in one pass, so thousands of dots cost only sixteen draw calls. The beads are a pre-rendered glossy sprite. The scene fits itself to the screen (it is wider and lower on a phone) and runs at 60 fps on desktop and phone in testing. It pauses when it is off screen, and with *reduced motion* on it shows a still frame and a click counts instantly.
+**How it is drawn.** Plain Canvas 2D, no WebGL and no libraries. Every dot has a fixed position in a small 3D world. Each frame, the dots are rotated by the camera's yaw and elevation, projected with perspective and sorted into sixteen alpha buckets. Each bucket is filled in one pass, so thousands of dots cost only sixteen draw calls. The beads are a pre-rendered glossy sprite. The scene fits itself to the screen (it is wider and lower on a phone), pauses when it is off screen, and with *reduced motion* on it shows a still frame.
 
 The scene lives in [`assets/js/features.js`](assets/js/features.js) as `TesselArcs.mount(canvas, { compact, observe, interactive, onArrive })`, which returns `{ burst, pause, resume }`. A smaller version of the same scene is used on the sign-in page.
 
@@ -113,217 +103,219 @@ The scene lives in [`assets/js/features.js`](assets/js/features.js) as `TesselAr
 
 ## A tour of the landing page
 
-The landing page is one long page with a fixed header. Every link in the header and footer scrolls to its section and stops just under the header.
+The landing page is one long page with a fixed header. Every link in the header and footer scrolls to its section and stops just under the header. Everything on it is live.
 
 ### 1. Hero
 
-<img src="docs/media/screens/01-hero.png" alt="Hero section: the headline 'The open market for AI inference.', a short line of copy, the dotted dome and the routed-requests counter">
+<img src="docs/media/screens/01-hero.png" alt="Hero section: the headline 'The open market for AI inference.', a short line of copy, a note on what is live and the dotted dome">
 
-The headline, one sentence about what Tessel does, a short note on what works today (with a link to the *What works today* answer in the FAQ), the 3D dome and a card with the number of public price offers in the catalog. Under the dome:
+The headline, one sentence about what Tessel does, a one-line note on what is live (with a link to *What works today* in the FAQ), the 3D dome and the offers card. Under the dome:
 
-- two short columns introduce **The open market** and **Distilled intelligence**,
-- **Get early access** and **Become a provider**,
-- a receipt lookup. Receipts come with the API, so it opens the example receipt: try `4b9e02c7d1fa` and the page scrolls to the receipt section,
-- four figures, all from the price data: the number of models priced from public lists, the number of providers compared, 1 hour between price updates and $0 to sign up,
+- two short columns: **The open market** and **Your keys, no markup**,
+- **Get an API key** and **Read the quickstart**,
+- a receipt lookup: paste a receipt id (`req_…`) from your Activity or the `x-tessel-receipt` header to replay it in the receipt section, or try the example `4b9e02c7d1fa`,
+- four figures from the price data: models priced, providers compared, 1 hour between price updates and a $0 routing fee,
 - two logo links: **X** ([@usetesselcc](https://x.com/usetesselcc)) and **GitHub** (this repository).
 
-### 2. One key for everything you buy from AI
+### 2. One key for every provider you use
 
-<img src="docs/media/screens/02-statement.png" alt="Four short blocks: Buy, Protect, Verify, Prove">
+<img src="docs/media/screens/02-statement.png" alt="Four short blocks: Route, Protect, Recover, Prove">
 
-Four short promises, each one line long: **Buy** (models from many providers on one OpenAI-compatible key), **Protect** (secrets masked before they leave your machine, contents hidden by a confidential gateway), **Verify** (hidden tests check every provider for swapped or quantized models) and **Prove** (every request leaves a receipt).
+Four short blocks: **Route** (one key over the providers you already pay, by price, speed, reliability or balanced), **Protect** (provider keys sealed with AES-256-GCM, Tessel keys kept as hashes, prompts never stored), **Recover** (failover to the next provider, up to three) and **Prove** (a receipt for every request).
 
 ### 3. Start from where you are today
 
-<img src="docs/media/screens/03-starts.png" alt="Four cards: No API key yet, Already on an OpenAI SDK, Using a coding agent, Behind a local gateway">
+<img src="docs/media/screens/03-starts.png" alt="Four cards: No Tessel key yet, Already on an OpenAI SDK, On the Anthropic or Gemini SDK, Using a coding agent">
 
-Four starting points, each with a link to the right guide: no API key yet, already on an OpenAI SDK, using a coding agent, or running behind a local gateway such as LiteLLM.
+Four starting points, each with a link to the right guide: no Tessel key yet (the quickstart), already on an OpenAI SDK, on the Anthropic or Gemini SDK, or using a coding agent.
 
 ### 4. Market: buy on your terms
 
-<img src="docs/media/screens/04-market.png" alt="The market section: a priority picker, an order book of provider offers for the chosen model and a dotted globe of providers">
+<img src="docs/media/screens/04-market.png" alt="The market section: model chips, an order book of provider offers for the chosen model and a dotted globe of providers">
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/gif/market-board.gif" alt="The order book: provider offers re-sort as prices change and the winning offer is marked"></td>
-<td width="50%"><img src="docs/media/gif/market-globe.gif" alt="The dotted globe: provider nodes in green with request arcs between them"></td>
+<td width="50%"><img src="docs/media/gif/market-board.gif" alt="The order book: provider offers for the chosen model, cheapest first, with the maker's price"></td>
+<td width="50%"><img src="docs/media/gif/market-globe.gif" alt="The dotted globe: a pin for each provider of the chosen model with its list price"></td>
 </tr>
 <tr>
-<td>Order book · <a href="docs/media/video/market-board.mp4">MP4</a></td>
-<td>Provider globe · <a href="docs/media/video/market-globe.mp4">MP4</a></td>
+<td>Order book</td>
+<td>Provider globe</td>
 </tr>
 </table>
 
-This section uses **real list prices**. Pick a model from the chips (GLM 5.3, DeepSeek V4 Pro, Kimi K3 and MiniMax M3). The board shows up to four offers for it: the two cheapest providers, the model maker's own price, and one provider that charges more than the maker. Each row says whether it is *at or under the maker's price*, *the maker's price*, or *above* it; offers above the maker's price can't win and are struck through. The cheapest eligible offer is marked *lowest*, with how far below the maker's price it is. The foot of the board names the source (models.dev) and the time of the last update, in UTC.
+This section uses **real list prices**. Pick a model from the chips (GLM 5.3, DeepSeek V4 Pro, Kimi K3 and MiniMax M3). The board shows up to four offers for it: the two cheapest providers, the model maker's own price, and one provider that charges more than the maker. Each row says whether it is *at or under the maker's price*, *the maker's price*, or *above* it; offers above the maker's price can't win and are struck through. The foot of the board names the source (models.dev) and the time of the last update, in UTC.
 
 The globe shows the same offers with their prices. Its pins are illustrative: the catalog does not say where each provider's servers are.
 
-Three short notes close the section: **Any model**, **Your priorities** (routing on price is live; speed, reliability and a balance of the three are in development) and **Never more than list** (you will never pay more than the maker's official rate). [Full section video (MP4)](docs/media/video/market.mp4).
+Three short notes close the section: **Any model**, **Your priorities** (price, speed, reliability or balanced, measured from real requests; on price the same provider keeps winning, so prompt caches keep working) and **Never more than list** (never above the maker's price, and no routing fee).
 
 ### 5. Privacy and security
 
-<img src="docs/media/screens/05-privacy.png" alt="Distillation opens the market: five tabs (Privacy filter, Confidential routing, Hidden identity, Model authenticity, Security scanner) and a demo panel">
+<img src="docs/media/screens/05-privacy.png" alt="Your keys stay sealed. Your prompts are never stored. Five tabs and a before-and-after panel">
 
-<img src="docs/media/gif/privacy.gif" width="680" alt="The privacy filter demo: an API key, a name, an email and a phone number in a prompt are swapped for green placeholders">
+<img src="docs/media/gif/privacy.gif" width="680" alt="The privacy tabs: a provider key is pasted, then shown sealed with only its last four characters">
 
-*Distillation opens the market. The less trust you need, the more providers can compete.* Five tabs, each with a small live demo:
+*Your keys stay sealed. Your prompts are never stored.* Five tabs, each a before-and-after of something the gateway does today:
 
-| Tab | What the demo shows |
-|---|---|
-| Privacy filter | *You write* a prompt with an API key, a name, an email and a phone number. *Provider receives* the same prompt with `[API_KEY_1]`, `[NAME_1]`, `[EMAIL_1]` and `[PHONE_1]` in their place. |
-| Confidential routing | *Inside the gateway* the request and the response are readable. *Tessel sees* only ciphertext plus the model and token counts. |
-| Hidden identity | Your email, IP address and location leave your app. The provider gets only the model and the request: account, IP and location are removed. |
-| Model authenticity | The model's reference fingerprint next to two providers' answers to hidden tests. Provider A matches; Provider B doesn't and is removed. |
-| Security scanner | A reply asks to call `run_shell`, but your agent only declared `run_tests`. The scanner marks it *Not declared* and holds it. |
+| Tab | Before | After |
+|---|---|---|
+| Sealed provider keys | The provider key you paste | What is stored: AES-256-GCM ciphertext, shown again only as its last four characters |
+| Hashed Tessel keys | The `tsl_…` key you copy once | What Tessel keeps: its SHA-256 hash |
+| No prompt storage | Prompt, reply, model and tokens pass through | What is kept: model and tokens; prompt and reply are not stored |
+| Fixed provider addresses | A request asks to send the key somewhere else | Tessel sends it only to the provider's own fixed address |
+| One-step delete | Your keys, provider keys and receipts | After *Delete account*: all of them gone at once |
 
-The tabs advance on their own and a progress line shows the time left. Click any tab to jump to it.
+The tabs advance on their own and a progress line shows the time left. Click any tab to jump to it. **Read the code** links to [`api/`](api).
 
 ### 6. See behind the API: a receipt for every request
 
-<img src="docs/media/screens/06-receipt.png" alt="The receipt section: a receipt card with You sent, Provider received, Model requested, Provider and Charge, and a flow diagram from request to reply">
+<img src="docs/media/screens/06-receipt.png" alt="The receipt section: a receipt card with You sent, Keys checked, Route, Provider and Cost at list price, and a flow diagram from request to reply">
 
-<img src="docs/media/gif/receipt.gif" width="680" alt="The request flow: a request is masked, routed to one of three providers, checked and returned, and a receipt is written">
+<img src="docs/media/gif/receipt.gif" width="680" alt="The request flow: the Tessel key and provider keys are checked, the request is routed by price, Provider B answers 429 and Provider A answers, and a receipt is written">
 
-A receipt shows what you sent, what the provider received (with secrets masked), the model you asked for, the provider that served it, the tests it passed and the charge. Below it, a flow diagram replays the life of a request: mask → route → check → receipt. The receipt lookup in the hero opens a receipt here. All times are shown in UTC.
+A receipt card fills in step by step (*You sent*, *Keys checked*, *Route*, *Provider*, *Cost at list price*) while a flow diagram replays one request: your Tessel key is matched by its hash, your provider keys for the model are unsealed, the prompt passes through without being stored, the offers are ordered by price, the cheapest (Provider B) answers 429 and is skipped, Provider A answers, and Provider C, above the maker's price, is never tried. The hero's lookup replays one of your own receipts here when you are signed in. All times are in UTC.
 
-### 7. Ten features, shown in 3D
+### 7. Five live features, shown in 3D
 
-<img src="docs/media/screens/07-features.png" alt="A grid of ten feature cards, each with a 3D scene, a title, a short description, an action button and a link">
+<img src="docs/media/screens/07-features.png" alt="A grid of five feature cards, each with a 3D scene, a title, a short description, an action button and a link">
 
-Marked *In development*. Ten cards, each with its own interactive 3D scene that shows how a planned feature will work. See [Ten features in 3D](#ten-features-in-3d) below.
+Five cards, each with its own interactive 3D scene: routing, prompt caching, failover, the open price market and receipts. Five more scenes, for planned features, are on the Roadmap page. See [Ten feature scenes in 3D](#ten-feature-scenes-in-3d) below.
 
 ### 8. Developers: connect in one step
 
-<img src="docs/media/screens/08-developers.png" alt="Four ways to connect: The Tessel client, OpenAI-compatible API, Let your agent do it, Add an upstream; and a banner for GPU owners">
+<img src="docs/media/screens/08-developers.png" alt="Four ways to connect: OpenAI-compatible API, Messages and generateContent, Let your agent do it, Add an upstream">
 
-Marked *In development*. Four ways in, each with a command or snippet you can copy. The API card works today with your own provider keys; the client is not out yet, so the install command is shown but not live: its button explains that the installer is not published yet. The base URL in this section follows `<meta name="tessel-api">`.
+Four ways in, each with something you can copy. The addresses follow `<meta name="tessel-api">`.
 
-- **The Tessel client** (macOS and Linux): `curl -fsSL https://tessel.cc/install.sh | sh`
-- **OpenAI-compatible API**: base URL `https://tessel-api.tessel-cc.workers.dev/v1` (Chat Completions, with your own provider keys)
+- **OpenAI-compatible API**: base URL `https://tessel-api.tessel-cc.workers.dev/v1`
+- **Messages and generateContent**: base URL `https://tessel-api.tessel-cc.workers.dev` for the Anthropic and Google SDKs
 - **Let your agent do it**: a prompt you paste into Claude Code, Codex or another coding agent, with a tab to remove Tessel again
 - **Add an upstream**: `api_base: https://tessel-api.tessel-cc.workers.dev/v1` for LiteLLM and other gateways
 
-A banner at the end invites GPU owners to become providers.
-
 ### 9. Every model, one key · The whole switch is three lines
 
-<img src="docs/media/screens/09-models-and-code.png" alt="A table of nine models with official price, price on Tessel and the saving; and a code panel showing the three changed lines">
+<img src="docs/media/screens/09-models-and-code.png" alt="A table of models with the maker's price, the lowest listed price and the saving; and a code panel showing the three changed lines">
 
-The model table uses the real price data: for nine models it shows the maker's own input price (or *Open weights* when the maker sells no API), the lowest public list price and who lists it, and how far below the maker's price that is, as a bar. Its foot names models.dev and the time of the last update. The code panel shows the switch in Python, TypeScript and curl. The three lines that change (base URL, key and model) are highlighted.
+The model table uses the real price data: for each model it shows the maker's own input price (or *Open weights* when the maker sells no API), the lowest public list price and who lists it, and how far below the maker's price that is, as a bar. The code panel shows the switch in Python, TypeScript and curl, with the three lines that change (base URL, key and model) highlighted.
 
-### 10. Pay, provide, the token and who it is for
+### 10. $TESSEL and who it is for
 
-<img src="docs/media/screens/10-pay-provide-who.png" alt="Top up once, spend on any model; Your GPUs on an open market, with a 5 percent fee; Who it's for: three cards">
+<img src="docs/media/screens/10-token-and-who.png" alt="The $TESSEL section: a 3D coin, the ticker, the contract address as Coming soon, the network Robinhood Chain and the four uses">
 
-- **Top up once. Spend on any model.** *In development.* Prepaid credits, pay only for what works, hard caps per key.
-- **Your GPUs, on an open market.** *In development.* Register a node, set your price, pass the tests. Tessel plans to keep a 5% market fee.
-- **$TESSEL, a token you use.** *In development.* The planned utility token, on Robinhood Chain: pay for credits at 30% below the card price, lock it for higher limits, and, for providers, post it as a bond that is cut for overcharging or failed tests. Holders vote on which models and providers are listed next. A card shows the ticker, the contract address (CA) as *Coming soon*, the network as Robinhood Chain (EVM, chain ID 4663) and the status. The utilities switch on after the CA is published. The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel.
-- **Who it's for.** People who build apps, people who run agents, and people who have GPUs.
+- **$TESSEL, a token you use.** The utility token of the Tessel market, on Robinhood Chain (EVM, chain ID 4663): pay for requests with it at 30% off, lock it for higher limits, and, for providers, post it as a bond. Holders vote on which models and providers are listed next. The contract address (CA) is *Coming soon*; the utilities switch on when it is published, and it will be posted only on tessel.cc and [@usetesselcc](https://x.com/usetesselcc). The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel. Tessel is not affiliated with Robinhood.
+- **Who it's for.** People who build apps, people who run agents, and people who compare providers.
 
 ### 11. Questions, briefly · Intelligence must never be rationed
 
-<img src="docs/media/screens/11-faq-and-close.png" alt="Six questions in an accordion and the closing line 'Intelligence must never be rationed.' over a dotted world map">
+<img src="docs/media/screens/11-faq-and-close.png" alt="Seven questions in an accordion and the closing line 'Intelligence must never be rationed.' over a dotted world map">
 
-<img src="docs/media/gif/close.gif" width="680" alt="The closing panel: a flat dotted world map with green requests travelling between cities">
+<img src="docs/media/gif/close.gif" width="680" alt="The closing panel: a flat dotted world map under the closing line">
 
-Short answers, starting with **What works today?** (open by default, with the lists of what is live and what is in development), then the closing line over a flat dotted world map.
+Short answers, starting with **What works today?** (open by default), then *Who can see my data?*, *What does Tessel cost?*, *Why route through Tessel?*, *How is a provider chosen?*, fallback models and the token. The closing line sits over a flat dotted world map.
 
 ### 12. Footer
 
-<img src="docs/media/screens/12-footer.png" alt="Footer: the Tessel logo and tagline, and four columns: Product, Developers, Company (with Contact, X @usetesselcc and GitHub) and Legal">
+<img src="docs/media/screens/12-footer.png" alt="Footer: the Tessel logo and tagline, and four columns: Product, Developers, Company and Legal">
 
-Product, Developers, Company and Legal links. **Contact** opens a small menu that copies `hello@`, `providers@` or `security@tessel.cc`. **X · @usetesselcc** links to the X account and **GitHub** to this repository.
+Product (with **Roadmap**), Developers, Company and Legal links. **Contact** opens a small menu that copies `hello@`, `providers@` or `security@tessel.cc`. **X · @usetesselcc** links to the X account and **GitHub** to this repository.
 
 ---
 
-## Ten features in 3D
+## Ten feature scenes in 3D
 
-Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Click the scene, or the button, to run it again.** A line of output under the description reports what just happened. The features are in development: the scenes illustrate how they will work, and the receipts scene uses real list prices to work out its charges.
+Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Click the scene, or the button, to run it again.** A line of output under the description reports what just happened. The first five are live and sit on the landing page. The other five are planned; they sit on the [Roadmap](https://tessel.cc/#roadmap) page and show how each feature is designed to work.
+
+**Live, on the landing page**
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/media/gif/feature-01-route.gif" alt="Smart routing scene">
-<h4>01 · Smart routing</h4>
-<p><b>The scene:</b> seven provider bars stand in a ring around the Tessel router. Each bar's height is that provider's score for the current priority, and the winner turns green.</p>
-<p><b>The feature:</b> every session goes to the provider that best fits your priority: lowest price, fastest tokens, highest success rate, or a balance of all three.</p>
-<p><b>Button:</b> <i>Change priority</i> · <a href="docs/media/video/feature-01-route.mp4">MP4</a></p>
+<img src="docs/media/gif/feature-01-route.gif" alt="Routing scene">
+<h4>01 · Routing you choose</h4>
+<p><b>The scene:</b> seven provider bars stand in a ring around the Tessel router. Each bar's height is that provider's score for the current route, and the winner turns green.</p>
+<p><b>The feature:</b> each request goes to the provider that fits your route: lowest price, fastest replies, highest success rate, or a balance of the three, measured from real requests.</p>
+<p><b>Button:</b> <i>Change priority</i></p>
 </td>
 <td width="50%" valign="top">
-<img src="docs/media/gif/feature-02-mask.gif" alt="Local masking scene">
-<h4>02 · Local masking with Grain</h4>
-<p><b>The scene:</b> a grid of prompt tokens. A scan line passes over it, and the tokens that hold secrets flip over to green placeholders.</p>
-<p><b>The feature:</b> Grain runs on your machine and swaps API keys, emails and passwords for placeholders before a prompt is sent. Replies are restored locally.</p>
-<p><b>Button:</b> <i>Scan again</i> · <a href="docs/media/video/feature-02-mask.mp4">MP4</a></p>
-</td>
-</tr>
-<tr>
-<td valign="top">
-<img src="docs/media/gif/feature-03-tee.gif" alt="Confidential gateway scene">
-<h4>03 · Confidential gateway</h4>
-<p><b>The scene:</b> sealed requests travel from you through a wireframe gateway to a provider. They open only inside the green enclave at its centre.</p>
-<p><b>The feature:</b> requests pass through a gateway inside a trusted execution environment. Tessel sees the model and the token count, never the contents.</p>
-<p><b>Button:</b> <i>Verify attestation</i> · <a href="docs/media/video/feature-03-tee.mp4">MP4</a></p>
-</td>
-<td valign="top">
-<img src="docs/media/gif/feature-04-fp.gif" alt="Model authenticity scene">
-<h4>04 · Model authenticity</h4>
-<p><b>The scene:</b> two rows of bars, the model's reference fingerprint at the back and a provider's answers in front. Matching rows pass and mismatched rows turn red.</p>
-<p><b>The feature:</b> hidden test prompts compare each provider's output with the model's fingerprint. Quantized or swapped models are removed and refunded.</p>
-<p><b>Button:</b> <i>Test next provider</i> · <a href="docs/media/video/feature-04-fp.mp4">MP4</a></p>
+<img src="docs/media/gif/feature-09-cache.gif" alt="Prompt caching scene">
+<h4>02 · Prompt caching</h4>
+<p><b>The scene:</b> plates stack up, one per conversation turn. Earlier plates glow green as they are read from the provider's cache.</p>
+<p><b>The feature:</b> on the price route the same provider keeps winning while prices hold, so earlier turns are read from its prompt cache, at its cache price where it lists one.</p>
+<p><b>Button:</b> <i>Next turn</i></p>
 </td>
 </tr>
 <tr>
 <td valign="top">
 <img src="docs/media/gif/feature-05-fail.gif" alt="Automatic failover scene">
-<h4>05 · Automatic failover</h4>
+<h4>03 · Automatic failover</h4>
 <p><b>The scene:</b> your app sends a stream of requests to one of three providers. When that provider turns red, the stream switches to the next one.</p>
-<p><b>The feature:</b> if a provider fails mid-session, Tessel moves you to the next eligible provider of the same model. Your app never sees the error.</p>
-<p><b>Button:</b> <i>Fail a provider</i> · <a href="docs/media/video/feature-05-fail.mp4">MP4</a></p>
+<p><b>The feature:</b> if a provider is down, overloaded or rate-limited, the same request moves to the next eligible provider, up to three. The receipt lists every attempt.</p>
+<p><b>Button:</b> <i>Fail a provider</i></p>
 </td>
 <td valign="top">
 <img src="docs/media/gif/feature-06-market.gif" alt="Open price market scene">
-<h4>06 · Open price market</h4>
+<h4>04 · Open price market</h4>
 <p><b>The scene:</b> a landscape of price bars, one row per model and one bar per provider offer. The cheapest offer in each row is green.</p>
-<p><b>The feature:</b> providers set their own price for each model. Offers change all the time, and the cheapest eligible one wins when you route on price.</p>
-<p><b>Button:</b> <i>Refresh prices</i> · <a href="docs/media/video/feature-06-market.mp4">MP4</a></p>
+<p><b>The feature:</b> providers set their own price for each model. Tessel reads every public list price each hour, and the cheapest offer you hold a key for wins on the price route.</p>
+<p><b>Button:</b> <i>Refresh prices</i></p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/media/gif/feature-08-receipt.gif" alt="Receipts scene">
+<h4>05 · Receipts for every request</h4>
+<p><b>The scene:</b> receipt slabs drop onto a growing stack, each with its model, provider, tokens and cost at list price.</p>
+<p><b>The feature:</b> each request leaves a receipt: the provider and model id that served it, the route, tokens, list price, cost and every attempt. Never your prompt.</p>
+<p><b>Button:</b> <i>Send a request</i></p>
+</td>
+<td valign="top"></td>
+</tr>
+</table>
+
+**Planned, on the Roadmap page**
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/media/gif/feature-02-mask.gif" alt="Local masking scene">
+<h4>Local masking with Grain</h4>
+<p><b>The scene:</b> a grid of prompt tokens. A scan line passes over it, and the tokens that hold secrets flip over to green placeholders.</p>
+<p><b>The design:</b> Grain runs on your machine and swaps API keys, emails and passwords for placeholders before a prompt is sent. Replies are restored locally.</p>
+</td>
+<td width="50%" valign="top">
+<img src="docs/media/gif/feature-10-guard.gif" alt="Security scanner scene">
+<h4>Security scanner</h4>
+<p><b>The scene:</b> tool calls ride a conveyor through a scanner ring. Declared calls continue to the agent. Undeclared ones turn red and move to a held tray.</p>
+<p><b>The design:</b> tool calls in replies are checked against the tools your agent declared, and undeclared calls are held before your agent runs them.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/media/gif/feature-03-tee.gif" alt="Confidential gateway scene">
+<h4>Confidential gateway</h4>
+<p><b>The scene:</b> sealed requests travel from you through a wireframe gateway to a provider. They open only inside the green enclave at its centre.</p>
+<p><b>The design:</b> requests pass through a gateway inside a trusted execution environment, with an attestation you can check.</p>
+</td>
+<td valign="top">
+<img src="docs/media/gif/feature-04-fp.gif" alt="Model authenticity scene">
+<h4>Model tests</h4>
+<p><b>The scene:</b> two rows of bars, the model's reference fingerprint at the back and a provider's answers in front. Matching rows pass and mismatched rows turn red.</p>
+<p><b>The design:</b> hidden test prompts compare each provider's answers with how the model is known to behave, to catch swapped or quantized models.</p>
 </td>
 </tr>
 <tr>
 <td valign="top">
 <img src="docs/media/gif/feature-07-globe.gif" alt="Global provider network scene">
-<h4>07 · Global provider network</h4>
+<h4>Global provider network</h4>
 <p><b>The scene:</b> a dotted globe with provider nodes in green. An arc travels from a user's city to the nearest node.</p>
-<p><b>The feature:</b> providers run nodes around the world. Each request goes to a nearby node that serves your model, so latency stays low.</p>
-<p><b>Button:</b> <i>New request</i> · <a href="docs/media/video/feature-07-globe.mp4">MP4</a></p>
+<p><b>The design:</b> independent providers run nodes around the world and list them on Tessel; each request goes to a nearby node that serves your model.</p>
 </td>
-<td valign="top">
-<img src="docs/media/gif/feature-08-receipt.gif" alt="Receipts scene">
-<h4>08 · Receipts for every request</h4>
-<p><b>The scene:</b> receipt slabs drop onto a growing stack, and each is stamped green once the provider's tests pass.</p>
-<p><b>The feature:</b> each request leaves a receipt: which model and provider served it, how they were tested and exactly what you paid.</p>
-<p><b>Button:</b> <i>Send a request</i> · <a href="docs/media/video/feature-08-receipt.mp4">MP4</a></p>
-</td>
-</tr>
-<tr>
-<td valign="top">
-<img src="docs/media/gif/feature-09-cache.gif" alt="Prompt caching scene">
-<h4>09 · Prompt caching</h4>
-<p><b>The scene:</b> plates stack up, one per conversation turn. Earlier plates glow green as they are served from the provider's cache.</p>
-<p><b>The feature:</b> sessions stay with one provider, so earlier turns are served from its cache. Cached input tokens cost a tenth of new ones.</p>
-<p><b>Button:</b> <i>Next turn</i> · <a href="docs/media/video/feature-09-cache.mp4">MP4</a></p>
-</td>
-<td valign="top">
-<img src="docs/media/gif/feature-10-guard.gif" alt="Security scanner scene">
-<h4>10 · Security scanner</h4>
-<p><b>The scene:</b> tool calls ride a conveyor through a scanner ring. Declared calls continue to the agent. Undeclared ones turn red and move to a held tray.</p>
-<p><b>The feature:</b> tool calls in replies are checked against the tools your agent declared. Undeclared or suspicious calls are held before your agent runs them.</p>
-<p><b>Button:</b> <i>Inject a bad call</i> · <a href="docs/media/video/feature-10-guard.mp4">MP4</a></p>
-</td>
+<td valign="top"></td>
 </tr>
 </table>
 
-**How the scenes work.** All ten share one small 3D engine in [`assets/js/features.js`](assets/js/features.js): a `View` with a camera (yaw, pitch, distance and zoom), perspective projection, and helpers for boxes, bars, rings, arcs and text labels that are depth-sorted and drawn with Canvas 2D. Each scene is a plain object with `init`, `poke` (run once more) and `frame` (draw). One `requestAnimationFrame` loop runs only the scenes that are on screen. The mouse adds a slight tilt and a drag turns the scene. When you let go, the scene carries on with its slow idle turn, and its automatic runs start again nine seconds after your last click or drag.
+**How the scenes work.** All ten share one small 3D engine in [`assets/js/features.js`](assets/js/features.js): a `View` with a camera (yaw, pitch, distance and zoom), perspective projection, and helpers for boxes, bars, rings, arcs and text labels that are depth-sorted and drawn with Canvas 2D. Each scene is a plain object with `init`, `poke` (run once more) and `frame` (draw). `T.featureGrid(element, keys)` fills a grid with the cards for the given scenes; the landing page and the Roadmap each call it. One `requestAnimationFrame` loop runs only the scenes that are on screen. The mouse adds a slight tilt and a drag turns the scene. When you let go, the scene carries on with its slow idle turn, and its automatic runs start again nine seconds after your last click or drag.
 
 ---
 
@@ -331,54 +323,71 @@ Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Cl
 
 The site is a single page with hash routes, so every page below has its own link.
 
-### Grain: the privacy model · [`#grain`](https://tessel.cc/#grain)
+### Roadmap · [`#roadmap`](https://tessel.cc/#roadmap)
 
-<table>
-<tr>
-<td width="50%"><img src="docs/media/screens/20-grain.png" alt="The Grain page header: a wall of tall cream bars with the word Grain over a fading green band"></td>
-<td width="50%"><img src="docs/media/screens/21-grain-evaluations.png" alt="Grain evaluations: F1 scores across five credential test sets, Grain at 88.3 next to a frontier cloud model and other detectors"></td>
-</tr>
-</table>
+<img src="docs/media/screens/26-roadmap.png" alt="The Roadmap page: a Live today list, then Next cards for api.tessel.cc, credits and payments, and the $TESSEL utilities">
 
-<img src="docs/media/gif/grain.gif" width="680" alt="The Grain page intro animation">
+Everything that is planned, in one place. **Live today** lists what runs now. **Next** and **Later** list each planned item with what it does and what it still **needs** before it can ship:
 
-Grain is the small model planned for the Tessel client, to find and mask secrets on your machine. It is in development and not released, and every figure on the page is illustrative. The page reads like a launch post: *A new standard*, *Performance and speed*, *How Grain works*, *Opening the inference market*, *Evaluations* (F1 across five credential test sets, with a tab per set), *How we built Grain*, *Where Grain outperformed other local detectors*, *Toward stronger privacy*, *Availability* and *Run Grain locally*. [Video (MP4)](docs/media/video/grain.mp4).
+| | Item | Needs |
+|---|---|---|
+| Next | `api.tessel.cc` | The tessel.cc DNS moved to Cloudflare |
+| Next | Credits and payments | A payment processor and provider accounts that Tessel pays for |
+| Next | `$TESSEL` utilities | The contract address, and credits |
+| Later | Provider network and payouts (5% market fee) | Credits, model tests and a payout partner |
+| Later | Model tests | Reference answers per model and a budget for test traffic |
+| Later | Grain and the Tessel client | Training and evaluation, then a signed client for macOS and Linux |
+| Later | Confidential gateway | Confidential-computing hardware and a reproducible build |
+| Later | Security scanner | Built into the gateway; nothing outside Tessel |
+| Later | Team workspaces | An email sending service |
+
+Each item has its own link, such as [`#roadmap-credits`](https://tessel.cc/#roadmap-credits). The page ends with the five planned 3D scenes. Old links to the provider pages (`#provide-…`) open the provider network item, and `#app-credits` opens Usage.
 
 ### Docs · [`#docs`](https://tessel.cc/#docs)
 
 <table>
 <tr>
 <td width="50%"><img src="docs/media/screens/22-docs.png" alt="Documentation overview with a sidebar of guides and an On this page index"></td>
-<td width="50%"><img src="docs/media/screens/23-docs-routing-modes.png" alt="The routing modes guide: a table of modes (Price, Speed, Reliability, Balanced), sticky sessions and fallback models"></td>
+<td width="50%"><img src="docs/media/screens/23-docs-routing-modes.png" alt="The routing guide: who can serve a request, the four routes, how speed and reliability are measured, failover and fallback models"></td>
 </tr>
 </table>
 
-Two sets of guides, **User Docs** and **Provider Docs**, with search, an *On this page* index and a **Copy Markdown** button on every page. Each page opens with a note on what is live today (model prices, and the API with your own provider keys); the rest of the docs describe how the client and the other parts will work.
+Docs for what runs today, with search, an *On this page* index and a **Copy Markdown** button on every page. A banner on each page says whether the API answered just now.
 
-- **User Docs:** Overview, Quickstart, Install & Launch, Local Privacy Protection, Smart Provider Routing, AI Coding Tools & Agents, SDK & Multi-Protocol API, Local Gateways, Errors, Pricing & Billing, Privacy, Security & Model Authenticity, Model Metrics & Request Logs.
-- **Provider Docs:** Provider overview, Requirements, Run a node, Pricing & payouts, Model tests.
+- **Get started:** Overview, Quickstart, Bring Your Own Keys.
+- **Using the API:** Routing, SDKs & Protocols (OpenAI, Anthropic, Gemini), Coding Tools & Agents, Local Gateways, Errors.
+- **Platform:** Pricing, Privacy & Security, Receipts & Activity.
 
 ### Console · [`#app-models`](https://tessel.cc/#app-models)
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/screens/24-console-models.png" alt="Console Models page: a table of models with context length, official price, price on Tessel, saving, provider count and time to first token"></td>
-<td width="50%"><img src="docs/media/screens/25-console-playground.png" alt="Console Playground: a chat area, a model picker, a route-by picker, a system prompt and session details"></td>
+<td width="50%"><img src="docs/media/screens/24-console-models.png" alt="Console Models page: a table of models with context length, the maker's price, the lowest list price, the saving and the number of providers"></td>
+<td width="50%"><img src="docs/media/screens/25-console-status.png" alt="Console Status page: live checks run in the browser, and every part of Tessel marked Live"></td>
 </tr>
 </table>
 
-The developer console has **Models**, **Compare**, **Playground**, **Activity**, **Credits**, **API keys**, **Team**, **Settings** and **Status**, plus a command menu (`⌘K` / `Ctrl+K`) and light, system and dark themes. All times in the console are shown in UTC.
+The developer console has **Models**, **Compare**, **Playground**, **Activity**, **Usage**, **API keys**, **Settings** and **Status**, plus a command menu (`⌘K` / `Ctrl+K`) and light, system and dark themes. All times in the console are shown in UTC.
 
-- **Models** is live: the same price data as the landing page, with each model's context length, the maker's input price, the lowest list price, how far below the maker that is, the number of providers and who is cheapest. Filter by closed or open-weights models; click a model for every provider's input, output and cache-read prices.
-- **Status** checks, in your browser, that the price data loads and how old it is, that sign-in is reachable and that console data can be saved. A second table lists each part of Tessel as *Live* or *In development*.
-- **API keys**, **Playground**, **Compare**, **Activity** and **Credits** use the live API gateway for signed-in users: real provider keys, real replies with receipts, and usage over 30 days (see [API gateway](#api-gateway-bring-your-own-keys)).
-- **Team**, **Settings** and nodes are still saved in your browser under your account, and those pages say so. Test credits are not money.
+- **Models**: the same price data as the landing page, with each model's context length, the maker's input price, the lowest list price, how far below the maker that is, the number of providers and who is cheapest. Click a model for every provider's input, output and cache-read prices.
+- **API keys**: your Tessel keys (shown once), your provider keys (sealed, with a **Check** button that asks the provider to list its models) and, for every model, the cheapest provider your keys reach.
+- **Playground** and **Compare**: real replies through your own provider keys, each with its provider, tokens, time and cost at list price.
+- **Activity**: every request with its receipt, kept 30 days, with **Copy CSV**. **Usage**: requests, cost at list price and tokens over 30 days.
+- **Settings**: your profile, sign-out and **Delete account**, which removes your keys, provider keys and receipts at once.
+- **Status**: checks that run in your browser (price data, sign-in, console data, the API gateway) and the parts of Tessel that run today.
 
-### Provider area · [`#provide-setup`](https://tessel.cc/#provide-setup)
+### Grain · [`#grain`](https://tessel.cc/#grain)
 
-<img src="docs/media/screens/26-provider-setup.png" alt="Provider setup: a four-step form for node details, models and prices, installing the agent, and review">
+<table>
+<tr>
+<td width="50%"><img src="docs/media/screens/20-grain.png" alt="The Grain page header: a wall of tall cream bars with the word Grain over a fading green band"></td>
+<td width="50%"><img src="docs/media/screens/21-grain-evaluations.png" alt="Grain evaluations: F1 scores across five credential test sets"></td>
+</tr>
+</table>
 
-Register a node in four steps (node details, models and prices, install the agent, review), then follow it under **Nodes** and **Earnings**. The node agent is not published yet, so a node is saved as *waiting for its agent*.
+<img src="docs/media/gif/grain.gif" width="680" alt="The Grain page intro animation">
+
+The design of Grain, a small model planned for the Tessel client that finds and masks secrets on your machine. It is on the Roadmap, not released, and every figure on the page is an illustrative target. The page reads like a launch post: *A new standard*, *Performance and speed*, *How Grain works*, *Opening the inference market*, *Evaluations*, *How we built Grain*, *Where Grain outperformed other local detectors*, *Toward stronger privacy* and *Availability*. It is linked from the Roadmap, not from the main navigation.
 
 ### Blog, legal and sign-in
 
@@ -389,8 +398,8 @@ Register a node in four steps (node details, models and prices, install the agen
 <td width="33%"><img src="docs/media/screens/29-signin.png" alt="Sign-in page: the dotted dome on the left and the sign-in form on the right"></td>
 </tr>
 <tr>
-<td><a href="https://tessel.cc/#blog"><code>#blog</code></a>: five design notes, from <i>Introducing Grain</i> to <i>A receipt for every request</i></td>
-<td><a href="https://tessel.cc/#terms"><code>#terms</code></a>, <a href="https://tessel.cc/#privacy"><code>#privacy</code></a>, <a href="https://tessel.cc/#dpa"><code>#dpa</code></a>: drafts, not in effect and not reviewed by a lawyer</td>
+<td><a href="https://tessel.cc/#blog"><code>#blog</code></a>: five design notes, from <i>Introducing Grain</i> to <i>A receipt for every request</i>; each says that the Roadmap has what is planned</td>
+<td><a href="https://tessel.cc/#terms"><code>#terms</code></a>, <a href="https://tessel.cc/#privacy"><code>#privacy</code></a>, <a href="https://tessel.cc/#dpa"><code>#dpa</code></a>: drafts, not reviewed by a lawyer; the Privacy Policy opens with what applies today</td>
 <td><a href="https://tessel.cc/#signin"><code>#signin</code></a>: a wallet, or a code sent to your email (Privy)</td>
 </tr>
 </table>
@@ -404,7 +413,7 @@ Register a node in four steps (node details, models and prices, install the agen
 <table>
 <tr>
 <td width="25%"><img src="docs/media/screens/30-phone-hero.png" alt="Phone: hero with the headline and the dome"></td>
-<td width="25%"><img src="docs/media/screens/31-phone-menu.png" alt="Phone: the open menu with every section, Sign in and Connect wallet"></td>
+<td width="25%"><img src="docs/media/screens/31-phone-menu.png" alt="Phone: the open menu with every section, Roadmap, Sign in and Connect wallet"></td>
 <td width="25%"><img src="docs/media/screens/32-phone-feature.png" alt="Phone: a feature card with its 3D scene"></td>
 <td width="25%"><img src="docs/media/screens/33-phone-privacy.png" alt="Phone: the privacy section with its tab pills"></td>
 </tr>
@@ -413,7 +422,7 @@ Register a node in four steps (node details, models and prices, install the agen
 </tr>
 </table>
 
-Below 960 px the header becomes a logo, **Early access** and a menu button. The menu holds every section, **Sign in** and **Connect wallet**. Feature cards stack in one column. The privacy tab pills scroll sideways and keep the active pill in view. There is no sideways scrolling anywhere else on the page.
+Below 960 px the header becomes a logo, **Get an API key** and a menu button. The menu holds every section, the Roadmap, **Sign in** and **Connect wallet**. Feature cards stack in one column. The privacy tab pills scroll sideways and keep the active pill in view. There is no sideways scrolling anywhere else on the page.
 
 ---
 
@@ -488,9 +497,9 @@ The build writes a fresh `assets/vendor/privy/` (entry `tessel-privy.js`). Remov
 
 ## API gateway (bring your own keys)
 
-The first part of the Tessel API lives in [`api/`](api). It is a [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a D1 database, and its full documentation is in [`api/README.md`](api/README.md).
+The Tessel API lives in [`api/`](api). It is a [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a D1 database, version 0.2.0, and its full documentation is in [`api/README.md`](api/README.md).
 
-**What it does.** You save your own keys for the providers you already use (DeepInfra, Groq, Z.AI, Together AI and 34 others) and create a Tessel API key. Then any OpenAI SDK pointed at the gateway works:
+**What it does.** You save your own keys for the providers you already use (DeepInfra, Groq, Z.AI, Together AI and 34 others) and create a Tessel API key. Then the OpenAI, Anthropic or Google SDK pointed at the gateway works:
 
 ```python
 import os
@@ -500,21 +509,21 @@ client = OpenAI(base_url="https://tessel-api.tessel-cc.workers.dev/v1", api_key=
 client.chat.completions.create(model="zai/glm-5.3", messages=[{"role": "user", "content": "Hi"}])
 ```
 
-For each request the gateway reads the hourly price data, keeps the providers you hold a key for whose price is not above the model maker's own, calls the cheapest with your key, moves on to the next if it fails (up to three) and writes a receipt. Each provider bills you directly; Tessel resells nothing and charges nothing.
+For each request the gateway reads the hourly price data, keeps the providers you hold a key for whose price is not above the model maker's own, orders them by your route, calls the first with your key, moves on to the next if it fails (up to three) and writes a receipt. Each provider bills you directly; Tessel resells nothing and charges nothing.
 
 | | |
 |---|---|
-| Protocol | OpenAI Chat Completions, streaming or not, plus `GET /v1/models` |
-| Routing | By list price. `X-Tessel-Providers`, `X-Tessel-Max-Price` and `X-Tessel-Fallbacks` narrow or extend it |
-| Receipts | Provider, the provider's model id, tokens, list prices, cost, time to first token and every attempt, at `GET /v1/receipts/{id}` and in the console's Activity |
+| Protocols | OpenAI Chat Completions (`/v1/chat/completions`), Anthropic Messages (`/v1/messages`) and Gemini (`/v1beta/models/{model}:generateContent` and `:streamGenerateContent`), streamed or not, with tools and images |
+| Routing | `X-Tessel-Route`: `price` (default), `speed`, `reliability` or `balanced`. Speed and reliability are measured from real requests over the last 7 days and public at `GET /v1/stats`. `X-Tessel-Providers`, `X-Tessel-Max-Price` and `X-Tessel-Fallbacks` narrow or extend it |
+| Receipts | Provider, the provider's model id, route, tokens, list prices, cost, time to first token and every attempt, at `GET /v1/receipts/{id}` and in the console's Activity |
 | Sign-in | Tessel API keys (`tsl_…`, stored as a hash) for code; a Privy session for the console and account endpoints |
 | Provider keys | Encrypted with AES-256-GCM; the master key is a Worker secret |
-| Stored | No prompts or replies. Receipts are deleted after 30 days |
-| Tests | `cd api && npm test`: 60 end-to-end checks against mock providers |
+| Stored | No prompts or replies. Receipts and provider statistics are deleted after 30 days |
+| Tests | `cd api && npm test`: 91 end-to-end checks against mock providers |
 
-**Status.** Live at `https://tessel-api.tessel-cc.workers.dev`. It moves to `api.tessel.cc` once tessel.cc's DNS is on Cloudflare. The public endpoints, sign-in checks, error replies and CORS were checked against the live deployment; routing, retries, streaming and receipts were tested end to end against mock providers. The first request through a real provider happens when someone adds their own key. [`api/README.md`](api/README.md#deploy) has the deploy steps.
+**Status.** Live at `https://tessel-api.tessel-cc.workers.dev`. The address `api.tessel.cc` is on the [Roadmap](https://tessel.cc/#roadmap-address): it needs tessel.cc's DNS on Cloudflare. The public endpoints, sign-in checks, error replies and CORS were checked against the live deployment. Routing on all four routes, retries, streaming, the three protocols and receipts were tested end to end against mock providers; the Anthropic and Gemini protocols and the speed, reliability and balanced routes have not yet been tried against a real provider. [`api/README.md`](api/README.md#deploy) has the deploy steps.
 
-**How the site uses it.** [`assets/js/api.js`](assets/js/api.js) reads the gateway address from `<meta name="tessel-api">` in `index.html`. While that is empty, the site calls no API and the console works from your browser alone. When it holds an address that answers `GET /v1/health`, as it does now, the console's **API keys**, **Playground**, **Compare**, **Activity** and **Credits** pages switch to the gateway for signed-in users: real provider keys, real replies with their receipts, and usage over 30 days. The Status page and the docs say so too.
+**How the site uses it.** [`assets/js/api.js`](assets/js/api.js) reads the gateway address from `<meta name="tessel-api">` in `index.html`. While that is empty, the site calls no API and the console works from your browser alone. When it holds an address that answers `GET /v1/health`, as it does now, the console's **API keys**, **Playground**, **Compare**, **Activity** and **Usage** pages use the gateway for signed-in users: real provider keys, real replies with their receipts, and usage over 30 days. The Status page and the docs say so too.
 
 ---
 
@@ -531,7 +540,7 @@ The site has a small data layer, [`assets/js/live.js`](assets/js/live.js), that 
 
 Two people who sign in on the same browser see separate consoles. Other keys in `localStorage`: `tessel.theme` (light, system or dark), `tessel.session`, `tessel.signedout` and `tessel.wallet` (a flag that you signed in before). Clearing site data resets everything.
 
-**What leaves your browser.** Your email address or wallet address goes to Privy, which runs sign-in. The page fetches its price data from tessel.cc itself. There are no analytics. When you are signed in, the provider keys you add, your Tessel API keys and your Playground and Compare requests go to the API gateway (see [API gateway](#api-gateway-bring-your-own-keys)); team and node data stay in your browser.
+**What leaves your browser.** Your email address or wallet address goes to Privy, which runs sign-in. The page fetches its price data from tessel.cc itself. There are no analytics. When you are signed in, the provider keys you add, your Tessel API keys and your Playground and Compare requests go to the API gateway (see [API gateway](#api-gateway-bring-your-own-keys)).
 
 ---
 
@@ -575,13 +584,14 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 | [`assets/js/common.js`](assets/js/common.js) | The `window.Tessel` namespace (`T`): logo, toasts, copy, theme, header behaviour, `T.scrollToId`, reveal-on-scroll, UTC time formatting, the sign-in form and the contact menu. |
 | [`assets/js/live.js`](assets/js/live.js) | Data layer and runtime detection (see [Where data lives](#where-data-lives)). |
 | [`assets/js/shell.js`](assets/js/shell.js) | Hash router: shows the landing page or a page view and keeps scroll and focus right. |
-| [`assets/js/features.js`](assets/js/features.js) | The hero dome (`TesselArcs`), the 3D engine and the ten feature scenes. |
+| [`assets/js/features.js`](assets/js/features.js) | The hero dome (`TesselArcs`), the 3D engine, the ten feature scenes (five live, five planned) and `T.featureGrid`. |
 | [`assets/js/geo.js`](assets/js/geo.js) + [`assets/data/land.js`](assets/data/land.js) | The dotted globe and the flat dotted map, drawn from a 720×360 land bitmap. |
-| [`assets/js/landing.js`](assets/js/landing.js) | Landing interactions: counter, market, privacy tabs, receipt lookup, copy buttons, code tabs, model table, FAQ. |
+| [`assets/js/landing.js`](assets/js/landing.js) | Landing interactions: offers card, market, privacy tabs, receipt lookup and replay, copy buttons, code tabs, model table, FAQ. |
 | [`assets/js/grain.js`](assets/js/grain.js) | The Grain page. |
 | [`assets/js/docs.js`](assets/js/docs.js) | The docs: content, sidebar, search, *On this page* and Copy Markdown. |
-| [`assets/js/console.js`](assets/js/console.js) | The console and the provider area. |
+| [`assets/js/console.js`](assets/js/console.js) | The console. |
 | [`assets/js/pages.js`](assets/js/pages.js) | Blog and legal pages. |
+| [`assets/js/roadmap.js`](assets/js/roadmap.js) | The Roadmap page: what is live, what is planned and what each item needs. |
 | [`assets/js/wallet.js`](assets/js/wallet.js) | Privy: sign-in, Connect wallet and the account menu. |
 | [`assets/data/market.js`](assets/data/market.js) | Price data, written by [`scripts/build_market.py`](scripts/build_market.py). Read through `T.market`. |
 
@@ -590,11 +600,13 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 | Route | Page |
 |---|---|
 | `#` plus a section id (`#market`, `#security`, `#features` …) | The landing page, scrolled to that section |
+| `#roadmap`, `#roadmap-<item>` (for example `#roadmap-credits`, `#roadmap-tee`) | Roadmap, scrolled to that item |
 | `#grain` | Grain |
-| `#docs`, `#docs-<page>` (for example `#docs-quickstart`, `#docs-p-node`) | Docs |
-| `#app-<page>` (`models`, `compare`, `playground`, `activity`, `credits`, `keys`, `team`, `settings`, `status`) | Console |
-| `#provide-<page>` (`setup`, `nodes`, `earnings`) | Provider area |
+| `#docs`, `#docs-<page>` (for example `#docs-quickstart`, `#docs-routing`) | Docs |
+| `#app-<page>` (`models`, `compare`, `playground`, `activity`, `usage`, `keys`, `settings`, `status`) | Console |
 | `#blog`, `#terms`, `#privacy`, `#dpa`, `#signin` | Blog, legal pages and sign-in |
+
+Old links keep working: `#app-credits` opens Usage, `#app-team` opens the team workspaces item on the Roadmap, and `#provide-…` opens the provider network item.
 
 **Time.** Every date and time on the site is formatted in English and in UTC, and labelled `UTC`, whatever the visitor's language or time zone. The helpers are `T.utcDate`, `T.utcTime` and `T.utcStamp`.
 
@@ -602,7 +614,7 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 
 ## Accessibility and motion
 
-- Every canvas has `role="img"` and a written description of what it shows. The descriptions are the scene text in the [features table](#ten-features-in-3d).
+- Every canvas has `role="img"` and a written description of what it shows. The descriptions are the scene text in [Ten feature scenes in 3D](#ten-feature-scenes-in-3d).
 - **Reduced motion.** With *reduce motion* set in the operating system, the 3D scenes show a still frame, buttons still work (they jump to the result), reveals don't animate and auto-advancing tabs stop.
 - Scenes pause when they are off screen or the tab is hidden.
 - A skip link, visible focus rings in green, real buttons for actions and links for navigation, `aria-expanded` on menus and Escape to close popovers.
@@ -618,7 +630,8 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 ├── 404.html                    page-not-found page (sends /docs, /privacy … to #docs, #privacy …)
 ├── robots.txt, sitemap.xml     for search engines
 ├── api/                        API gateway (Cloudflare Worker + D1), see api/README.md
-│   ├── src/                    router, chat routing, providers, auth, key vault
+│   ├── src/                    router, routing, OpenAI/Anthropic/Gemini protocols,
+│   │                           statistics, providers, auth, key vault
 │   ├── schema.sql              D1 tables
 │   ├── wrangler.toml           Worker settings
 │   └── test/run.mjs            end-to-end tests with mock providers
@@ -627,21 +640,20 @@ No framework, no build step for the site itself. Plain HTML, CSS and JavaScript 
 ├── assets/
 │   ├── css/                    base · landing · shell (console/docs) · grain
 │   ├── js/                     common · live · shell · features · geo · landing
-│   │                           grain · docs · console · pages · wallet · api
+│   │                           grain · docs · console · pages · roadmap · wallet · api
 │   ├── data/
 │   │   ├── land.js             world land bitmap for the dotted maps
 │   │   ├── market.js / .json   model prices from models.dev (generated)
 │   │   └── models-dev-LICENSE.txt
 │   ├── fonts/                  Geist, Geist Mono, Instrument Serif + OFL licences
-│   ├── og.png                  1200×630 link preview for X and other sites
+│   ├── og.png                  1200×630 link card for X and other sites
 │   ├── apple-touch-icon.png, favicon-96.png
 │   └── vendor/privy/           Privy bundle for sign-in and wallet (built, loaded on demand)
 ├── brand/
 │   ├── hero-3d-preview.png
-│   └── x/                      X avatars, headers and previews
+│   └── x/                      X avatars, headers and profile mock-ups
 ├── docs/media/
-│   ├── gif/                    looping previews used in this README
-│   ├── video/                  full MP4 recordings
+│   ├── gif/                    looping clips used in this README
 │   └── screens/                screenshots (desktop and phone)
 └── scripts/
     ├── build_market.py         fetches model prices from models.dev
@@ -718,7 +730,7 @@ The first should print the four `185.199.x.153` addresses. The second should pri
 
 Profile: [@usetesselcc](https://x.com/usetesselcc). The files are in [`brand/x/`](brand/x).
 
-<img src="brand/x/preview-header-cream.png" alt="Preview of the X profile with the cream tile header and the ink avatar">
+<img src="brand/x/preview-header-cream.png" alt="Mock-up of the X profile with the cream tile header and the ink avatar">
 
 | File | What it is | Size |
 |---|---|---|
@@ -734,7 +746,7 @@ Profile: [@usetesselcc](https://x.com/usetesselcc). The files are in [`brand/x/`
 
 **Bio** (127 of 160 characters):
 
-> The open market for AI inference. Best price, private by default, a receipt for every request. Built on Distilled Intelligence.
+> The open market for AI inference. One key over the providers you already pay, routed by price, speed or reliability, with a receipt for every request.
 
 **Website:** `tessel.cc`
 
@@ -742,30 +754,32 @@ Profile: [@usetesselcc](https://x.com/usetesselcc). The files are in [`brand/x/`
 
 ## Media index
 
-Every recording was made in Chromium at 1440 × 900 (desktop) or as a Pixel 7 (phone), cropped to its subject. GIFs are short looping previews at 10 fps. The MP4s are the full clips (H.264).
+Every clip was recorded in Chromium from the live site, at 1440 × 900 (desktop) or as a Pixel 7 (phone), and cropped to its subject. The GIFs are short loops at 10 fps. Feature files keep their original numbers; on the site the live scenes are numbered 01 to 05 in the order above.
 
-| Clip | GIF | MP4 | Length |
-|---|---|---|---|
-| Hero, desktop | [gif](docs/media/gif/hero.gif) | [mp4](docs/media/video/hero.mp4) | 11.5 s |
-| Hero, phone | [gif](docs/media/gif/hero-mobile.gif) | [mp4](docs/media/video/hero-mobile.mp4) | 6.5 s |
-| Market (whole section) | [gif](docs/media/gif/market.gif) | [mp4](docs/media/video/market.mp4) | 16.2 s |
-| Market order book | [gif](docs/media/gif/market-board.gif) | [mp4](docs/media/video/market-board.mp4) | 16.2 s |
-| Market globe | [gif](docs/media/gif/market-globe.gif) | [mp4](docs/media/video/market-globe.mp4) | 16.2 s |
-| Privacy tabs | [gif](docs/media/gif/privacy.gif) | [mp4](docs/media/video/privacy.mp4) | 12.2 s |
-| Receipt and request flow | [gif](docs/media/gif/receipt.gif) | [mp4](docs/media/video/receipt.mp4) | 14.5 s |
-| 01 Smart routing | [gif](docs/media/gif/feature-01-route.gif) | [mp4](docs/media/video/feature-01-route.mp4) | 6.9 s |
-| 02 Local masking | [gif](docs/media/gif/feature-02-mask.gif) | [mp4](docs/media/video/feature-02-mask.mp4) | 6.9 s |
-| 03 Confidential gateway | [gif](docs/media/gif/feature-03-tee.gif) | [mp4](docs/media/video/feature-03-tee.mp4) | 7.0 s |
-| 04 Model authenticity | [gif](docs/media/gif/feature-04-fp.gif) | [mp4](docs/media/video/feature-04-fp.mp4) | 7.2 s |
-| 05 Automatic failover | [gif](docs/media/gif/feature-05-fail.gif) | [mp4](docs/media/video/feature-05-fail.mp4) | 7.3 s |
-| 06 Open price market | [gif](docs/media/gif/feature-06-market.gif) | [mp4](docs/media/video/feature-06-market.mp4) | 7.0 s |
-| 07 Global provider network | [gif](docs/media/gif/feature-07-globe.gif) | [mp4](docs/media/video/feature-07-globe.mp4) | 7.2 s |
-| 08 Receipts | [gif](docs/media/gif/feature-08-receipt.gif) | [mp4](docs/media/video/feature-08-receipt.mp4) | 7.2 s |
-| 09 Prompt caching | [gif](docs/media/gif/feature-09-cache.gif) | [mp4](docs/media/video/feature-09-cache.mp4) | 7.1 s |
-| 10 Security scanner | [gif](docs/media/gif/feature-10-guard.gif) | [mp4](docs/media/video/feature-10-guard.mp4) | 7.0 s |
-| Closing map | [gif](docs/media/gif/close.gif) | [mp4](docs/media/video/close.mp4) | 6.0 s |
-| Grain page | [gif](docs/media/gif/grain.gif) | [mp4](docs/media/video/grain.mp4) | 7.0 s |
-| Sign-in page | [gif](docs/media/gif/signin.gif) | [mp4](docs/media/video/signin.mp4) | 5.5 s |
+| Clip | GIF | Length |
+|---|---|---|
+| Hero, desktop | [hero.gif](docs/media/gif/hero.gif) | 8.0 s |
+| Hero, phone | [hero-mobile.gif](docs/media/gif/hero-mobile.gif) | 5.5 s |
+| Market (whole section) | [market.gif](docs/media/gif/market.gif) | 7.0 s |
+| Market order book | [market-board.gif](docs/media/gif/market-board.gif) | 7.0 s |
+| Market globe | [market-globe.gif](docs/media/gif/market-globe.gif) | 7.0 s |
+| Privacy tabs | [privacy.gif](docs/media/gif/privacy.gif) | 7.0 s |
+| Receipt and request flow | [receipt.gif](docs/media/gif/receipt.gif) | 7.0 s |
+| Live · Routing you choose | [feature-01-route.gif](docs/media/gif/feature-01-route.gif) | 5.0 s |
+| Live · Prompt caching | [feature-09-cache.gif](docs/media/gif/feature-09-cache.gif) | 5.0 s |
+| Live · Automatic failover | [feature-05-fail.gif](docs/media/gif/feature-05-fail.gif) | 5.0 s |
+| Live · Open price market | [feature-06-market.gif](docs/media/gif/feature-06-market.gif) | 5.0 s |
+| Live · Receipts | [feature-08-receipt.gif](docs/media/gif/feature-08-receipt.gif) | 5.0 s |
+| Planned · Local masking | [feature-02-mask.gif](docs/media/gif/feature-02-mask.gif) | 5.0 s |
+| Planned · Security scanner | [feature-10-guard.gif](docs/media/gif/feature-10-guard.gif) | 5.0 s |
+| Planned · Confidential gateway | [feature-03-tee.gif](docs/media/gif/feature-03-tee.gif) | 5.0 s |
+| Planned · Model tests | [feature-04-fp.gif](docs/media/gif/feature-04-fp.gif) | 5.0 s |
+| Planned · Global provider network | [feature-07-globe.gif](docs/media/gif/feature-07-globe.gif) | 5.0 s |
+| Closing map | [close.gif](docs/media/gif/close.gif) | 5.0 s |
+| Grain page | [grain.gif](docs/media/gif/grain.gif) | 5.0 s |
+| Sign-in page | [signin.gif](docs/media/gif/signin.gif) | 5.0 s |
+
+The earlier MP4 recordings showed the old site and were not Full HD, so they were removed. Any video made for Tessel from now on is at least 1920 × 1080.
 
 ---
 

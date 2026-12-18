@@ -5,47 +5,46 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   // The API address follows <meta name="tessel-api"> (see assets/js/api.js).
-  const API = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://api.tessel.cc';
+  const API = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://tessel-api.tessel-cc.workers.dev';
   const code = (lang, src) => `<div class="pre"><div class="pre-h"><span>${lang}</span><button class="b sm ghost" type="button" data-copy-code>${T.icon('copy')}Copy</button></div><pre><code>${T.esc(src)}</code></pre></div>`;
   const callout = (html, icon = 'alert') => `<div class="callout">${T.icon(icon)}<p>${html}</p></div>`;
 
   const USER = [
     { g: 'Get Started', items: [
       { id: 'overview', icon: 'book', title: 'Overview', h1: 'Tessel Documentation',
-        lead: '<b>Tessel</b> is an open market for AI model inference and a single API gateway for developers and designers who build with AI. With one <b>API key</b> you can call frontier and specialised models through the OpenAI, Anthropic and Google Gemini APIs you already know.',
-        html: `<p>Independent providers compete on price, speed and reliability for the same models. Tessel doesn’t ask you to trust their promises: it uses technical safeguards — confidential TEE execution, model fingerprinting and local privacy protection — to keep your data private and to check that every request reaches the exact model you asked for.</p>
-<h2 id="direct-vs-client">Direct API vs. Tessel Client</h2>
-<p>Both paths share the same core: OpenAI, Anthropic and Gemini compatibility, routing you can tune (speed, price, reliability and more), a zero-retention confidential TEE gateway and model authenticity checks. The Tessel Client is an optional upgrade, and any workflow on the direct API can switch to it at any time.</p>
-<ul><li><b>Direct API</b> (<code>${API}</code>): nothing to install on your machine, without the local client features.</li>
-<li><b>With the Tessel Client</b> (<code>http://127.0.0.1:8784</code>, recommended): a light background service that adds four things to the workflows you already have:
-<ul><li><b>Clean CLI launchers:</b> start tools with <code>tessel cc</code>, <code>tessel codex</code> or <code>tessel opencode</code> without touching their config files.</li>
-<li><b>Local privacy masking:</b> passwords, API keys and personal details are masked before they leave your machine and restored in streamed replies.</li>
-<li><b>Automatic TEE verification:</b> the client checks the confidential channel’s attestation and transit integrity on your machine.</li>
-<li><b>Smart provider routing:</b> picks a routing mode for each task, with a clear view of each session’s cost and performance.</li></ul></li></ul>
+        lead: '<b>Tessel</b> shows every provider’s public price for the same AI model, side by side, and runs one API that sends each request to the provider that fits your route: the cheapest, the fastest or the most reliable one you hold a key for.',
+        html: `<p>Providers list the same open models at very different prices. Tessel reads their public list prices every hour, and its API routes each request over the providers you have your own key for. You pay each provider directly; Tessel charges nothing for routing.</p>
+<h2 id="what">What you get</h2>
+<ul><li><b>One API, three protocols.</b> OpenAI Chat Completions, Anthropic Messages and Gemini <code>generateContent</code>, streamed or not, with tools and images. Your SDK stays as it is.</li>
+<li><b>Routing you choose.</b> By price (the default), speed, reliability or a balance of the three, measured from real requests. Never above the model maker’s own price.</li>
+<li><b>Failover.</b> If a provider is down, overloaded or rate-limited, the request moves to the next one, up to three.</li>
+<li><b>A receipt for every request.</b> Provider, model, route, tokens, list prices, cost and timing. Never your prompt or the reply.</li>
+<li><b>Your keys, sealed.</b> Provider keys are encrypted with AES-256-GCM; Tessel keys are stored only as hashes.</li></ul>
+<p>The API answers at <code>${API}/v1</code>.</p>
 <h2 id="documentation">Documentation</h2>
 <div class="cards">
-<a class="card" href="#docs-quickstart"><b>${T.icon('play')}Quickstart</b><span>Sign in, create an API key and send your first request in minutes.</span></a>
-<a class="card" href="#docs-byok"><b>${T.icon('key')}Bring Your Own Keys</b><span>Use your own provider keys; Tessel picks the cheapest one for each request.</span></a>
-<a class="card" href="#docs-install"><b>${T.icon('term')}Install &amp; Launch</b><span>Install the Tessel Client, connect your key and launch CLI tools cleanly.</span></a>
-<a class="card" href="#docs-local-privacy"><b>${T.icon('mask')}Local Privacy Protection</b><span>Masking and restoring, history scanning, your Privacy Vault and filter rules.</span></a>
-<a class="card" href="#docs-routing"><b>${T.icon('route')}Smart Provider Routing</b><span>How routing modes are chosen and how to read each session.</span></a>
-<a class="card" href="#docs-agents"><b>${T.icon('plug')}AI Coding Tools &amp; Agents</b><span>Connect Claude Code, Codex, OpenCode, Gemini CLI and more.</span></a>
-<a class="card" href="#docs-sdk"><b>${T.icon('code')}SDK &amp; Multi-Protocol API</b><span>Endpoints, the model catalog, fallbacks, SDK examples and headers.</span></a>
-<a class="card" href="#docs-gateways"><b>${T.icon('layers')}Local Gateways</b><span>Use Tessel through LiteLLM and other local gateways.</span></a>
-<a class="card" href="#docs-errors"><b>${T.icon('alert')}Errors</b><span>Error shapes by protocol, retry headers and status codes.</span></a>
-<a class="card" href="#docs-pricing"><b>${T.icon('coins')}Pricing &amp; Billing</b><span>Open-market prices, effective price, billing protection and payment.</span></a>
-<a class="card" href="#docs-privacy-security"><b>${T.icon('shield')}Privacy, Security &amp; Model Authenticity</b><span>How data and models are protected on your machine, on Tessel and at the host.</span></a>
-<a class="card" href="#docs-metrics"><b>${T.icon('pulse')}Model Metrics &amp; Request Logs</b><span>Console metrics, the Activity log and short retention rules.</span></a>
-</div>` },
+<a class="card" href="#docs-quickstart"><b>${T.icon('play')}Quickstart</b><span>Sign in, add a provider key, create a Tessel key and send your first request.</span></a>
+<a class="card" href="#docs-byok"><b>${T.icon('key')}Bring Your Own Keys</b><span>Which providers work, how keys are stored and what Tessel keeps.</span></a>
+<a class="card" href="#docs-routing"><b>${T.icon('route')}Routing</b><span>Price, speed, reliability and balanced routes, limits and fallbacks.</span></a>
+<a class="card" href="#docs-sdk"><b>${T.icon('code')}SDKs &amp; Protocols</b><span>OpenAI, Anthropic and Gemini endpoints with examples.</span></a>
+<a class="card" href="#docs-agents"><b>${T.icon('plug')}Coding Tools &amp; Agents</b><span>Point any tool that takes a base URL at Tessel.</span></a>
+<a class="card" href="#docs-gateways"><b>${T.icon('layers')}Local Gateways</b><span>Add Tessel as an upstream in LiteLLM and similar gateways.</span></a>
+<a class="card" href="#docs-errors"><b>${T.icon('alert')}Errors</b><span>Error shapes by protocol, codes and when to retry.</span></a>
+<a class="card" href="#docs-pricing"><b>${T.icon('coins')}Pricing</b><span>List prices, what a request costs and who you pay.</span></a>
+<a class="card" href="#docs-privacy-security"><b>${T.icon('shield')}Privacy &amp; Security</b><span>What is stored, how it is protected and how to delete it.</span></a>
+<a class="card" href="#docs-metrics"><b>${T.icon('pulse')}Receipts &amp; Activity</b><span>Every field on a receipt, the Activity log and provider statistics.</span></a>
+</div>
+<p>Planned work, such as credits, the provider network and Grain, is on the <a href="#roadmap">Roadmap</a>.</p>` },
       { id: 'quickstart', icon: 'play', title: 'Quickstart', h1: 'Quickstart',
-        lead: 'Create an API key and send your first request through Tessel in about two minutes.',
-        html: `<h2 id="account">1. Create an account</h2>
-<p>Open the <a href="#app-keys">Console</a> and sign in with an email code or a wallet. Until payments open, add your own provider keys on the same page: see <a href="#docs-byok">Bring Your Own Keys</a>.</p>
-<h2 id="key">2. Create an API key</h2>
-<p>In <a href="#app-keys">API keys</a>, choose <b>Create key</b>, give it a name and copy it. Keys are shown once; store yours in an environment variable:</p>
+        lead: 'From sign-in to your first routed request in a few minutes.',
+        html: `<h2 id="account">1. Sign in</h2>
+<p>Open the <a href="#app-keys">Console</a> and sign in with an emailed code or a wallet.</p>
+<h2 id="provider-key">2. Add a provider key</h2>
+<p>In <a href="#app-keys">API keys</a>, under <b>Your provider keys</b>, paste a key you already have from a provider such as DeepInfra, Groq, Together AI or Z.AI, and press <b>Check</b> to see that the provider accepts it. Add as many as you like: Tessel can only route to providers you hold a key for.</p>
+<h2 id="key">3. Create a Tessel API key</h2>
+<p>On the same page, choose <b>Create key</b>, give it a name and copy it. It is shown once; keep it in an environment variable:</p>
 ${code('bash', 'export TESSEL_API_KEY="tsl_…"')}
-<h2 id="first-request">3. Send a request</h2>
-<p>Tessel speaks the OpenAI Chat Completions API, so any OpenAI SDK works once you change the base URL:</p>
+<h2 id="first-request">4. Send a request</h2>
 ${code('python', `from openai import OpenAI
 import os
 
@@ -55,215 +54,224 @@ client = OpenAI(
 )
 
 reply = client.chat.completions.create(
-    model="anthropic/claude-haiku-5.5",
+    model="zai/glm-5.3",
     messages=[{"role": "user", "content": "Say hello in five languages."}],
 )
-print(reply.choices[0].message.content)`)}
+print(reply.choices[0].message.content)
+print(reply.tessel)  # receipt id, provider, provider model, cost`)}
 ${code('curl', `curl ${API}/v1/chat/completions \\
   -H "Authorization: Bearer $TESSEL_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"model": "anthropic/claude-haiku-5.5", "messages": [{"role": "user", "content": "Hello"}]}'`)}
-<h2 id="next">4. What next</h2>
-<ul><li>Try models side by side in <a href="#app-compare">Compare</a> or chat in the <a href="#app-playground">Playground</a>.</li>
-<li>Install the <a href="#docs-install">Tessel Client</a> for local privacy masking.</li>
-<li>Set your routing priorities and fallbacks in <a href="#app-settings">Settings</a>.</li></ul>` },
+  -d '{"model": "zai/glm-5.3", "messages": [{"role": "user", "content": "Hello"}]}'`)}
+<p>Pick any model id from the <a href="#app-models">Models</a> page. If none of your providers serves it at or below the maker’s price, the error names the providers that do.</p>
+<h2 id="next">5. What next</h2>
+<ul><li>Open the receipt in <a href="#app-activity">Activity</a>.</li>
+<li>Route by speed or reliability: see <a href="#docs-routing">Routing</a>.</li>
+<li>Use the Anthropic or Gemini SDK instead: see <a href="#docs-sdk">SDKs &amp; Protocols</a>.</li>
+<li>Try models in the <a href="#app-playground">Playground</a>.</li></ul>` },
       { id: 'byok', icon: 'key', title: 'Bring Your Own Keys', h1: 'Bring Your Own Keys',
-        lead: 'The first part of the Tessel API: use your own provider keys, and Tessel sends each request to the cheapest provider you hold a key for.',
+        lead: 'Tessel routes over the providers you hold a key for. Each one bills you directly, on your own account.',
         html: `<h2 id="how">How it works</h2>
-<ol class="steps"><li><b>Add your provider keys</b> in <a href="#app-keys">API keys</a>: DeepInfra, Groq, Z.AI, Together AI or any of the others listed below. Each key is encrypted before it is stored, and only its last four characters are ever shown again.</li>
-<li><b>Create a Tessel API key</b> on the same page and use it with any OpenAI SDK.</li>
-<li><b>Send a request.</b> Tessel looks up the public list prices for that model, skips providers you hold no key for and anything above the maker’s own price, and calls the cheapest provider with your key. If it fails, the next one is tried, up to three.</li>
-<li><b>Check the receipt.</b> Every request gets one: who answered, the model id they used, tokens, the list prices and the cost.</li></ol>
-${callout('Each provider bills you directly, on your own account with them. Tessel does not resell inference and charges nothing for this.', 'coins')}
-<h2 id="request">Send a request</h2>
+<ol class="steps"><li><b>Add your provider keys</b> in <a href="#app-keys">API keys</a>. Each key is encrypted before it is stored, and only its last four characters are ever shown again.</li>
+<li><b>Create a Tessel API key</b> on the same page and use it with your SDK.</li>
+<li><b>Send a request.</b> Tessel looks up the public list prices for that model, keeps the providers you hold a key for at or below the maker’s own price, orders them by your route and calls the first with your key. If it fails, the next one is tried, up to three.</li>
+<li><b>Check the receipt.</b> Every request gets one: who answered, the model id they used, the route, tokens, list prices and cost.</li></ol>
+${callout('Each provider bills you directly, on your own account with them. Tessel does not resell inference and charges nothing for routing.', 'coins')}
+<h2 id="providers">Providers</h2>
+<p>Anthropic, OpenAI, Google AI Studio, xAI, DeepSeek, Moonshot AI, Z.AI, MiniMax, Alibaba Cloud, Mistral AI, DeepInfra, Together AI, Fireworks AI, Groq, Cerebras, SambaNova, Nebius, Baseten, Novita AI, SiliconFlow, Crusoe, Chutes, Friendli, CoreWeave, DigitalOcean, Scaleway, OVHcloud, Vultr, Wafer, IO.NET, Tenstorrent, Inceptron, Doubleword, Ambient, GMI Cloud, Huawei Cloud, Tencent Cloud and HPC-AI. Amazon Bedrock, Azure, Google Vertex AI and Modal are not supported yet.</p>
+<h2 id="check">Checking a key</h2>
+<p><b>Check</b> in the console asks the provider to list its models with your key. It spends no tokens. A refused key (401 or 403) is shown as refused; anything else may still work for chat.</p>
+<h2 id="data">What is stored</h2>
+<ul><li>Tessel API keys: only a SHA-256 hash.</li><li>Provider keys: encrypted with AES-256-GCM; the encryption key is a server secret.</li><li>Requests: the receipt only, never your prompt or the reply, kept for 30 days.</li></ul>
+<p>Deleting your account in <a href="#app-settings">Settings</a> removes all of it at once. The gateway’s code is open: see <a href="https://github.com/tessel-cc/tessel/tree/main/api" target="_blank" rel="noopener">api/ on GitHub</a>.</p>` },
+    ] },
+    { g: 'Using the API', items: [
+      { id: 'routing', icon: 'route', title: 'Routing', h1: 'Routing',
+        lead: 'Which providers can serve a request, and in what order Tessel tries them.',
+        html: `<h2 id="eligible">Who can serve a request</h2>
+<p>An offer is eligible when you hold a key for its provider, Tessel can call that provider, and its input price is at or below the model maker’s own price. Two headers narrow it further:</p>
+<table><thead><tr><th>Header</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>X-Tessel-Providers</code></td><td>Only these providers, for example <code>deepinfra,groq</code></td></tr>
+<tr><td><code>X-Tessel-Max-Price</code></td><td>The highest input price you accept, USD per 1M tokens, for example <code>0.5</code></td></tr></tbody></table>
+<h2 id="modes">Routes</h2>
+<p>Set the order with <code>X-Tessel-Route</code>. The reply says which route was used in <code>x-tessel-route</code>, and so does the receipt.</p>
+<table><thead><tr><th>Route</th><th>Order</th></tr></thead><tbody>
+<tr><td><code>price</code> (default)</td><td>Lowest input price first, then lowest output price. The maker wins a tie.</td></tr>
+<tr><td><code>speed</code></td><td>Shortest expected time for a typical reply first: time to first token plus 300 output tokens at the measured speed.</td></tr>
+<tr><td><code>reliability</code></td><td>Highest success rate first, then lowest price.</td></tr>
+<tr><td><code>balanced</code></td><td>Price, speed and reliability ranks together, with price counted twice.</td></tr></tbody></table>
+<h2 id="measured">How speed and reliability are measured</h2>
+<p>From requests sent through Tessel over the last 7 days, per provider and model: whether each attempt was answered, time to first token on streamed answers, and output tokens per second. A provider counts as failing when it is down, overloaded, rate-limited or times out; a refused key or a refused request counts against neither side. Success rates start from one imagined success and one imagined failure, so a provider with no history sits in the middle. Providers with no measured speed count as the median. The statistics hold counts and times only, never who sent a request. They are public: <code>GET ${API}/v1/stats</code>.</p>
+${code('python', `reply = client.chat.completions.with_raw_response.create(
+    model="zai/glm-5.3",
+    messages=[{"role": "user", "content": "Hello"}],
+    extra_headers={"X-Tessel-Route": "speed"},
+)
+print(reply.headers["x-tessel-route"], reply.headers["x-tessel-provider"])`)}
+<h2 id="sessions">Failover</h2>
+<p>Tessel calls at most three providers for one request. It moves on when a provider can’t be reached, times out, or answers 401, 402, 403, 404, 408, 409, 425, 429 or 5xx. When a provider refuses the request itself (400, 413, 422), moving on wouldn’t help, so its message comes back to you. Every attempt is listed on the receipt. With the price route the same provider keeps winning while prices hold, so its prompt cache keeps working across turns.</p>
+<h2 id="fallbacks">Fallback models</h2>
+<p><code>X-Tessel-Fallbacks</code> lists other models to try, in order, if no provider of the first can serve the request, at most three, for example <code>moonshot/kimi-k3,deepseek/deepseek-v4-pro</code>. Fallback models are only tried after the model you asked for.</p>` },
+      { id: 'sdk', icon: 'code', title: 'SDKs & Protocols', h1: 'SDKs & Protocols',
+        lead: 'Tessel speaks three protocols. Use the SDK you already have and change the base URL and the key.',
+        html: `<h2 id="endpoints">Endpoints</h2>
+<table><thead><tr><th>Endpoint</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>POST /v1/chat/completions</code></td><td>OpenAI Chat Completions</td></tr>
+<tr><td><code>POST /v1/messages</code></td><td>Anthropic Messages</td></tr>
+<tr><td><code>POST /v1beta/models/{model}:generateContent</code></td><td>Gemini; <code>:streamGenerateContent?alt=sse</code> streams</td></tr>
+<tr><td><code>GET /v1/models</code></td><td>Every model, its maker’s price and every offer</td></tr>
+<tr><td><code>GET /v1/providers</code></td><td>Providers Tessel can call with your key</td></tr>
+<tr><td><code>GET /v1/stats</code></td><td>Measured success rate, first-token time and speed</td></tr>
+<tr><td><code>GET /v1/receipts/{id}</code></td><td>One receipt</td></tr>
+<tr><td><code>GET /v1/health</code></td><td>Gateway status</td></tr></tbody></table>
+<p>Send your Tessel key as <code>Authorization: Bearer</code>, or the way each SDK sends it: <code>x-api-key</code> for Anthropic, <code>x-goog-api-key</code> or <code>?key=</code> for Gemini. Every request is routed and receipted the same way, whatever the protocol, and errors come back in that protocol’s own shape.</p>
+<h2 id="openai">OpenAI</h2>
 ${code('python', `import os
 from openai import OpenAI
 
 client = OpenAI(base_url="${API}/v1", api_key=os.environ["TESSEL_API_KEY"])
-reply = client.chat.completions.create(
+stream = client.chat.completions.create(
     model="zai/glm-5.3",
-    messages=[{"role": "user", "content": "Say hello in five words."}],
+    messages=[{"role": "user", "content": "Write a haiku about routers."}],
+    stream=True,
 )
-print(reply.choices[0].message.content)
-print(reply.tessel)  # receipt, provider, provider_model, cost_usd`)}
-<p>Model ids are the ones on the <a href="#app-models">Models</a> page, such as <code>zai/glm-5.3</code>, <code>openai/gpt-oss-120b</code> or <code>moonshot/kimi-k3</code>. A short id like <code>glm-5.3</code> works when it is unique. Chat Completions is the only protocol today; streaming works.</p>
-<h2 id="headers">Headers</h2>
-<table><thead><tr><th>Header</th><th>What it does</th></tr></thead><tbody>
-<tr><td><code>X-Tessel-Providers</code></td><td>Only use these providers, for example <code>deepinfra,groq</code></td></tr>
-<tr><td><code>X-Tessel-Max-Price</code></td><td>Highest input price you accept, USD per 1M tokens</td></tr>
-<tr><td><code>X-Tessel-Fallbacks</code></td><td>Other models to try, in order, if every provider of the first fails (at most 3)</td></tr>
-<tr><td><code>X-Tessel-Route</code></td><td>Only <code>price</code> is applied today; other values route by price and say so in <code>x-tessel-note</code></td></tr></tbody></table>
-<p>Every reply carries <code>x-tessel-receipt</code>, <code>x-tessel-provider</code> and <code>x-tessel-provider-model</code>. Open a receipt with <code>GET ${API}/v1/receipts/{id}</code> or in <a href="#app-activity">Activity</a>.</p>
-<h2 id="providers">Providers</h2>
-<p>Anthropic, OpenAI, Google AI Studio, xAI, DeepSeek, Moonshot AI, Z.AI, MiniMax, Alibaba Cloud, Mistral AI, DeepInfra, Together AI, Fireworks AI, Groq, Cerebras, SambaNova, Nebius, Baseten, Novita AI, SiliconFlow, Crusoe, Chutes, Friendli, CoreWeave, DigitalOcean, Scaleway, OVHcloud, Vultr, Wafer, IO.NET, Tenstorrent, Inceptron, Doubleword, Ambient, GMI Cloud, Huawei Cloud, Tencent Cloud and HPC-AI. Amazon Bedrock, Azure, Google Vertex AI and Modal are not supported yet.</p>
-<h2 id="data">What is stored</h2>
-<ul><li>Tessel API keys: only a hash.</li><li>Provider keys: encrypted with AES-256-GCM; the encryption key is a server secret.</li><li>Requests: the receipt only, never your prompt or the reply, kept for 30 days.</li></ul>
-<p>Deleting your account in <a href="#app-settings">Settings</a> removes all of it at once. The gateway’s code is open: see <a href="https://github.com/tessel-cc/tessel/tree/main/api" target="_blank" rel="noopener">api/ on GitHub</a>.</p>` },
-    ] },
-    { g: 'Tessel Client', items: [
-      { id: 'install', icon: 'term', title: 'Install & Launch', h1: 'Install & Launch',
-        lead: 'The Tessel Client is a small background service. It masks private data locally, verifies the confidential channel and launches your coding tools without editing their config.',
-        html: `<h2 id="install-client">Install</h2>
-${code('macOS / Linux', 'curl -fsSL https://tessel.cc/install.sh | sh')}
-${code('Windows (PowerShell)', 'irm https://tessel.cc/install.ps1 | iex')}
-<p>The installer adds the <code>tessel</code> command and starts the service on <code>http://127.0.0.1:8784</code>.</p>
-<h2 id="connect">Connect your API key</h2>
-${code('bash', 'tessel login            # opens the Console to approve this device\ntessel status           # shows the key, the TEE check and the routing mode')}
-${callout('Your key is kept in the operating system’s keychain. The client never writes it to tool config files.', 'key')}
-<h2 id="launch">Launch tools</h2>
-<table><thead><tr><th>Command</th><th>Starts</th></tr></thead><tbody>
-<tr><td><code>tessel cc</code></td><td>Claude Code, pointed at the local gateway</td></tr>
-<tr><td><code>tessel codex</code></td><td>Codex CLI</td></tr>
-<tr><td><code>tessel opencode</code></td><td>OpenCode</td></tr>
-<tr><td><code>tessel gemini</code></td><td>Gemini CLI</td></tr>
-<tr><td><code>tessel env</code></td><td>Prints the variables to set up any other tool by hand</td></tr></tbody></table>
-<h2 id="manual">Manual setup</h2>
-<p>Any OpenAI-, Anthropic- or Gemini-compatible tool can use the client directly. Point it at <code>http://127.0.0.1:8784/v1</code> and use any non-empty key: the client adds your real key on the way out.</p>` },
-      { id: 'local-privacy', icon: 'mask', title: 'Local Privacy Protection', h1: 'Local Privacy Protection',
-        lead: 'A small model in the Tessel Client finds sensitive values in your prompts and swaps them for placeholders before anything leaves your machine.',
-        html: `<h2 id="masking">Masking and restoring</h2>
-<p>API keys, passwords, names, emails, phone numbers and addresses are replaced with typed placeholders such as <code>[API_KEY_1]</code> or <code>[EMAIL_1]</code>. When the reply streams back, the client puts the real values back in place, so your tools see the original text.</p>
-<table><thead><tr><th>You write</th><th>Provider receives</th></tr></thead><tbody>
-<tr><td><code>sk-live-4f9a2c71d0e8</code></td><td><code>[API_KEY_1]</code></td></tr>
-<tr><td><code>Maya Chen</code></td><td><code>[NAME_1]</code></td></tr>
-<tr><td><code>maya@northwind.co</code></td><td><code>[EMAIL_1]</code></td></tr></tbody></table>
-<h2 id="history">History scanning</h2><p>Long agent sessions resend earlier turns. The client scans the whole conversation each time, so a secret pasted ten turns ago is still masked.</p>
-<h2 id="vault">Privacy Vault</h2><p>The mapping between placeholders and real values stays in an encrypted vault on your machine and is cleared when the session ends.</p>
-<h2 id="rules">Filter rules</h2>
-${code('toml', '# ~/.tessel/filters.toml\n[[rule]]\nname = "internal hosts"\npattern = "\\\\b[a-z0-9-]+\\\\.corp\\\\.example\\\\b"\nreplace = "HOST"')}
-<p>Read how the model behind masking was built in the <a href="#grain">Grain research article</a>.</p>` },
-      { id: 'routing', icon: 'route', title: 'Smart Provider Routing', h1: 'Smart Provider Routing',
-        lead: 'Each session is matched to one provider when it starts. Your priorities decide which provider wins.',
-        html: `<h2 id="modes">Routing modes</h2>
-<table><thead><tr><th>Mode</th><th>Ranks providers by</th><th>Good for</th></tr></thead><tbody>
-<tr><td><b>Price</b></td><td>Lowest effective price</td><td>Batch jobs, evals</td></tr>
-<tr><td><b>Speed</b></td><td>Time to first token and tokens per second</td><td>Chat, autocomplete</td></tr>
-<tr><td><b>Reliability</b></td><td>Success rate over the last hour</td><td>Long agent runs</td></tr>
-<tr><td><b>Balanced</b></td><td>A weighted mix of all three</td><td>Everything else</td></tr></tbody></table>
-<h2 id="sessions">Sticky sessions</h2><p>A session stays with its provider so prompt caches keep working. If the provider fails, Tessel moves the session to the next eligible provider of the same model.</p>
-<h2 id="fallbacks">Fallback models</h2><p>Only when you list fallbacks will Tessel switch models. It tries them in order; with none listed it returns an error instead.</p>
-${code('json', '{\n  "model": "anthropic/claude-sonnet-5.5",\n  "tessel": { "route": "speed", "fallbacks": ["anthropic/claude-haiku-5.5"], "max_price": 1.2 }\n}')}` },
-    ] },
-    { g: 'Integrations', items: [
-      { id: 'agents', icon: 'plug', title: 'AI Coding Tools & Agents', h1: 'AI Coding Tools & Agents',
-        lead: 'Use Tessel with the coding agents and design tools you already run.',
-        html: `<h2 id="let-agent">Let your agent set it up</h2><p>Paste this prompt into your coding agent:</p>
-${code('prompt', `Set up Tessel as the model provider for this coding agent. Follow ${API}/v1/setup/agent.md step by step. Ask me for a setup code when you need one. Never print or paste the API key anywhere.`)}
-<h2 id="tools">Supported tools</h2>
-<table><thead><tr><th>Tool</th><th>Protocol</th><th>Setup</th></tr></thead><tbody>
-<tr><td>Claude Code</td><td>Anthropic Messages</td><td><code>tessel cc</code> or <code>ANTHROPIC_BASE_URL=${API}</code></td></tr>
-<tr><td>Codex CLI</td><td>OpenAI Responses</td><td><code>tessel codex</code></td></tr>
-<tr><td>OpenCode</td><td>OpenAI Chat</td><td><code>tessel opencode</code></td></tr>
-<tr><td>Gemini CLI</td><td>Gemini</td><td><code>tessel gemini</code></td></tr>
-<tr><td>Cursor, Zed, Cline</td><td>OpenAI Chat</td><td>Custom base URL <code>${API}/v1</code></td></tr></tbody></table>
-<h2 id="cleanup">Clean up</h2><p>To remove Tessel from an agent, use the Clean up prompt on the <a href="#developers">landing page</a> or run <code>tessel unlink</code>.</p>` },
-      { id: 'sdk', icon: 'code', title: 'SDK & Multi-Protocol API', h1: 'SDK & Multi-Protocol API',
-        lead: 'One key works across three protocols. Pick the one your code already speaks.',
-        html: `<h2 id="endpoints">Endpoints</h2>
-<table><thead><tr><th>Protocol</th><th>Endpoint</th></tr></thead><tbody>
-<tr><td>OpenAI Chat Completions</td><td><code>POST ${API}/v1/chat/completions</code></td></tr>
-<tr><td>OpenAI Responses</td><td><code>POST ${API}/v1/responses</code></td></tr>
-<tr><td>Anthropic Messages</td><td><code>POST ${API}/v1/messages</code></td></tr>
-<tr><td>Gemini</td><td><code>POST ${API}/v1beta/models/{model}:generateContent</code></td></tr>
-<tr><td>Model list</td><td><code>GET ${API}/v1/models</code></td></tr></tbody></table>
-<h2 id="models">Model names</h2><p>Models are named <code>vendor/model</code>, for example <code>anthropic/claude-haiku-5.5</code>, <code>openai/gpt-6-luna</code>, <code>zai/glm-5.3-flash</code> or <code>moonshot/kimi-k3</code>. See every model and its live price in <a href="#app-models">Models</a>.</p>
-<h2 id="typescript">TypeScript</h2>
+for chunk in stream:
+    if chunk.choices:
+        print(chunk.choices[0].delta.content or "", end="")`)}
 ${code('typescript', `import OpenAI from "openai";
-
 const client = new OpenAI({ baseURL: "${API}/v1", apiKey: process.env.TESSEL_API_KEY });
-const stream = await client.chat.completions.create({
-  model: "anthropic/claude-haiku-5.5",
-  messages: [{ role: "user", content: "Write a haiku about routing." }],
-  stream: true,
+const reply = await client.chat.completions.create({
+  model: "zai/glm-5.3",
+  messages: [{ role: "user", content: "Hello" }],
 });
-for await (const chunk of stream) process.stdout.write(chunk.choices[0]?.delta?.content ?? "");`)}
-<h2 id="headers">Routing headers</h2>
-<table><thead><tr><th>Header</th><th>Values</th></tr></thead><tbody>
-<tr><td><code>X-Tessel-Route</code></td><td><code>price</code>, <code>speed</code>, <code>reliability</code>, <code>balanced</code></td></tr>
-<tr><td><code>X-Tessel-Max-Price</code></td><td>Highest input price per 1M tokens, in USD</td></tr>
-<tr><td><code>X-Tessel-Fallbacks</code></td><td>Comma-separated model names, in order</td></tr></tbody></table>` },
+console.log(reply.choices[0].message.content);`)}
+<h2 id="anthropic">Anthropic</h2>
+${code('python', `import os
+import anthropic
+
+client = anthropic.Anthropic(base_url="${API}", api_key=os.environ["TESSEL_API_KEY"])
+message = client.messages.create(
+    model="zai/glm-5.3",
+    max_tokens=512,
+    system="Answer in one sentence.",
+    messages=[{"role": "user", "content": "What is an inference provider?"}],
+)
+print(message.content[0].text)`)}
+${code('curl', `curl ${API}/v1/messages \\
+  -H "x-api-key: $TESSEL_API_KEY" \\
+  -H "anthropic-version: 2023-06-01" \\
+  -H "content-type: application/json" \\
+  -d '{"model": "zai/glm-5.3", "max_tokens": 256, "messages": [{"role": "user", "content": "Hello"}]}'`)}
+<p>Text, images, tools and tool results are carried over, streamed or not. Extended thinking, <code>top_k</code>, <code>metadata</code> and cache-control hints are not sent on. Document blocks aren’t supported; send the text instead.</p>
+<h2 id="gemini">Gemini</h2>
+${code('python', `import os
+from google import genai
+
+client = genai.Client(api_key=os.environ["TESSEL_API_KEY"], http_options={"base_url": "${API}"})
+reply = client.models.generate_content(model="glm-5.3", contents="Hello")
+print(reply.text)`)}
+${code('curl', `curl "${API}/v1beta/models/zai%2Fglm-5.3:generateContent" \\
+  -H "x-goog-api-key: $TESSEL_API_KEY" \\
+  -H "content-type: application/json" \\
+  -d '{"contents": [{"role": "user", "parts": [{"text": "Hello"}]}]}'`)}
+<p>A model id with a slash goes in the path as <code>zai%2Fglm-5.3</code> or <code>zai/glm-5.3</code>; a unique short id such as <code>glm-5.3</code> works too. Text, inline images, function declarations, calls and responses are carried over. Safety settings, cached content and thinking options are not sent on.</p>
+<h2 id="tessel-fields">What Tessel adds</h2>
+<p>Every reply carries <code>x-tessel-receipt</code>, <code>x-tessel-model</code>, <code>x-tessel-provider</code>, <code>x-tessel-provider-model</code>, <code>x-tessel-route</code> and, when the provider reports tokens, <code>x-tessel-cost-usd</code>. Replies that aren’t streamed also carry a <code>tessel</code> field with the same.</p>` },
+      { id: 'agents', icon: 'plug', title: 'Coding Tools & Agents', h1: 'Coding Tools & Agents',
+        lead: 'Any tool that lets you set a base URL and a key for one of the three protocols can use Tessel.',
+        html: `<h2 id="openai-tools">Tools on the OpenAI protocol</h2>
+<p>Many tools read these variables. Check your tool’s docs for the names it uses, and that it calls Chat Completions; the OpenAI Responses API isn’t served.</p>
+${code('bash', `export OPENAI_BASE_URL="${API}/v1"
+export OPENAI_API_KEY="$TESSEL_API_KEY"`)}
+<h2 id="anthropic-tools">Tools on the Anthropic protocol</h2>
+${code('bash', `export ANTHROPIC_BASE_URL="${API}"
+export ANTHROPIC_API_KEY="$TESSEL_API_KEY"`)}
+<p>Then choose a Tessel model id, such as <code>zai/glm-5.3</code>, as the tool’s model.</p>
+<h2 id="prompt">Let your agent set it up</h2>
+<p>Paste this into your agent:</p>
+${code('text', `Set up Tessel as my model provider. Its OpenAI-compatible base URL is ${API}/v1 and its Anthropic base URL is ${API}. My key is in the TESSEL_API_KEY environment variable: never print it or write it to a file. Use the model zai/glm-5.3 unless I name another. Send one test request and show me the x-tessel-provider and x-tessel-receipt response headers.`)}` },
       { id: 'gateways', icon: 'layers', title: 'Local Gateways', h1: 'Local Gateways',
-        lead: 'Already route traffic through a local gateway? Add Tessel as an upstream.',
+        lead: 'Keep the gateway you run. Add Tessel as one more upstream.',
         html: `<h2 id="litellm">LiteLLM</h2>
 ${code('yaml', `model_list:
-  - model_name: haiku
+  - model_name: glm-5.3
     litellm_params:
-      model: openai/anthropic/claude-haiku-5.5
+      model: openai/zai/glm-5.3
       api_base: ${API}/v1
       api_key: os.environ/TESSEL_API_KEY`)}
-<h2 id="switchers">Config switchers</h2><p>Tools that switch provider profiles for Claude Code or Codex can use Tessel as one more profile: set the base URL to <code>${API}</code> and the key to your Tessel key.</p>
-${callout('Masking happens in the Tessel Client. If your gateway sits between your tools and the client, point the gateway at <code>http://127.0.0.1:8784</code> to keep it.')}` },
+<p>The <code>openai/</code> prefix tells LiteLLM to use the OpenAI-compatible client; everything after it is the Tessel model id. To set a route, add <code>extra_headers: {"X-Tessel-Route": "speed"}</code> under <code>litellm_params</code>.</p>
+<h2 id="others">Other gateways</h2>
+<p>Any gateway that accepts an OpenAI-compatible upstream works the same way: base URL <code>${API}/v1</code>, your Tessel key as the bearer token, and a Tessel model id.</p>` },
       { id: 'errors', icon: 'alert', title: 'Errors', h1: 'Errors',
-        lead: 'Errors follow the shape of the protocol you called, with Tessel’s details added.',
-        html: `<h2 id="shape">Error shape</h2>
-${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "message": "No provider of anthropic/claude-opus-5.5 is under your max price.",\n    "tessel": { "request_id": "4b9e02c7d1fa", "retry_after": 12 }\n  }\n}')}
-<h2 id="codes">Status codes</h2>
-<table><thead><tr><th>Status</th><th>Type</th><th>What to do</th></tr></thead><tbody>
-<tr><td>400</td><td><code>invalid_request</code></td><td>Fix the request body.</td></tr>
-<tr><td>401</td><td><code>invalid_api_key</code></td><td>Check the key, or create a new one.</td></tr>
-<tr><td>402</td><td><code>insufficient_credits</code></td><td>Add credits in the Console.</td></tr>
-<tr><td>404</td><td><code>model_not_found</code></td><td>Check the model name in Models.</td></tr>
-<tr><td>429</td><td><code>rate_limited</code></td><td>Wait for <code>Retry-After</code> seconds.</td></tr>
-<tr><td>503</td><td><code>no_eligible_provider</code></td><td>Raise your max price or add fallbacks.</td></tr>
-<tr><td>504</td><td><code>provider_timeout</code></td><td>Retry; the session moves to another provider.</td></tr></tbody></table>` },
+        lead: 'Errors come back in the shape of the protocol you called, with a code you can act on.',
+        html: `<h2 id="shapes">Shapes</h2>
+${code('json', `// OpenAI: /v1/chat/completions
+{"error": {"message": "…", "type": "invalid_request_error", "code": "no_provider_key"}}
+// Anthropic: /v1/messages
+{"type": "error", "error": {"type": "invalid_request_error", "message": "…", "code": "no_provider_key"}}
+// Gemini: /v1beta/models/…
+{"error": {"code": 400, "message": "…", "status": "INVALID_ARGUMENT"}}`)}
+<h2 id="codes">Codes</h2>
+<table><thead><tr><th>Code</th><th>Status</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code>missing_api_key</code>, <code>invalid_api_key</code></td><td>401</td><td>Send a valid Tessel key</td></tr>
+<tr><td><code>model_not_found</code></td><td>404</td><td>Use an id from <code>GET /v1/models</code></td></tr>
+<tr><td><code>no_provider_key</code></td><td>400</td><td>Add a key for one of the providers listed in the error</td></tr>
+<tr><td><code>above_maker_price</code></td><td>400</td><td>Your providers for this model all charge more than its maker; add a cheaper one</td></tr>
+<tr><td><code>over_max_price</code>, <code>no_allowed_provider</code></td><td>400</td><td>Loosen <code>X-Tessel-Max-Price</code> or <code>X-Tessel-Providers</code></td></tr>
+<tr><td><code>invalid_route</code></td><td>400</td><td>Use price, speed, reliability or balanced</td></tr>
+<tr><td><code>provider_error</code></td><td>as the provider</td><td>The provider refused the request; its message is included</td></tr>
+<tr><td><code>all_providers_failed</code></td><td>502, 504 or 429</td><td>Every provider tried failed; retry later</td></tr>
+<tr><td><code>rate_limited</code></td><td>429</td><td>More than 120 requests a minute on one account</td></tr>
+<tr><td><code>body_too_large</code></td><td>413</td><td>Keep requests under 4 MB</td></tr></tbody></table>
+<p>Errors that happen after routing starts carry <code>x-tessel-receipt</code>, so you can see what each provider answered.</p>` },
     ] },
     { g: 'Platform', items: [
-      { id: 'pricing', icon: 'coins', title: 'Pricing & Billing', h1: 'Pricing & Billing',
-        lead: 'Providers set their own prices. You pay the price of the provider that served each request, never more than the vendor’s official rate.',
-        html: `<h2 id="open-market">Open-market prices</h2><p>Every model page shows the official vendor price next to the live offers. The Market on the <a href="#market">landing page</a> shows how one session is matched.</p>
-<h2 id="effective">Effective price</h2><p>Effective price counts cached tokens, retries and output length, so you can compare providers on what you actually pay.</p>
-<h2 id="protection">Billing protection</h2><ul><li>Failed requests are not charged.</li><li>Requests that fail a model check are refunded automatically.</li><li>You can set a hard spending limit per key.</li></ul>
-<h2 id="credits">Credits</h2><p>Tessel is prepaid. Add credits in <a href="#app-credits">Credits</a>; each request’s charge appears in <a href="#app-activity">Activity</a>.</p>` },
-      { id: 'privacy-security', icon: 'shield', title: 'Privacy, Security & Model Authenticity', h1: 'Privacy, Security & Model Authenticity',
-        lead: 'Distillation opens the market: the less trust you need, the more providers can compete. Here is how Tessel reduces the trust you need at each step.',
-        html: `<h2 id="privacy-filter">Privacy filter</h2><p>A local model in the Tessel Client masks sensitive data before it leaves your machine. See <a href="#docs-local-privacy">Local Privacy Protection</a>.</p>
-<h2 id="confidential-routing">Confidential routing</h2><p>Requests and responses pass through a gateway that runs in a trusted execution environment (TEE). Tessel’s own staff can see metadata such as model and token counts, never contents. The client verifies the TEE’s attestation on every connection.</p>
-<h2 id="hidden-identity">Hidden identity</h2><p>Providers receive the request without your account, IP address or location.</p>
-<h2 id="model-authenticity">Model authenticity</h2><p>Tessel sends hidden test prompts to every provider and compares their outputs with the model’s fingerprint. Providers that serve a different, quantized or downgraded model are excluded and their charges refunded. The tests check behaviour, not weights.</p>
-<h2 id="security-scanner">Security scanner</h2><p>Tool calls in replies are compared with the tools your agent declared. Undeclared or suspicious calls are flagged before your agent runs them.</p>
-<h2 id="trust-models">Trust models</h2>
-<table><thead><tr><th>Party</th><th>Sees</th><th>Never sees</th></tr></thead><tbody>
-<tr><td>Your machine</td><td>Everything</td><td>—</td></tr>
-<tr><td>Tessel</td><td>Model, token counts, price</td><td>Prompt and reply contents</td></tr>
-<tr><td>Provider</td><td>Masked prompt and reply</td><td>Your identity, IP, masked values</td></tr></tbody></table>` },
-      { id: 'metrics', icon: 'pulse', title: 'Model Metrics & Request Logs', h1: 'Model Metrics & Request Logs',
-        lead: 'What the Console measures, what the Activity log keeps and for how long.',
-        html: `<h2 id="metrics-def">Model metrics</h2><table><thead><tr><th>Metric</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>TTFT</td><td>Time to first token, median over the last hour</td></tr>
-<tr><td>Throughput</td><td>Output tokens per second after the first token</td></tr>
-<tr><td>Uptime</td><td>Share of requests that succeeded on the first provider</td></tr>
-<tr><td>Effective price</td><td>What requests actually cost per 1M input tokens</td></tr></tbody></table>
-<h2 id="activity">Activity log</h2><p>Each request records its time, model, provider, tokens, latency and charge. Prompt and reply contents are not stored by Tessel.</p>
-<h2 id="retention">Retention and deletion</h2><p>Activity rows are kept for 30 days. You can delete any row, or clear the whole log, from <a href="#app-activity">Activity</a>.</p>` },
+      { id: 'pricing', icon: 'coins', title: 'Pricing', h1: 'Pricing',
+        lead: 'Tessel charges nothing for routing. You pay each provider directly, at its own price.',
+        html: `<h2 id="prices">Where prices come from</h2>
+<p>Each provider’s public list price for each model, from the <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a> catalog, refreshed every hour. The <a href="#app-models">Models</a> page shows every offer beside the maker’s own price.</p>
+<h2 id="effective">What a request costs</h2>
+<p>Input tokens at the input price, output tokens at the output price, and cached input tokens at the provider’s cache price where it lists one. The receipt shows the cost worked out this way; the provider’s own bill is what you actually pay.</p>
+<h2 id="rule">Never above the maker’s price</h2>
+<p>Tessel never routes to an offer whose input price is above the model maker’s own price, whatever the route.</p>` },
+      { id: 'privacy-security', icon: 'shield', title: 'Privacy & Security', h1: 'Privacy & Security',
+        lead: 'What Tessel stores, how it is protected, and how to remove it.',
+        html: `<h2 id="prompts">Prompts and replies</h2>
+<p>Passed through to the provider you are routed to and back. Never stored or logged by Tessel. The provider handles them under its own terms, on your own account with it.</p>
+<h2 id="keys">Keys</h2>
+<ul><li><b>Provider keys</b> are sealed with AES-256-GCM before they are stored. Only the last four characters are shown again. A key is only ever sent to its own provider’s fixed address.</li>
+<li><b>Tessel API keys</b> are stored as SHA-256 hashes. The full key is shown once, when you create it.</li></ul>
+<h2 id="records">Records</h2>
+<ul><li><b>Receipts</b>: metadata only, kept for 30 days, then deleted.</li>
+<li><b>Provider statistics</b>: counts and times per provider, model and day, with no user or key, kept for 30 days.</li>
+<li>No IP addresses are stored.</li></ul>
+<h2 id="sign-in">Sign-in</h2>
+<p>Sign-in runs on Privy, with an emailed code or a wallet. The gateway checks Privy’s signed tokens and stores your Privy user id, nothing else about you.</p>
+<h2 id="delete">Deleting your data</h2>
+<p><b>Delete account</b> in <a href="#app-settings">Settings</a> removes your keys, provider keys and receipts at once.</p>
+<h2 id="open">Open source</h2>
+<p>The site and the gateway are on <a href="https://github.com/tessel-cc/tessel" target="_blank" rel="noopener">GitHub</a>. Report a security issue to security@tessel.cc.</p>` },
+      { id: 'metrics', icon: 'pulse', title: 'Receipts & Activity', h1: 'Receipts & Activity',
+        lead: 'Every request leaves a receipt. Activity lists them; the statistics sum them up per provider.',
+        html: `<h2 id="receipt">A receipt</h2>
+<table><thead><tr><th>Field</th><th>What it holds</th></tr></thead><tbody>
+<tr><td><code>id</code>, <code>created</code></td><td>The receipt id (also in <code>x-tessel-receipt</code>) and the time, UTC</td></tr>
+<tr><td><code>model</code>, <code>provider</code>, <code>provider_model</code></td><td>The Tessel model, who served it and the model id they used</td></tr>
+<tr><td><code>route</code>, <code>protocol</code></td><td>How it was routed and which protocol you called</td></tr>
+<tr><td><code>usage</code></td><td>Input, output and cached tokens, as the provider reported them</td></tr>
+<tr><td><code>list_price</code>, <code>cost_usd</code></td><td>The list prices used and the cost at those prices</td></tr>
+<tr><td><code>latency_ms</code>, <code>first_token_ms</code></td><td>Total time and, when streamed, time to first token</td></tr>
+<tr><td><code>attempts</code></td><td>Every provider tried, its status and time</td></tr>
+<tr><td><code>considered</code></td><td>The eligible offers in route order, with measured numbers for non-price routes</td></tr></tbody></table>
+${code('curl', `curl ${API}/v1/receipts/req_… -H "Authorization: Bearer $TESSEL_API_KEY"`)}
+<h2 id="activity">Activity</h2>
+<p><a href="#app-activity">Activity</a> lists your receipts, newest first. They are kept for 30 days.</p>
+<h2 id="stats">Provider statistics</h2>
+<p><code>GET /v1/stats</code> gives each provider’s success rate, time to first token and output speed per model over the last 7 days, for pairs with at least five answers.</p>` },
     ] },
   ];
-  const PROV = [
-    { g: 'Get Started', items: [
-      { id: 'p-overview', icon: 'book', title: 'Provider overview', h1: 'Provide on Tessel',
-        lead: 'Sell inference on an open market. Set your price, pass the model tests and get matched with buyers automatically.',
-        html: `<h2 id="how">How it works</h2><ol class="steps"><li><b>Register a node</b> with the models you serve and your prices.</li><li><b>Pass the tests.</b> Tessel checks that your model matches its fingerprint and that your endpoint is healthy.</li><li><b>Get matched.</b> Sessions route to you when you are the best offer for a buyer’s priorities.</li><li><b>Get paid</b> for every successful request, weekly.</li></ol>
-<p>Ready? Start in <a href="#provide-setup">Provide → Set up</a>.</p>` },
-      { id: 'p-requirements', icon: 'server', title: 'Requirements', h1: 'Requirements',
-        lead: 'What a node needs before it can receive traffic.',
-        html: `<h2 id="hardware">Hardware</h2><ul><li>GPUs with confidential computing support for TEE routing (optional, but TEE nodes rank higher).</li><li>A stable public HTTPS endpoint with TLS 1.3.</li></ul>
-<h2 id="software">Software</h2><ul><li>An OpenAI-compatible server (vLLM, SGLang, TensorRT-LLM or your own).</li><li>The <code>tessel-node</code> agent, which reports health and runs attestation.</li></ul>
-<h2 id="policy">Policy</h2><ul><li>No logging of prompt or reply contents.</li><li>Serve the exact model and precision you list.</li></ul>` },
-    ] },
-    { g: 'Operate', items: [
-      { id: 'p-node', icon: 'term', title: 'Run a node', h1: 'Run a node',
-        lead: 'Install the node agent and connect it to your account.',
-        html: `<h2 id="install-node">Install</h2>${code('bash', 'curl -fsSL https://tessel.cc/node.sh | sh\ntessel-node login --code <setup-code>\ntessel-node serve --upstream http://localhost:8000/v1')}
-<h2 id="health">Health checks</h2><p>The agent answers health probes every 30 seconds and reports latency and queue depth. Nodes that fail three probes in a row stop receiving new sessions until they recover.</p>` },
-      { id: 'p-pricing', icon: 'coins', title: 'Pricing & payouts', h1: 'Pricing & payouts',
-        lead: 'You set prices per model, per 1M input and output tokens.',
-        html: `<h2 id="set-prices">Setting prices</h2><p>Prices can change at any time and apply to new sessions. You can never charge more than the vendor’s official price.</p>
-<h2 id="payouts">Payouts</h2><p>Earnings settle weekly, minus Tessel’s 5% market fee. Refunds for failed model checks are deducted from that week’s earnings.</p>` },
-      { id: 'p-tests', icon: 'shield', title: 'Model tests', h1: 'Model tests & attestation',
-        lead: 'How Tessel checks that you serve the model you list.',
-        html: `<h2 id="fingerprint">Fingerprints</h2><p>Hidden prompts are mixed into normal traffic. Their output distributions are compared with each model’s reference fingerprint. A mismatch excludes the node from that model until it passes again.</p>
-<h2 id="tee">Attestation</h2><p>TEE nodes publish an attestation report that the Tessel Client verifies before sending a request.</p>` },
-    ] },
-  ];
+
+  const PROV = [];
 
   const ALL = [];
   const index = (groups, kind) => groups.forEach((g) => g.items.forEach((it) => ALL.push({ ...it, group: g.g, kind, href: 'docs-' + it.id })));
@@ -281,7 +289,7 @@ ${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "messa
     title: (r) => (pageFor(r.sub) || ALL[0]).title + ' — Docs',
     render(root) {
       root.innerHTML = T.shellHTML({
-        tabs: [{ id: 'user', label: 'User Docs', href: 'docs' }, { id: 'provider', label: 'Provider Docs', href: 'docs-p-overview' }],
+        tabs: [{ id: 'user', label: 'Docs', href: 'docs' }, { id: 'roadmap', label: 'Roadmap', href: 'roadmap' }],
         tab: 'user', search: 'Search docs…', nav: '',
       });
       $('.bar-end', root).innerHTML = `<div class="lang"><button class="b ghost hide-m" type="button" data-lang>${T.icon('globe')}<span>English</span></button><div class="menu-l" hidden>${LANGS.map(([k, v]) => `<button type="button" data-l="${k}">${v}${k === 'en' ? '' : '<small>Live</small>'}</button>`).join('')}</div></div><a class="b" href="#app-keys">Console</a>`;
@@ -305,18 +313,10 @@ ${code('json', '{\n  "error": {\n    "type": "no_eligible_provider",\n    "messa
       window.addEventListener('scroll', () => this.spy(), { passive: true });
     },
     banner(p) {
-      const live = !!(T.api && T.api.live);
-      if (p.id === 'byok') {
-        if (!live && T.api && T.api.base && !T.api.checked) return `<p class="dsoon"><span class="soon">Checking</span> Checking whether the gateway answers…</p>`;
-        return live
-          ? `<p class="dsoon"><span class="soon on">Live</span> The gateway is open for bring-your-own-keys use at <code>${T.esc(T.api.base)}</code>.</p>`
-          : T.api && T.api.inClaude && T.api.base
-            ? `<p class="dsoon"><span class="soon on">Live</span> The gateway runs at <code>${T.esc(T.api.base)}</code> for <a href="https://tessel.cc/#docs-byok" target="_blank" rel="noopener">tessel.cc</a>. This copy of the site, inside Claude, uses your Claude account instead.</p>`
-            : `<p class="dsoon"><span class="soon">In development</span> The gateway is not reachable from this page right now. This page describes how it works.</p>`;
-      }
-      return live
-        ? `<p class="dsoon"><span class="soon">In development</span> Most of what these docs describe is not open yet. Live today: model prices, and the API with your own provider keys (see <a href="#docs-byok">Bring Your Own Keys</a>).</p>`
-        : `<p class="dsoon"><span class="soon">In development</span> The Tessel API and client are not open yet. These docs describe how they will work. Model prices on the <a href="#app-models">Models</a> page are live.</p>`;
+      const base = (T.api && T.api.base) || API;
+      if (T.api && T.api.inClaude) return `<p class="dsoon"><span class="soon on">Live</span> The API runs at <code>${T.esc(base)}</code> for <a href="https://tessel.cc/#docs" target="_blank" rel="noopener">tessel.cc</a>. This copy of the site, inside Claude, doesn’t call it.</p>`;
+      if (T.api && T.api.checked && !T.api.live) return `<p class="dsoon"><span class="soon on">Live</span> The API runs at <code>${T.esc(base)}</code>. This page couldn’t reach it just now: see <a href="#app-status">Status</a>.</p>`;
+      return `<p class="dsoon"><span class="soon on">Live</span> The API answers at <code>${T.esc(base)}/v1</code>.</p>`;
     },
     show(sub) {
       const root = this.root;

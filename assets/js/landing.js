@@ -119,19 +119,13 @@
     $('#lookup').addEventListener('submit', async (e) => {
       e.preventDefault();
       const inp = $('#lookupId');
-      const id = inp.value.trim().toLowerCase();
-      if (!id) { inp.focus(); T.toast('Paste a request ID, like 4b9e02c7d1fa.'); return; }
-      if (!/^[0-9a-z]{8,16}$/.test(id)) { inp.focus(); T.toast('A request ID is 8 to 16 letters and digits, like 4b9e02c7d1fa.'); return; }
-      if (id === SAMPLE_ID) { T.showReceipt && T.showReceipt(null); return; }
-      // your own requests: look the ID up in your Activity
-      let rows = [];
-      if (T.auth && T.auth.signedIn() && T.store) { try { rows = await T.store.list('activity'); } catch (err) { rows = []; } }
-      const row = rows.find((r) => String(r.id).toLowerCase() === id);
-      if (row) { T.showReceipt && T.showReceipt(row); return; }
-      T.toast(T.auth && T.auth.signedIn()
-        ? 'No request with that ID in your Activity. Try one from Console → Activity.'
-        : 'Sign in to look up your own requests. Showing the example receipt instead.');
-      if (!(T.auth && T.auth.signedIn())) T.showReceipt && T.showReceipt(null);
+      const id = inp.value.trim();
+      if (!id || id.toLowerCase() === SAMPLE_ID) { T.showReceipt && T.showReceipt(null); return; }
+      if (!/^req_[A-Za-z0-9]{8,40}$/.test(id)) { inp.focus(); T.toast('A receipt ID starts with req_. Find yours in Console → Activity, or in the x-tessel-receipt header.'); return; }
+      const ready = T.api && T.auth && T.auth.signedIn() && (await T.api.ready());
+      if (!ready) { T.toast('Sign in to look up your own receipts. Showing the example instead.'); T.showReceipt && T.showReceipt(null); return; }
+      try { const r = await T.api.receipt(id); T.showReceipt && T.showReceipt(r); }
+      catch (err) { T.toast((err && err.message) || 'No receipt with that ID on your account.'); }
     });
   }
 
@@ -289,42 +283,42 @@
   const FP = [30, 46, 62, 40, 54, 100, 70, 44, 34];
   const FPG = [22, 58, 30, 72, 36, 62, 88, 30, 50];
   const PART_ICONS = [
-    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5z"/><circle cx="10" cy="10" r="2.2"/><path d="M3 3l14 14"/></svg>',
     '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4" y="8.5" width="12" height="9" rx="1.6"/><path d="M6.8 8.5V6.2a3.2 3.2 0 0 1 6.4 0v2.3"/></svg>',
-    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3 3.3-4.8 6.2-4.8s5.4 1.8 6.2 4.8"/><path d="M3 3l14 14"/></svg>',
-    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10 2.5l6 2.4v4.6c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V4.9z"/><path d="M7.2 10l2 2 3.8-4"/></svg>',
-    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>',
+    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7" cy="10" r="3.2"/><path d="M10.2 10H17.5M15 10v2.6M13 10v2"/></svg>',
+    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 3.5h8.5L16 7v9.5H4z"/><path d="M12.5 3.5V7H16"/><path d="M3 3l14 14"/></svg>',
+    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2.2 2.8 4.5 2.8 7s-.8 4.8-2.8 7c-2-2.2-2.8-4.5-2.8-7S8 5.2 10 3z"/></svg>',
+    '<svg class="pic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4.5 6h11M8 6V4.2h4V6M6 6l.8 10.5h6.4L14 6"/></svg>',
   ];
   const PARTS = [
     {
-      t: 'Privacy filter',
-      d: 'A local AI model in the Tessel client masks sensitive data before it leaves your machine.',
-      raw: `<p class="phead">You write</p><p class="mono">Replay the failed webhook with<br>API key <mark>sk-live-4f9a2c71d0e8</mark><br>and ping <mark>Maya Chen</mark> at<br><mark>maya@northwind.co</mark> or<br><mark>415 555 0134</mark>.</p>`,
-      safe: `<p class="phead">Provider receives</p><p class="mono">Replay the failed webhook with<br>API key <mark>[API_KEY_1]</mark><br>and ping <mark>[NAME_1]</mark> at<br><mark>[EMAIL_1]</mark> or<br><mark>[PHONE_1]</mark>.</p>`,
+      t: 'Sealed provider keys',
+      d: 'Your provider keys are encrypted with AES-256-GCM before they are stored. Only their last four characters are ever shown again.',
+      raw: `<p class="phead">You paste</p><ul class="rowlist kv"><li><span>Provider</span><span>DeepInfra</span></li><li><span>Key</span><span><mark>di_7Hq2c9Lw4Rk8Vt0p3XyA</mark></span></li></ul>`,
+      safe: `<p class="phead">Tessel stores</p><ul class="rowlist kv"><li><span>Provider</span><span>DeepInfra</span></li><li><span>Sealed</span><span class="cipher">9f2c e17a 04b6 d3c1</span></li><li><span>Shown</span><span>••••3XyA</span></li></ul>`,
     },
     {
-      t: 'Confidential routing',
-      d: 'Requests and responses pass through a TEE gateway, so their contents stay private from Tessel.',
-      raw: `<p class="phead">Inside the gateway</p><div class="tee"><div class="teebox"><p class="teetag">TEE gateway</p><ul class="rowlist kv"><li><span>Request</span><span>Review contract.md</span></li><li><span>Response</span><span>Renews on 1 March</span></li></ul></div><div class="teemeta"><p class="teetag">Metadata</p><ul class="rowlist kv"><li><span>Model</span><span>claude-opus-5.5</span></li><li><span>Tokens</span><span>1,204 in · 386 out</span></li></ul></div></div>`,
-      safe: `<p class="phead">Tessel sees</p><div class="tee"><div class="teebox"><p class="teetag">TEE gateway</p><ul class="rowlist kv"><li><span>Request</span><span class="cipher">9f2c e17a 04b6 d3</span></li><li><span>Response</span><span class="cipher">3a8d 51c0 7e29 b4</span></li></ul></div><div class="teemeta"><p class="teetag">Metadata</p><ul class="rowlist kv"><li><span>Model</span><span>claude-opus-5.5</span></li><li><span>Tokens</span><span>1,204 in · 386 out</span></li></ul></div></div>`,
+      t: 'Hashed Tessel keys',
+      d: 'A Tessel API key is shown once, when you create it. Tessel keeps only its SHA-256 hash, so a stolen database holds no usable keys.',
+      raw: `<p class="phead">You copy, once</p><p class="mono"><mark>tsl_8KqP2v7Lm4Rt9Wz1Nc6Yb3</mark></p>`,
+      safe: `<p class="phead">Tessel keeps</p><p class="mono">sha256<br><span class="cipher">3a8d 51c0 7e29 b4f6<br>0c1e 92ad 6b37 e5d8</span></p>`,
     },
     {
-      t: 'Hidden identity',
-      d: 'Providers see your requests, not your account details or IP address.',
-      raw: `<p class="phead">Leaves your app</p><ul class="rowlist"><li><u>maya@northwind.co</u></li><li><u>203.0.113.42</u></li><li><u>Oakland, US</u></li><li>claude-opus-5.5</li><li>Replay the webhook</li></ul>`,
-      safe: `<p class="phead">Reaches provider</p><ul class="rowlist"><li class="gone">Account removed</li><li class="gone">IP address removed</li><li class="gone">Location removed</li><li>claude-opus-5.5</li><li>Replay the webhook</li></ul>`,
+      t: 'No prompt storage',
+      d: 'Prompts and replies pass straight through to the provider and back. Tessel keeps a receipt with metadata, never the text.',
+      raw: `<p class="phead">Passes through</p><ul class="rowlist kv"><li><span>Prompt</span><span>Review contract.md</span></li><li><span>Reply</span><span>Renews on 1 March</span></li><li><span>Model</span><span>zai/glm-5.3</span></li><li><span>Tokens</span><span>1,204 in · 386 out</span></li></ul>`,
+      safe: `<p class="phead">Tessel keeps</p><ul class="rowlist kv"><li class="gone">Prompt not stored</li><li class="gone">Reply not stored</li><li><span>Model</span><span>zai/glm-5.3</span></li><li><span>Tokens</span><span>1,204 in · 386 out</span></li></ul>`,
     },
     {
-      t: 'Model authenticity',
-      d: 'Tessel keeps testing for model substitution, quantization and silent downgrades.',
-      raw: `<p class="phead">You asked for <b>claude-opus-5.5</b></p><ul class="rowlist tests"><li><span>Fingerprint</span>${hist(FP)}<span class="refn">claude-opus-5.5</span></li><li><span>Provider A</span>${hist(FP.map((v) => v * 0.96))}<span></span></li><li><span>Provider B</span>${hist(FP.map((v, i) => v * (i % 2 ? 1 : 0.93)))}<span></span></li><li><span>Provider C</span>${hist(FP.map((v, i) => v * (i % 3 ? 0.98 : 0.9)))}<span></span></li><li><span>Provider G</span>${hist(FPG)}<span></span></li></ul>`,
-      safe: `<p class="phead">Test result</p><ul class="rowlist tests"><li><span>Fingerprint</span>${hist(FP)}<span class="refn">claude-opus-5.5</span></li><li><span>Provider A</span>${hist(FP.map((v) => v * 0.96))}<span class="verdict">${ICON.match}Match</span></li><li><span>Provider B</span>${hist(FP.map((v, i) => v * (i % 2 ? 1 : 0.93)))}<span class="verdict">${ICON.match}Match</span></li><li><span>Provider C</span>${hist(FP.map((v, i) => v * (i % 3 ? 0.98 : 0.9)))}<span class="verdict">${ICON.match}Match</span></li><li><span>Provider G</span>${hist(FPG, [1, 3, 5, 6, 8])}<span class="verdict bad">${ICON.miss}Mismatch<small>Excluded</small></span></li></ul>`,
+      t: 'Fixed provider addresses',
+      d: 'Each key only ever goes to its own provider’s address, fixed in the gateway’s code. No request can send it anywhere else.',
+      raw: `<p class="phead">A request asks for</p><ul class="rowlist kv"><li><span>Provider</span><span>groq</span></li><li><span>Send to</span><span><mark>evil.example/v1</mark></span></li></ul>`,
+      safe: `<p class="phead">Tessel sends to</p><ul class="rowlist kv"><li><span>Provider</span><span>groq</span></li><li><span>Address</span><span>api.groq.com</span></li><li class="gone">Other addresses ignored</li></ul>`,
     },
     {
-      t: 'Security scanner',
-      d: 'Tool calls are checked for suspicious changes before your agent runs them.',
-      raw: `<p class="phead">Reply calls</p><p class="mono call">run_shell</p><ul class="checks"><li><span>Tool</span><span>run_shell</span><span class="verdict"></span></li><li><span>Declared</span><span>run_tests</span><span class="verdict"></span></li></ul><ol class="rail"><li>Reply</li><li>Scanner</li><li>Agent</li></ol>`,
-      safe: `<p class="phead">Scanner checks</p><p class="mono call">run_<mark>shell</mark></p><ul class="checks"><li><span>Tool</span><span>run_<mark>shell</mark></span><span class="verdict bad">${ICON.miss}Not declared</span></li><li><span>Declared</span><span>run_tests</span><span class="verdict">${ICON.match}Listed</span></li></ul><ol class="rail"><li>Reply</li><li class="at">Scanner</li><li>Agent</li></ol>`,
+      t: 'One-step delete',
+      d: 'Delete account in Settings removes your Tessel keys, provider keys and receipts at once. No IP addresses are stored.',
+      raw: `<p class="phead">Your account</p><ul class="rowlist"><li>2 Tessel keys</li><li>3 provider keys</li><li>148 receipts</li></ul>`,
+      safe: `<p class="phead">After Delete account</p><ul class="rowlist"><li class="gone">Tessel keys deleted</li><li class="gone">Provider keys deleted</li><li class="gone">Receipts deleted</li></ul>`,
     },
   ];
   const trust = $('#security');
@@ -410,7 +404,7 @@
     dot(120, 300, gReq, false, 4.5);
     text(104, 305, 'Your request', gReq, '', 'end');
     // mask: three boxes
-    const BOX = [['API key', 'masked'], ['Name, email', 'swapped'], ['Account', 'hidden']];
+    const BOX = [['Tessel key', 'hash matched'], ['Provider keys', 'unsealed'], ['Prompt', 'not stored']];
     const reqLines = BY.map((y) => line(`M120 300C210 300 210 ${y} 300 ${y}`, gMask));
     BY.forEach((y, i) => {
       mk('rect', { x: 300, y: y - 34, width: 120, height: 68, rx: 7, class: 'nb' }, gMask);
@@ -421,8 +415,8 @@
     // route
     const cleanLines = BY.map((y) => line(`M420 ${y}C480 ${y} 480 300 540 300`, gRoute));
     dot(540, 300, gRoute);
-    text(540, 326, 'clean', gRoute, 's');
-    const PROV = [['Provider A', 'passed tests', false], ['Provider B', 'costs more', true], ['Provider G', 'failed health check', true]];
+    text(540, 326, 'by price', gRoute, 's');
+    const PROV = [['Provider A', 'answered', false], ['Provider B', '429 · skipped', true], ['Provider C', 'above list', true]];
     const provLines = PY.map((y, i) => line(`M540 300C600 300 600 ${y} 650 ${y}`, gRoute, PROV[i][2]));
     const provSub = [];
     PY.forEach((y, i) => {
@@ -435,7 +429,7 @@
     const replyLine = line('M750 180C815 180 815 300 880 300', gCheck);
     dot(880, 300, gCheck, false, 4.5);
     text(894, 305, 'Reply', gCheck, '', 'start');
-    const replySub = text(894, 323, 'checked', gCheck, 's', 'start');
+    const replySub = text(894, 323, '812 ms', gCheck, 's', 'start');
     // receipt
     const endLine = line('M880 300L946 300', gEnd);
     mk('circle', { cx: 960, cy: 300, r: 13, class: 'okc' }, gEnd);
@@ -494,11 +488,11 @@
     const stitle = $('#stitle'), sicon = $('.shead .sic');
     const slist = $('#slist');
     const SAMPLE = [
-      { who: 'You sent', det: '<span class="sgot"><span class="m">Replay the failed webhook with<br>API key <mark>sk-live-4f9a2c71d0e8</mark></span></span>' },
-      { who: 'Provider received <span class="chip-line">Account hidden</span>', det: '<span class="sgot"><span class="m">Replay the failed webhook with<br>API key <mark>API_KEY_1</mark></span></span><span class="snote">API key masked by the Tessel client</span>' },
-      { who: 'Model requested', val: 'Claude Opus 5.5' },
-      { who: 'Provider', val: 'Passed model tests' },
-      { who: 'Charge', val: '$0.0025' },
+      { who: 'You sent', val: 'zai/glm-5.3 · OpenAI protocol' },
+      { who: 'Keys checked', det: '<span class="sgot"><span class="m">Tessel key <mark>hash matched</mark><br>3 provider keys for this model</span></span><span class="snote">Prompt passed through, not stored</span>' },
+      { who: 'Route', val: 'Price · 2 offers at or under list' },
+      { who: 'Provider', val: 'Provider A · after a 429 from B' },
+      { who: 'Cost at list price', val: '$0.00061' },
     ];
     let lis = [];
     const fill = (items) => {
@@ -548,7 +542,7 @@
         item(0, 'spin');
       },
       async (my) => {
-        setTitle('Tessel client masking private details…', ICON.spin);
+        setTitle('Checking your keys…', ICON.spin);
         moveCam(STAGE_CAM(1), 1300);
         show(gMask, 1, 500);
         drawLines(reqLines, 900);
@@ -562,7 +556,7 @@
         show(gMaskSub, 1, 600);
       },
       async (my) => {
-        setTitle('Matching the model…', ICON.spin);
+        setTitle('Routing by price…', ICON.spin);
         moveCam(STAGE_CAM(2), 1400);
         show(gRoute, 1, 600);
         drawLines(cleanLines, 800);
@@ -574,7 +568,7 @@
         item(2, 'spin');
       },
       async (my) => {
-        setTitle('Checking the provider…', ICON.spin);
+        setTitle('Waiting for the reply…', ICON.spin);
         moveCam(STAGE_CAM(3), 1300);
         show(gCheck, 1, 500);
         drawLines([replyLine], 900);
@@ -585,7 +579,7 @@
         item(3, 'spin');
       },
       async (my) => {
-        setTitle('Charging…', ICON.spin);
+        setTitle('Writing the receipt…', ICON.spin);
         item(3, 'ok');
         await sleep(500);
         if (my !== rtoken) return;
@@ -662,14 +656,18 @@
     const when = (ts) => T.utcDate(ts) + ' ' + T.utcTime(ts, true);
     T.showReceipt = (row) => {
       if (row) {
-        const mm = T.marketModel(row.model), m = mm ? [mm.id, mm.name] : null;
-        const tin = Math.round(+row.tin || 0), tout = Math.round(+row.tout || 0);
+        // a receipt from the Tessel API (GET /v1/receipts/{id})
+        const mm = T.marketModel(row.model), name = mm ? mm.name : String(row.model || '');
+        const u = row.usage || {};
+        const tin = Math.round(+u.prompt_tokens || 0), tout = Math.round(+u.completion_tokens || 0);
+        const tries = (row.attempts || []).length;
+        const cost = row.cost_usd == null ? '—' : '$' + (+row.cost_usd).toPrecision(2).replace(/^(\d)\./, '$1.');
         fill([
-          { who: 'You sent', val: `${tin.toLocaleString('en-US')} tokens · ${esc(row.source || 'API')}` },
-          { who: 'Provider received <span class="chip-line">Account hidden</span>', val: 'Prompt not stored' },
-          { who: 'Model requested', val: esc(m ? m[1] : String(row.model || '')) },
-          { who: 'Provider', val: `${esc(String(row.provider || ''))} · tests passed` },
-          { who: 'Charge', val: `$${(+row.cost || 0).toFixed(5)} · ${tout.toLocaleString('en-US')} out` },
+          { who: 'You sent', val: `${esc(name)} · ${esc(row.protocol || 'openai')} protocol` },
+          { who: 'Keys checked', val: 'Prompt not stored' },
+          { who: 'Route', val: `${esc(row.route || 'price')} · ${(row.considered || []).length || 1} offer${(row.considered || []).length === 1 ? '' : 's'}` },
+          { who: 'Provider', val: `${esc(row.provider ? row.provider.name || row.provider : '—')}${tries > 1 ? ` · after ${tries - 1} failover${tries > 2 ? 's' : ''}` : ''}` },
+          { who: 'Cost at list price', val: `${cost} · ${tin.toLocaleString('en-US')} in · ${tout.toLocaleString('en-US')} out` },
         ]);
         smeta.textContent = `${row.id} · ${when(row.created || Date.now())}`;
       } else {
@@ -685,7 +683,7 @@
       if (reduce()) { fastForward(4); item(4, 'ok'); setTitle('Receipt', ICON.receipt); frame(performance.now()); }
       else cycle(rtoken, 0);
       $('#record').scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' });
-      T.toast(row ? 'Receipt found in your Activity' : 'Showing the example receipt');
+      T.toast(row ? 'Your receipt' : 'Showing the example receipt');
     };
   }
 
@@ -736,13 +734,17 @@
     ],
   };
   // The API address follows <meta name="tessel-api"> (see assets/js/api.js).
-  const API_BASE = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://api.tessel.cc';
+  const API_BASE = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://tessel-api.tessel-cc.workers.dev';
   const apiUrl = (s) => s.split('https://api.tessel.cc').join(API_BASE);
   for (const k of Object.keys(CODE)) CODE[k] = CODE[k].map(([t, ...rest]) => [apiUrl(t), ...rest]);
-  document.querySelectorAll('#developers .cmd[data-copy*="https://api.tessel.cc"]').forEach((b) => { b.dataset.copy = apiUrl(b.dataset.copy); b.textContent = apiUrl(b.textContent); });
+  document.querySelectorAll('#developers .cmd[data-api]').forEach((b) => {
+    const url = API_BASE + b.dataset.api;
+    b.dataset.copy = 'litellm' in b.dataset ? `model: openai/anthropic/claude-haiku-5.5\napi_base: ${url}` : url;
+    b.textContent = 'litellm' in b.dataset ? `api_base: ${url}` : url;
+  });
   const PROMPTS = [
-    'Set up Tessel as the model provider for this coding agent. Follow https://api.tessel.cc/v1/setup/agent.md step by step. Ask me for a setup code when you need one. Never print or paste the API key anywhere.',
-    'Remove Tessel as the model provider for this coding agent. Follow https://api.tessel.cc/v1/setup/agent-cleanup.md step by step. Restore the settings you had before and delete any stored Tessel API key.',
+    `Set up Tessel as the model provider for this coding agent. Its OpenAI-compatible base URL is ${API_BASE}/v1 and its Anthropic base URL is ${API_BASE}. My key is in the TESSEL_API_KEY environment variable: never print it or write it to a file. Use the model zai/glm-5.3 unless I name another, then send one test request and show me the x-tessel-provider and x-tessel-receipt headers.`,
+    `Remove Tessel as the model provider for this coding agent. Delete the base URL ${API_BASE} and every reference to TESSEL_API_KEY from its settings, and restore the provider settings it had before. Never print the key.`,
   ];
   const dev = $('#developers');
   if (dev) {
@@ -777,8 +779,7 @@
     $('#copyPrompt').addEventListener('click', copyPrompt);
 
     // one-line commands copy on click
-    $$('.cmd[data-copy]', dev).forEach((b) => b.addEventListener('click', () => T.copy(b.dataset.copy, /api\.tessel\.cc/.test(b.dataset.copy) ? 'Copied. The API isn’t open yet.' : 'Copied')));
-    $$('.cmd[data-soon]', dev).forEach((b) => b.addEventListener('click', () => T.toast(b.dataset.soon)));
+    $$('.cmd[data-copy]', dev).forEach((b) => b.addEventListener('click', () => T.copy(b.dataset.copy, 'Copied')));
 
     // every model, one key
     const rows = $('#mrows');

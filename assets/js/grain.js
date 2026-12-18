@@ -136,7 +136,7 @@
     <p class="lead" id="s-introduction">We’re introducing Grain, Tessel’s 128 MB privacy model for coding agents. It runs on your own machine and finds credentials almost as reliably as a frontier cloud model.</p>
     <p>Grain lives inside the Tessel client, between your coding agent and whichever inference provider serves the request. Before anything leaves your machine, Tessel swaps sensitive values for placeholders such as <code>⟦MASK:92c9|PASSWORD⟧</code>, keeps the code around them readable, and puts the originals back locally when the reply arrives.</p>
     <p>Across five credential test sets, Grain landed one high-severity credential short of the frontier model and led every other local detector on mean F1. It is planned to ship in the Tessel client together with deterministic rules and a local fingerprint vault.</p>
-    <p class="sample">Grain is in development and not released. All benchmark figures, detector names and examples on this page are illustrative targets, not measured results.</p>
+    <p class="sample">Grain is on the <a href="#roadmap-grain">Roadmap</a> and not released yet. All benchmark figures, detector names and examples on this page are illustrative targets, not measured results.</p>
 
     <h2 id="s-performance">Performance and speed</h2>
     <p>Grain is the only local detector inside the frontier-class zone next to the cloud model, and it is quick enough to check every agent turn.</p>
@@ -317,7 +317,7 @@
     <canvas class="cmap" aria-hidden="true"></canvas>
     <h2 class="say">Run Grain locally <em>with any AI provider.</em></h2>
     <div class="acts">
-      <a class="btn dark" href="#app-keys">Get early access <i>→</i></a>
+      <a class="btn dark" href="#roadmap-grain">See the roadmap <i>→</i></a>
       <a class="btn line" href="#docs">Read the docs</a>
     </div>
   </section></div>

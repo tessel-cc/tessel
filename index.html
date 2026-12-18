@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tessel — The open market for AI inference</title>
-  <meta name="claude:search" content="Tessel is a website for an open market for AI inference: one OpenAI-compatible API that routes each request to the cheapest trusted provider of the model you pick. Warm cream paper look with a thin serif, ink pills and a deep green accent. It has a 3D dotted-arc hero, a live routing board and dotted globe, a privacy and security walkthrough, request receipts, ten interactive 3D feature scenes, a model price table, developer docs, a research article on the Grain privacy model and a working console with API keys, credits, activity and a live model playground.">
+  <meta name="claude:search" content="Tessel is a website for an open market for AI inference: it compares every provider’s public price for the same model and runs one API (OpenAI, Anthropic and Gemini protocols) that routes each request over the providers you hold your own key for, by price, speed or reliability, with a receipt for every request. Warm cream paper look with a thin serif, ink pills and a deep green accent. It has a 3D dotted-arc hero, a live routing board and dotted globe, a privacy and security walkthrough, request receipts, interactive 3D feature scenes, a model price table, developer docs, a roadmap and a working console with API keys, provider keys, activity, usage and a playground.">
   <meta name="description" content="Compare every provider’s public price for the same AI model, side by side, and send requests through one OpenAI-compatible API to the cheapest provider you hold a key for.">
   <link rel="canonical" href="https://tessel.cc/">
   <meta name="theme-color" content="#f3f0e8">
@@ -43,15 +43,15 @@
     <div class="links">
       <a href="#market">Market</a>
       <a href="#security">Privacy &amp; Security</a>
-      <a href="#grain">Grain</a>
       <a href="#developers">Developers</a>
       <a href="#token">Token</a>
       <a href="#docs">Docs</a>
+      <a href="#roadmap">Roadmap</a>
     </div>
     <div class="nav-end">
       <a class="signin" href="#signin" data-signin>Sign in</a>
       <button class="wbtn" type="button" data-wallet>Connect wallet</button>
-      <a class="btn dark" href="#app-keys">Early access</a>
+      <a class="btn dark" href="#app-keys">Get an API key</a>
       <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false">
         <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14M5 12h14M5 16h14"/></svg>
         <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7l10 10M17 7L7 17"/></svg>
@@ -61,11 +61,10 @@
       <a href="#market">Market</a>
       <a href="#security">Privacy &amp; Security</a>
       <a href="#features">Features</a>
-      <a href="#grain">Grain</a>
       <a href="#developers">Developers</a>
       <a href="#token">Token</a>
       <a href="#docs">Docs</a>
-      <a href="#provide-setup">Become a provider</a>
+      <a href="#roadmap">Roadmap</a>
       <a href="#signin" data-signin>Sign in</a>
       <button class="menu-wallet" type="button" data-wallet>Connect wallet</button>
     </div>
@@ -77,8 +76,8 @@
   <!-- ============================ HERO ============================ -->
   <header class="hero wrap" id="top" data-hero>
     <h1>The open market <em>for AI inference.</em></h1>
-    <p class="lede">Tessel sends every request to the provider that fits your priorities, keeps your prompts private and leaves a receipt you can check. Built on Distilled Intelligence.</p>
-    <p class="hnote"><i aria-hidden="true"></i>Live today: model prices and the API on your own provider keys. The rest is in development. <a href="#faq-today">What works today</a></p>
+    <p class="lede">Tessel compares what every provider charges for the same model and sends each request to the cheapest, fastest or most reliable one you hold a key for, with a receipt you can check.</p>
+    <p class="hnote"><i aria-hidden="true"></i>Live: real list prices, one API on your own provider keys and a receipt for every request. <a href="#faq-today">What works today</a></p>
     <figure class="arcs" aria-label="A dome of small dots in 3D, standing on rings of dots. Green arcs fly over the dome from one provider to another. Below it, the number of priced model offers in public provider price lists today. Drag to turn the dome, click to send a burst of arcs.">
       <canvas id="arcs"></canvas>
       <figcaption class="hstat">
@@ -87,17 +86,17 @@
       </figcaption>
     </figure>
     <div class="duo">
-      <div><h3><i></i>The open market</h3><p>Providers set their own prices for every model. Tessel finds the best offer for your priorities, one session at a time.</p></div>
-      <div><h3><i class="g"></i>Distilled intelligence</h3><p>Grain masks secrets on your machine and a confidential gateway hides the rest, so you need less trust to pay less.</p></div>
+      <div><h3><i></i>The open market</h3><p>Providers set their own prices for every model. Tessel reads them every hour and routes each request to the best offer you hold a key for.</p></div>
+      <div><h3><i class="g"></i>Your keys, no markup</h3><p>Each provider bills you on your own account. Tessel charges nothing for routing, never goes above the maker’s price and never stores your prompts.</p></div>
     </div>
     <div class="acts center">
-      <a class="btn dark" href="#app-keys">Get early access <i>→</i></a>
-      <a class="btn line" href="#provide-setup">Become a provider</a>
+      <a class="btn dark" href="#app-keys">Get an API key <i>→</i></a>
+      <a class="btn line" href="#docs-quickstart">Read the quickstart</a>
     </div>
     <form class="lookup" id="lookup" autocomplete="off">
-      <label for="lookupId">Receipts come with the API. See the example receipt:</label>
+      <label for="lookupId">Every request leaves a receipt. Look one up, or try the example <code>4b9e02c7d1fa</code>:</label>
       <div class="lk-row">
-        <input id="lookupId" name="id" placeholder="Request ID, like 4b9e02c7d1fa" spellcheck="false" inputmode="text">
+        <input id="lookupId" name="id" placeholder="Receipt ID, like req_8f3k…" spellcheck="false" inputmode="text">
         <button class="btn line" type="submit">Look it up</button>
       </div>
     </form>
@@ -105,7 +104,7 @@
       <li><b id="hsModels">16</b> models priced from public lists</li>
       <li><b id="hsProvShown">42</b> providers compared</li>
       <li><b>1 h</b> between price updates</li>
-      <li><b>$0</b> to sign up</li>
+      <li><b>$0</b> routing fee</li>
     </ul>
     <nav class="hsocial" aria-label="Tessel elsewhere">
       <a href="https://x.com/usetesselcc" target="_blank" rel="noopener" aria-label="Tessel on X, @usetesselcc"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@usetesselcc</span></a>
@@ -115,13 +114,12 @@
 
   <!-- ============================ ONE KEY ============================ -->
   <section class="blk wrap acct" id="statement" aria-label="What Tessel does" data-reveal>
-    <span class="soon">In development</span>
-    <h2 class="h2">One key for everything you buy from AI.</h2>
+    <h2 class="h2">One key for every provider you use.</h2>
     <div class="quad">
-      <div><h3>Buy</h3><p>Leading models on one OpenAI-compatible key. Providers compete on price, and your priority decides who wins.</p></div>
-      <div><h3>Protect</h3><p>Secrets are masked before they leave your machine. Contents pass through a confidential gateway. Providers never see who you are.</p></div>
-      <div><h3>Verify</h3><p>Hidden test prompts check every provider for swapped, quantized or downgraded models. Failures are removed and refunded.</p></div>
-      <div><h3>Prove</h3><p>Every request leaves a receipt: the provider that served it, the tests it passed and exactly what you paid.</p></div>
+      <div><h3>Route</h3><p>Leading models on one key, over the providers you already pay. Route by price, speed, reliability or a balance of the three.</p></div>
+      <div><h3>Protect</h3><p>Provider keys are sealed with AES-256-GCM, Tessel keys are kept only as hashes, and prompts and replies are never stored.</p></div>
+      <div><h3>Recover</h3><p>If a provider is down, overloaded or rate-limited, the same request moves to the next one, up to three, without a retry from you.</p></div>
+      <div><h3>Prove</h3><p>Every request leaves a receipt: who served it, the model id they used, tokens, list price, cost and every attempt.</p></div>
     </div>
   </section>
 
@@ -129,10 +127,10 @@
   <section class="blk wrap starts" aria-label="Get started" data-reveal>
     <h2 class="h2 narrow">Start from where you are today.</h2>
     <div class="cards2">
-      <article class="card sc"><h3>No API key yet</h3><p>Create a key, add credits and send your first request in about two minutes.</p><a href="#docs-quickstart">Start with the quickstart</a></article>
+      <article class="card sc"><h3>No Tessel key yet</h3><p>Sign in, add a provider key you already have, create a Tessel key and send your first request in a few minutes.</p><a href="#docs-quickstart">Start with the quickstart</a></article>
       <article class="card sc"><h3>Already on an OpenAI SDK</h3><p>Change the base URL and the key. Your code, tools and streaming stay as they are.</p><a href="#docs-sdk">See the SDK guide</a></article>
-      <article class="card sc"><h3>Using a coding agent</h3><p>Paste one prompt and your agent sets Tessel up as its model provider.</p><a href="#docs-agents">Set up your agent</a></article>
-      <article class="card sc"><h3>Behind a local gateway</h3><p>Add Tessel as an upstream in LiteLLM and other gateways you already run.</p><a href="#docs-gateways">Add an upstream</a></article>
+      <article class="card sc"><h3>On the Anthropic or Gemini SDK</h3><p>Point it at Tessel. Messages and generateContent work too, streamed or not, with tools and images.</p><a href="#docs-sdk-anthropic">See both protocols</a></article>
+      <article class="card sc"><h3>Using a coding agent</h3><p>Any tool that takes a base URL works. Paste one prompt and your agent sets Tessel up as its model provider.</p><a href="#docs-agents">Set up your agent</a></article>
     </div>
   </section>
 
@@ -141,7 +139,7 @@
     <div class="split" data-reveal>
       <div class="copy">
         <h2 class="h2">Buy on your terms.</h2>
-        <p class="lede">Pick a model and compare what each provider charges for it today. Add your own provider keys, and Tessel sends each request to the cheapest one you hold a key for, never above the maker’s price.</p>
+        <p class="lede">Pick a model and compare what each provider charges for it today. Add your own provider keys, and Tessel sends each request to the best one you hold a key for, never above the maker’s price.</p>
         <div class="acts">
           <a class="btn dark" href="#app-models">Browse models</a>
           <a class="btn line" href="#docs-routing-modes">See how routing works</a>
@@ -167,8 +165,8 @@
     </figure>
     <div class="rules3" data-reveal>
       <div><h3>Any model</h3><p>Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM, Qwen and MiniMax, with the maker’s own price shown beside every offer.</p><a href="#app-models">Models</a></div>
-      <div><h3>Your priorities</h3><p>Route on price, speed, reliability or a balance of all three. Sessions stay with one provider so caches keep working.</p><a href="#docs-routing">Routing</a></div>
-      <div><h3>Never more than list</h3><p>You will pay the price of the provider that served the request, never more than the maker’s official rate.</p><a href="#docs-pricing">Pricing</a></div>
+      <div><h3>Your priorities</h3><p>Route on price, speed, reliability or a balance of all three, measured from real requests. On price the same provider keeps winning, so prompt caches keep working.</p><a href="#docs-routing">Routing</a></div>
+      <div><h3>Never more than list</h3><p>Tessel never routes above the model maker’s own price, and it charges nothing for routing. Each provider bills you at its own rate.</p><a href="#docs-pricing">Pricing</a></div>
     </div>
   </section>
 
@@ -176,12 +174,11 @@
   <section class="blk wrap trust" id="security" aria-label="Privacy and security">
     <div class="split top" data-reveal>
       <div class="copy">
-        <span class="soon">In development</span>
-        <h2 class="h2">Distillation opens the market. <em>The less trust you need, the more providers can compete.</em></h2>
+        <h2 class="h2">Your keys stay sealed. <em>Your prompts are never stored.</em></h2>
         <ol class="plist" id="pnav"></ol>
         <div class="acts">
-          <a class="btn dark" href="#docs-privacy-security">Read the whitepaper</a>
-          <a class="btn line" href="#grain">Meet Grain</a>
+          <a class="btn dark" href="#docs-privacy-security">Privacy &amp; Security</a>
+          <a class="btn line" href="https://github.com/tessel-cc/tessel/tree/main/api" target="_blank" rel="noopener">Read the code</a>
         </div>
       </div>
       <figure class="card stage" id="stage">
@@ -195,14 +192,13 @@
   <section class="blk wrap rec" id="record" aria-label="Receipt">
     <div class="split" data-reveal>
       <div class="copy">
-        <span class="soon">In development</span>
         <h2 class="h2">See behind the API: <em>a receipt for every request.</em></h2>
-        <p class="lede">Review what providers received, how they were tested and what you paid. Receipts hold totals and checks, never your prompts or replies.</p>
+        <p class="lede">See which provider answered, the model id it used, what it cost at list price and every attempt along the way. Receipts hold metadata, never your prompts or replies.</p>
         <ul class="rows">
-          <li><span>each request</span><p>A receipt with the provider, its test results and the price.</p></li>
-          <li><span>every hour</span><p>Providers are re-tested with hidden prompts.</p></li>
-          <li><span>each session</span><p>Failovers and retries are logged, never charged twice.</p></li>
-          <li><span>any time</span><p>Export receipts from Activity or the API.</p></li>
+          <li><span>each request</span><p>A receipt with the provider, its model id, the route, tokens and cost.</p></li>
+          <li><span>each attempt</span><p>Failovers are listed with the status and time of every provider tried.</p></li>
+          <li><span>30 days</span><p>Receipts are kept for 30 days, then deleted.</p></li>
+          <li><span>any time</span><p>Read them in Activity, copy them as CSV, or fetch one from the API.</p></li>
         </ul>
         <div class="acts">
           <a class="btn dark" href="#app-activity">Open activity</a>
@@ -220,8 +216,8 @@
       </div>
     </div>
     <div class="rpair" id="rec" data-reveal>
-      <figure class="card mapt" aria-label="One request's journey: the Tessel client masks the API key and swaps the name and email, Tessel hides the account; the clean request goes to Provider A, which passed its model tests, rather than Provider B, which costs more, or Provider G, which failed a health check; the reply comes back checked.">
-        <ol class="msteps" id="msteps"><li>Request</li><li>Mask</li><li>Route</li><li>Check</li><li>Receipt</li></ol>
+      <figure class="card mapt" aria-label="One request's journey: Tessel checks your key, finds your provider keys for the model and keeps the offers at or under the maker’s price; Provider B is the cheapest but is rate-limited, so the request moves to Provider A, which answers; Provider C costs more than the maker and is never tried; the reply comes back with a receipt.">
+        <ol class="msteps" id="msteps"><li>Request</li><li>Keys</li><li>Route</li><li>Reply</li><li>Receipt</li></ol>
         <div class="mapview"><svg class="map" id="flow" viewBox="0 0 1000 600" aria-hidden="true"></svg></div>
       </figure>
     </div>
@@ -230,28 +226,26 @@
   <!-- ============================ FEATURES ============================ -->
   <section class="blk wrap fx-feats" id="features" aria-label="Features">
     <div data-reveal>
-      <span class="soon">In development</span>
-      <h2 class="h2">Ten features, shown in 3D. <em>Drag a scene to turn it in 3D, click it to run it again.</em></h2>
+      <h2 class="h2">Five live features, shown in 3D. <em>Drag a scene to turn it in 3D, click it to run it again.</em></h2>
     </div>
     <div class="fx-grid" id="fx-grid"></div>
   </section>
 
   <!-- ============================ DEVELOPERS ============================ -->
   <section class="blk wrap dev" id="developers" aria-label="Developers">
-    <div class="soonwrap" data-reveal><span class="soon">In development</span></div>
     <h2 class="h2 narrow" data-reveal>Connect in one step.</h2>
     <div class="cards2 conn" data-reveal>
       <article class="card cc">
-        <small>macOS · Linux · not published yet</small>
-        <h3>The Tessel client</h3>
-        <p>Masks secrets locally with Grain, verifies the gateway on every connection and launches your coding tools.</p>
-        <button class="cmd" type="button" data-soon="The installer isn’t published yet. It comes with the Tessel client.">curl -fsSL https://tessel.cc/install.sh | sh</button>
+        <small>Any OpenAI SDK · Chat Completions</small>
+        <h3>OpenAI-compatible API</h3>
+        <p>Point your SDK at Tessel and use your Tessel key. Streaming, tools and images work as they do today.</p>
+        <button class="cmd" type="button" data-api="/v1" data-copy="https://tessel-api.tessel-cc.workers.dev/v1">https://tessel-api.tessel-cc.workers.dev/v1</button>
       </article>
       <article class="card cc">
-        <small>Any OpenAI SDK · open now, with your own provider keys</small>
-        <h3>OpenAI-compatible API</h3>
-        <p>Point your SDK at Tessel and use your Tessel key. Each request goes to the cheapest provider you hold a key for. Chat Completions today; Messages and Responses come later.</p>
-        <button class="cmd" type="button" data-copy="https://api.tessel.cc/v1">https://api.tessel.cc/v1</button>
+        <small>Anthropic SDK · Gemini SDK</small>
+        <h3>Messages and generateContent</h3>
+        <p>Keep the Anthropic or Google SDK and set its base URL. Same routing, same receipts, errors in each SDK’s own shape.</p>
+        <button class="cmd" type="button" data-api="" data-copy="https://tessel-api.tessel-cc.workers.dev">https://tessel-api.tessel-cc.workers.dev</button>
       </article>
       <article class="card cc agent">
         <div class="ahead"><small>Claude Code, Codex and other agents</small>
@@ -267,14 +261,9 @@
         <small>LiteLLM and other gateways</small>
         <h3>Add an upstream</h3>
         <p>Keep your gateway. Add Tessel as one more upstream with your key.</p>
-        <button class="cmd" type="button" data-copy="model: openai/anthropic/claude-haiku-5.5&#10;api_base: https://api.tessel.cc/v1">api_base: https://api.tessel.cc/v1</button>
+        <button class="cmd" type="button" data-api="/v1" data-litellm data-copy="model: openai/anthropic/claude-haiku-5.5&#10;api_base: https://tessel-api.tessel-cc.workers.dev/v1">api_base: https://tessel-api.tessel-cc.workers.dev/v1</button>
       </article>
     </div>
-    <aside class="banner" data-reveal>
-      <div><b>Have GPUs and a model to serve?</b><p>Sell inference on Tessel. Set your price, pass the tests and get matched with buyers. Tessel keeps a 5% market fee.</p></div>
-      <div class="acts"><a class="btn dark" href="#provide-setup">Become a provider</a><a class="btn line" href="#docs-p-overview">How it works</a></div>
-    </aside>
-
     <div class="models" data-reveal>
       <h2 class="h2">Every model, one key.</h2>
       <p class="lede">The maker’s own price beside the lowest price another provider lists for the same model. Closed models cost the same everywhere; open models are where the market competes.</p>
@@ -289,11 +278,10 @@
 
     <div class="split code-split" data-reveal>
       <div class="copy">
-        <span class="soon">In development</span>
         <h2 class="h2">The whole switch is three lines.</h2>
         <p class="lede">Keep your SDK and your code. Point it at Tessel, use your Tessel key and pick any model on the market.</p>
         <div class="acts">
-          <a class="btn dark" href="#app-keys">Get early access</a>
+          <a class="btn dark" href="#app-keys">Get an API key</a>
           <a class="btn line" href="#docs">Read the docs</a>
         </div>
       </div>
@@ -306,55 +294,18 @@
     </div>
   </section>
 
-  <!-- ============================ PAY ============================ -->
-  <section class="blk wrap pay" aria-label="Paying for inference" data-reveal>
-    <div class="soonwrap"><span class="soon">In development</span></div>
-    <h2 class="h2 narrow">Top up once. Spend on any model.</h2>
-    <div class="rules3">
-      <div><small>Credits</small><h4>Prepaid, by card</h4><p>Add credits in the Console once payments open, together with the API.</p></div>
-      <div><small>Protection</small><h4>Pay only for what works</h4><p>Failed requests are not charged. Requests that fail a model check are refunded automatically.</p></div>
-      <div><small>Limits</small><h4>Hard caps per key</h4><p>Set a spending limit on each key, and see every charge in Activity.</p></div>
-    </div>
-  </section>
-
-  <!-- ============================ PROVIDERS ============================ -->
-  <section class="blk wrap prov" id="provide" aria-label="Providers">
-    <div class="split" data-reveal>
-      <div class="copy">
-        <span class="soon">In development</span>
-        <h2 class="h2">Your GPUs, on an open market.</h2>
-        <p class="lede">Register a node with the models you serve and your prices. Pass the model tests, and sessions route to you whenever you are the best offer for a buyer’s priorities.</p>
-        <div class="acts">
-          <a class="btn dark" href="#provide-setup">Become a provider <i>→</i></a>
-          <a class="btn line" href="#docs-p-overview">Provider docs</a>
-        </div>
-      </div>
-      <div class="card fee">
-        <small>Market fee</small>
-        <p class="big">5%</p>
-        <p>of what your nodes earn. Payouts settle weekly.</p>
-        <ul>
-          <li><span>01</span>Set your own price per model</li>
-          <li><span>02</span>Pass fingerprint and health tests</li>
-          <li><span>03</span>Get matched with buyers automatically</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
   <!-- ============================ TOKEN ============================ -->
   <section class="blk wrap tok" id="token" aria-label="The $TESSEL token">
     <div class="split" data-reveal>
       <div class="copy">
-        <span class="soon">In development</span>
         <h2 class="h2">$TESSEL, a token you use. <em>Every use ties to something Tessel sells.</em></h2>
-        <p class="lede">$TESSEL is planned as the utility token of the Tessel market, on Robinhood Chain: you pay for requests with it at 30% off, lock it for higher limits, and providers post it as a bond. None of it is live yet: the utilities switch on after the contract address (CA) is published.</p>
+        <p class="lede">$TESSEL is the utility token of the Tessel market, on Robinhood Chain: you pay for requests with it at 30% off, lock it for higher limits, and providers post it as a bond. The utilities switch on as soon as the contract address (CA) is published.</p>
         <div class="acts">
           <a class="btn dark" href="https://x.com/usetesselcc" target="_blank" rel="noopener">Follow @usetesselcc <i>→</i></a>
           <a class="btn line" href="#faq-token">Read the token FAQ</a>
         </div>
       </div>
-      <figure class="card tok-card" aria-label="$TESSEL facts: contract address (CA) coming soon, network Robinhood Chain, status in development">
+      <figure class="card tok-card" aria-label="$TESSEL facts: contract address (CA) coming soon, network Robinhood Chain, utilities switch on when the CA is published">
         <div class="tok-stage" aria-hidden="true">
           <div class="tok-coin">
             <i class="tok-edge" style="--z:-1"></i><i class="tok-edge" style="--z:-2"></i><i class="tok-edge" style="--z:-3"></i><i class="tok-edge" style="--z:-4"></i><i class="tok-edge" style="--z:-5"></i><i class="tok-edge" style="--z:-6"></i><i class="tok-edge" style="--z:-7"></i><i class="tok-edge" style="--z:-8"></i>
@@ -366,7 +317,7 @@
           <div><dt>Ticker</dt><dd>$TESSEL</dd></div>
           <div class="tok-ca"><dt>Contract address (CA)</dt><dd><span class="tok-soon"><span class="tok-dot"></span>Coming soon</span></dd></div>
           <div><dt>Network</dt><dd>Robinhood Chain <span class="tok-sub">EVM · chain ID 4663</span></dd></div>
-          <div><dt>Status</dt><dd><span class="tok-dot"></span>In development</dd></div>
+          <div><dt>Utilities</dt><dd><span class="tok-dot"></span>On when the CA is published</dd></div>
         </dl>
         <p class="tok-warn">Trust only a Robinhood Chain contract address posted on tessel.cc and on <a href="https://x.com/usetesselcc" target="_blank" rel="noopener">@usetesselcc</a>. Anything else is not ours.</p>
       </figure>
@@ -405,9 +356,9 @@
   <section class="blk wrap who" aria-label="Who it is for" data-reveal>
     <h2 class="h2 narrow">Who it’s for.</h2>
     <div class="cards3">
-      <article class="card wc"><h3>You build apps</h3><p>One OpenAI-compatible key for leading models, priced by an open market.</p><a href="#app-keys">Get early access</a></article>
-      <article class="card wc"><h3>You run agents</h3><p>Long sessions stay on one provider, fail over cleanly, and every tool call is scanned.</p><a href="#docs-agents">Set up your agent</a></article>
-      <article class="card wc"><h3>You have GPUs</h3><p>List your models and your price. Tessel brings the buyers and the receipts.</p><a href="#provide-setup">Become a provider</a></article>
+      <article class="card wc"><h3>You build apps</h3><p>One key for leading models on the providers you already use, with the best offer picked for every request.</p><a href="#app-keys">Get an API key</a></article>
+      <article class="card wc"><h3>You run agents</h3><p>Tools and streaming on all three protocols, failover across providers, and a receipt for every call.</p><a href="#docs-agents">Set up your agent</a></article>
+      <article class="card wc"><h3>You compare providers</h3><p>Every provider’s list price beside the maker’s, refreshed hourly, plus measured speed and success rates.</p><a href="#app-models">Browse models</a></article>
     </div>
   </section>
 
@@ -416,27 +367,26 @@
     <h2 class="h2">Questions, briefly.</h2>
     <ul>
       <li id="faq-today"><details open><summary>What works today?</summary><div class="ans">
-        <p><b>Live:</b> the model prices on this site, which are each provider’s public list price from <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a>, refreshed every hour; sign-in with an emailed code or a wallet, through Privy; your console; and the API with your own provider keys: OpenAI Chat Completions, sent to the cheapest provider you hold a key for, with a receipt for every request (see <a href="#docs-byok">Bring Your Own Keys</a>).</p>
-        <p><b>In development:</b> the api.tessel.cc address, routing by speed and reliability, the Anthropic and Gemini protocols, the Tessel client and Grain, the confidential gateway, model tests, payments, the $TESSEL token and the provider network. Sections marked “In development” describe how they will work.</p></div></details></li>
+        <p>Everything on this page is live: each provider’s public list price from <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a>, refreshed every hour; sign-in with an emailed code or a wallet, through Privy; the console; and the API on your own provider keys, with the OpenAI, Anthropic and Gemini protocols, routing by price, speed, reliability or a balance, failover and a receipt for every request.</p>
+        <p>The one exception is the $TESSEL utilities, which switch on when the contract address is published. Work that is planned, such as credits, the api.tessel.cc address and the provider network, is on the <a href="#roadmap">Roadmap</a>.</p></div></details></li>
       <li><details><summary>Who can see my data?</summary><div class="ans">
-        <p>Confidential routing keeps your prompts and replies private from Tessel itself. Providers receive requests without your account details or IP address, and the Tessel client masks sensitive values before they leave your machine.</p>
+        <p>Tessel passes your prompt to the provider you are routed to and the reply back to you, and stores neither. The provider handles them under its own terms, on your own account with it.</p>
+        <p>Tessel keeps a receipt with metadata only, for 30 days, and no IP addresses. Provider keys are sealed with AES-256-GCM and Tessel keys are kept only as hashes.</p>
         <p class="faq-link"><a href="#docs-privacy-security">Learn more about privacy &amp; security <i>→</i></a></p></div></details></li>
-      <li><details><summary>How do I know I’m getting the model I paid for?</summary><div class="ans">
-        <p>Tessel continuously tests providers for model swaps, quantization and silent downgrades. Providers that fail are removed from routing.</p>
-        <p>The tests check how a model behaves, not its weights.</p></div></details></li>
-      <li><details><summary>Why is inference cheaper on Tessel?</summary><div class="ans">
-        <p>Tessel is an open market. Providers set their own prices, and Tessel finds the best offer for your priorities.</p>
-        <p>Buyers often overpay because they can’t trust cheaper providers. Distillation lowers the trust you need, so more providers can compete on price.</p></div></details></li>
+      <li><details><summary>What does Tessel cost?</summary><div class="ans">
+        <p>Nothing. Each provider bills you directly, at its own price, on your own account. Tessel charges nothing for routing, and there is no subscription, setup fee or minimum.</p></div></details></li>
+      <li><details><summary>Why route through Tessel?</summary><div class="ans">
+        <p>The same open model costs very different amounts at different providers. Tessel compares their public prices every hour and sends each request to the best one you hold a key for, so you stop overpaying without changing your code.</p>
+        <p>When a provider fails, the request moves to the next one, and the receipt shows every step.</p></div></details></li>
       <li><details><summary>How is a provider chosen?</summary><div class="ans">
-        <p>When a session starts, Tessel ranks eligible providers by price, speed and reliability, weighted by your priority settings. The session stays with that provider unless it fails.</p></div></details></li>
+        <p>Tessel keeps the providers you hold a key for whose input price is at or below the maker’s own price, then orders them by your route: price (the default), speed, reliability or balanced, measured from real requests over the last 7 days. It calls the first, and moves on if that one fails, up to three.</p>
+        <p class="faq-link"><a href="#docs-routing">How routing works <i>→</i></a></p></div></details></li>
       <li><details><summary>Can Tessel switch me to a different model if a provider fails?</summary><div class="ans">
-        <p>Only if you’ve listed fallback models.</p>
-        <p>Tessel first looks for another eligible provider of the model you chose. If none is available, it moves through your fallbacks in order. Otherwise it returns an error.</p></div></details></li>
+        <p>Only if you list fallback models in the <code>X-Tessel-Fallbacks</code> header.</p>
+        <p>Tessel first tries the other eligible providers of the model you chose. If none can answer, it moves through your fallbacks in order. Otherwise it returns an error.</p></div></details></li>
       <li id="faq-token"><details><summary>Is there a Tessel token?</summary><div class="ans">
-        <p>$TESSEL is planned, not live, and will run on Robinhood Chain. The contract address (CA) is coming soon. It will be posted only on tessel.cc and on <a href="https://x.com/usetesselcc" target="_blank" rel="noopener">@usetesselcc</a>; treat any other address as a scam.</p>
+        <p>Yes: $TESSEL, on Robinhood Chain. Its contract address (CA) is coming soon. It will be posted only on tessel.cc and on <a href="https://x.com/usetesselcc" target="_blank" rel="noopener">@usetesselcc</a>; treat any other address as a scam.</p>
         <p>It is a utility token: pay for credits at 30% off, lock it for higher limits, and, for providers, post it as a bond. The utilities switch on after the CA is published. It pays no yield and no share of revenue, and you will never need it to use Tessel. <a href="#token">See how it will work</a>.</p></div></details></li>
-      <li><details><summary>Is there a subscription?</summary><div class="ans">
-        <p>No. Tessel will be prepaid: add credits and pay per request, with no setup fee and no minimum. Payments open with the API.</p></div></details></li>
     </ul>
   </section>
 
@@ -445,8 +395,8 @@
     <canvas class="cmap" id="cmap" aria-hidden="true"></canvas>
     <h2 class="say">Intelligence must never be rationed.</h2>
     <div class="acts center">
-      <a class="btn dark" href="#app-keys">Get early access <i>→</i></a>
-      <a class="btn line" href="#provide-setup">Become a provider</a>
+      <a class="btn dark" href="#app-keys">Get an API key <i>→</i></a>
+      <a class="btn line" href="#docs">Read the docs</a>
     </div>
   </section>
   </div>
@@ -454,15 +404,15 @@
   <!-- ============================ FOOTER ============================ -->
   <footer class="foot" id="foot">
     <div class="ftop">
-      <div class="fbrand"><span data-logo></span><p>The open market for AI inference.</p><small>Built on Distilled Intelligence.</small></div>
+      <div class="fbrand"><span data-logo></span><p>The open market for AI inference.</p><small>Free routing on your own keys.</small></div>
       <div class="cols">
-        <nav aria-label="Product"><h3>Product</h3><ul><li><a href="#market">Market</a></li><li><a href="#security">Privacy &amp; Security</a></li><li><a href="#features">Features</a></li><li><a href="#grain">Grain</a></li><li><a href="#token">Token</a></li><li><a href="#app-models">Models</a></li></ul></nav>
+        <nav aria-label="Product"><h3>Product</h3><ul><li><a href="#market">Market</a></li><li><a href="#security">Privacy &amp; Security</a></li><li><a href="#features">Features</a></li><li><a href="#token">Token</a></li><li><a href="#app-models">Models</a></li><li><a href="#roadmap">Roadmap</a></li></ul></nav>
         <nav aria-label="Developers"><h3>Developers</h3><ul><li><a href="#docs">Docs</a></li><li><a href="#docs-quickstart">Quickstart</a></li><li><a href="#app-keys">API keys</a></li><li><a href="#app-status">Status</a></li></ul></nav>
-        <nav aria-label="Company"><h3>Company</h3><ul><li><a href="#blog">Blog</a></li><li><a href="#provide-setup">Become a provider</a></li><li><button type="button" data-contact>Contact</button></li><li><a href="https://x.com/usetesselcc" target="_blank" rel="noopener">X · @usetesselcc</a></li><li><a href="https://github.com/tessel-cc/tessel" target="_blank" rel="noopener">GitHub</a></li></ul></nav>
+        <nav aria-label="Company"><h3>Company</h3><ul><li><a href="#blog">Blog</a></li><li><button type="button" data-contact>Contact</button></li><li><a href="https://x.com/usetesselcc" target="_blank" rel="noopener">X · @usetesselcc</a></li><li><a href="https://github.com/tessel-cc/tessel" target="_blank" rel="noopener">GitHub</a></li></ul></nav>
         <nav aria-label="Legal"><h3>Legal</h3><ul><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#dpa">DPA</a></li></ul></nav>
       </div>
     </div>
-    <div class="base"><small>Tessel is in development. Model prices are each provider’s public list price via models.dev, refreshed hourly; sign-in runs on Privy; the API runs on your own provider keys, with a receipt for every request. Credits, payments, the $TESSEL token and the provider network are not live yet.</small><span class="cr">© <span data-year>2026</span> Tessel · tessel.cc</span></div>
+    <div class="base"><small>Everything on this page is live, apart from the $TESSEL utilities, which switch on when the CA is published. Model prices are each provider’s public list price via models.dev, refreshed hourly; sign-in runs on Privy; the API runs on your own provider keys. Planned work is on the <a href="#roadmap">Roadmap</a>.</small><span class="cr">© <span data-year>2026</span> Tessel · tessel.cc</span></div>
   </footer>
 </div>
 
@@ -492,6 +442,7 @@
 <script src="assets/js/console.js"></script>
 <script src="assets/js/grain.js"></script>
 <script src="assets/js/pages.js"></script>
+<script src="assets/js/roadmap.js"></script>
 <script src="assets/js/wallet.js"></script>
 </body>
 </html>

@@ -98,6 +98,21 @@ const mock = http.createServer((req, res) => {
     if (md === 'no_so' && body.stream_options) return err(400, 'Unknown field: stream_options');
     const id = 'cmpl-' + who;
     const usage = { prompt_tokens: 12, completion_tokens: 5, total_tokens: 17, prompt_tokens_details: { cached_tokens: who === 'b' ? 4 : 0 } };
+    const tool = Array.isArray(body.tools) && body.tools.length ? body.tools[0].function.name : null;
+    if (tool && body.stream) {
+      const chunks = [
+        { id, object: 'chat.completion.chunk', choices: [{ index: 0, delta: { role: 'assistant', tool_calls: [{ index: 0, id: 'call_mock1', type: 'function', function: { name: tool, arguments: '' } }] } }] },
+        { id, object: 'chat.completion.chunk', choices: [{ index: 0, delta: { tool_calls: [{ index: 0, function: { arguments: '{"city":' } }] } }] },
+        { id, object: 'chat.completion.chunk', choices: [{ index: 0, delta: { tool_calls: [{ index: 0, function: { arguments: '"Paris"}' } }] } }] },
+        { id, object: 'chat.completion.chunk', choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }] },
+      ];
+      if (body.stream_options && body.stream_options.include_usage) chunks.push({ id, object: 'chat.completion.chunk', choices: [], usage });
+      return sse(res, chunks);
+    }
+    if (tool) {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ id, object: 'chat.completion', model: body.model, choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 'call_mock1', type: 'function', function: { name: tool, arguments: '{"city":"Paris"}' } }] }, finish_reason: 'tool_calls' }], usage }));
+    }
     if (body.stream) {
       const chunks = ['Hel', 'lo ', 'from ', who.toUpperCase()].map((t) => ({ id, object: 'chat.completion.chunk', model: body.model, choices: [{ index: 0, delta: { content: t } }] }));
       chunks.push({ id, object: 'chat.completion.chunk', model: body.model, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] });
@@ -284,8 +299,32 @@ async function suite() {
   check('X-Tessel-Fallbacks: an unknown first model falls back', r.status === 200 && r.headers.get('x-tessel-model') === 'test/echo-1', r.text);
   r = await call('POST', '/v1/chat/completions', { token: K, body: { model: 'echo-1', messages: msgs } });
   check('short model names work when they are unique', r.status === 200 && r.headers.get('x-tessel-model') === 'test/echo-1', r.text);
+  // routing by speed and reliability, from measured requests
+  const today = new Date().toISOString().slice(0, 10);
+  const samplesB = d1("SELECT ok, fails FROM provider_stats WHERE provider = 'mock-b' AND model = 'test/echo-1'")[0];
+  check('stats: each attempt is counted, failures included', samplesB && samplesB.ok >= 1 && samplesB.fails >= 2, JSON.stringify(samplesB));
+  check('stats: no user, key, prompt or reply in them', !JSON.stringify(d1('SELECT * FROM provider_stats')).match(/did:privy|tsl_|Say hello|Hello from/));
+  d1(`INSERT INTO provider_stats (provider, model, day, ok, fails, ttft_ms, ttft_n, gen_ms, gen_tokens) VALUES
+      ('mock-b', 'test/echo-1', '${today}', 20, 30, 60000, 20, 200000, 4000),
+      ('mock', 'test/echo-1', '${today}', 60, 0, 12000, 60, 30000, 6000)
+      ON CONFLICT (provider, model, day) DO UPDATE SET ok = ok + excluded.ok, fails = fails + excluded.fails,
+      ttft_ms = ttft_ms + excluded.ttft_ms, ttft_n = ttft_n + excluded.ttft_n, gen_ms = gen_ms + excluded.gen_ms, gen_tokens = gen_tokens + excluded.gen_tokens`);
+  r = await call('POST', '/v1/chat/completions', { token: K, headers: { 'x-tessel-route': 'reliability' }, body: { model: 'test/echo-1', messages: msgs } });
+  check('route reliability: the provider that fails least goes first', r.status === 200 && r.headers.get('x-tessel-provider') === 'mock' && r.headers.get('x-tessel-route') === 'reliability', r.text);
+  await sleep(400);
+  const relR = await call('GET', '/v1/receipts/' + r.headers.get('x-tessel-receipt'), { token: K });
+  check('route: the receipt names the route and what was measured', relR.data.route === 'reliability' && relR.data.considered[0].provider === 'mock' && relR.data.considered[0].measured && relR.data.considered[0].measured.success_rate > 0.9, relR.text);
   r = await call('POST', '/v1/chat/completions', { token: K, headers: { 'x-tessel-route': 'speed' }, body: { model: 'test/echo-1', messages: msgs } });
-  check('X-Tessel-Route speed: still price, and says so', r.status === 200 && r.headers.get('x-tessel-route') === 'price' && /Only price/.test(r.headers.get('x-tessel-note') || ''), r.text);
+  check('route speed: the fastest measured provider goes first', r.status === 200 && r.headers.get('x-tessel-provider') === 'mock' && r.headers.get('x-tessel-route') === 'speed', r.text);
+  r = await call('POST', '/v1/chat/completions', { token: K, headers: { 'x-tessel-route': 'balanced' }, body: { model: 'test/echo-1', messages: msgs } });
+  check('route balanced: price, speed and reliability together', r.status === 200 && r.headers.get('x-tessel-route') === 'balanced', r.text);
+  r = await call('POST', '/v1/chat/completions', { token: K, body: { model: 'test/echo-1', messages: msgs } });
+  check('route price is still the default', r.status === 200 && r.headers.get('x-tessel-provider') === 'mock-b' && r.headers.get('x-tessel-route') === 'price', r.text);
+  r = await call('POST', '/v1/chat/completions', { token: K, headers: { 'x-tessel-route': 'fastest' }, body: { model: 'test/echo-1', messages: msgs } });
+  check('an unknown route: 400', r.status === 400 && r.data.error.code === 'invalid_route', r.text);
+  r = await call('GET', '/v1/stats');
+  const st = r.data && r.data.data.find((x) => x.provider === 'mock' && x.model === 'test/echo-1');
+  check('GET /v1/stats: public success rate, first token and speed', r.status === 200 && st && st.success_rate > 0.95 && st.first_token_ms === 200 && st.tokens_per_second > 100 && !('ok' in st), r.text.slice(0, 300));
   r = await call('POST', '/v1/chat/completions', { token: K, body: { model: 'test/pricey', messages: msgs } });
   check('never above the maker\'s price', r.status === 400 && r.data.error.code === 'above_maker_price', r.text);
   r = await call('POST', '/v1/chat/completions', { token: K, body: { model: 'nope/none', messages: msgs } });
@@ -311,6 +350,81 @@ async function suite() {
   const s2 = await sr.text();
   check('stream: a provider that rejects stream_options is asked again without it', sr.status === 200 && sr.headers.get('x-tessel-provider') === 'mock-b' && s2.includes('from '), s2.slice(0, 200));
   mode.b = 'ok';
+
+  // Anthropic Messages protocol
+  const AH = { 'x-api-key': K, 'anthropic-version': '2023-06-01' };
+  seen.b.length = 0;
+  r = await call('POST', '/v1/messages', { headers: AH, body: { model: 'test/echo-1', max_tokens: 100, system: 'Be brief', messages: [{ role: 'user', content: 'Say hello' }] } });
+  check('anthropic: a reply in the Messages shape', r.status === 200 && r.data.type === 'message' && r.data.role === 'assistant' && r.data.content[0].type === 'text' && r.data.content[0].text === 'Hello from B' && r.data.stop_reason === 'end_turn', r.text);
+  check('anthropic: usage in input and output tokens', r.data && r.data.usage.input_tokens === 12 && r.data.usage.output_tokens === 5, r.text);
+  check('anthropic: system prompt and max_tokens reach the provider', seen.b[0] && seen.b[0].body.messages[0].role === 'system' && seen.b[0].body.messages[0].content === 'Be brief' && seen.b[0].body.max_tokens === 100 && seen.b[0].auth === 'Bearer ' + KEYS.b);
+  check('anthropic: routed and receipted like any request', r.headers.get('x-tessel-provider') === 'mock-b' && /^req_/.test(r.headers.get('x-tessel-receipt') || ''));
+  await sleep(400);
+  r = await call('GET', '/v1/receipts/' + r.headers.get('x-tessel-receipt'), { token: K });
+  check('anthropic: the receipt names the protocol', r.data && r.data.protocol === 'anthropic', r.text);
+  r = await call('POST', '/v1/messages', { headers: AH, body: { model: 'test/echo-1', messages: [{ role: 'user', content: 'hi' }] } });
+  check('anthropic: errors in the Anthropic shape', r.status === 400 && r.data.type === 'error' && r.data.error.type === 'invalid_request_error' && /max_tokens/.test(r.data.error.message), r.text);
+  r = await call('POST', '/v1/messages', { headers: { 'anthropic-version': '2023-06-01' }, body: { model: 'test/echo-1', max_tokens: 10, messages: [{ role: 'user', content: 'hi' }] } });
+  check('anthropic: no key is a 401 authentication_error', r.status === 401 && r.data.error.type === 'authentication_error', r.text);
+  let ar = await fetch(BASE + '/v1/messages', { method: 'POST', headers: { ...AH, 'content-type': 'application/json' }, body: JSON.stringify({ model: 'test/echo-1', max_tokens: 50, stream: true, messages: [{ role: 'user', content: 'Say hello' }] }) });
+  let at = await ar.text();
+  let evs = at.split('\n\n').filter((x) => x.includes('data:')).map((x) => JSON.parse(x.split('\n').find((l) => l.startsWith('data:')).slice(5)));
+  const atext = evs.filter((e) => e.type === 'content_block_delta').map((e) => e.delta.text).join('');
+  const mdelta = evs.find((e) => e.type === 'message_delta');
+  check('anthropic stream: message_start, text deltas, message_delta, message_stop', ar.status === 200 && evs[0].type === 'message_start' && atext === 'Hello from B' && mdelta && mdelta.delta.stop_reason === 'end_turn' && mdelta.usage.output_tokens === 5 && evs[evs.length - 1].type === 'message_stop', at.slice(0, 400));
+  const tools = [{ name: 'get_weather', description: 'Weather for a city', input_schema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] } }];
+  seen.b.length = 0;
+  r = await call('POST', '/v1/messages', { headers: AH, body: { model: 'test/echo-1', max_tokens: 50, tools, tool_choice: { type: 'any' }, messages: [
+    { role: 'user', content: 'Weather in Paris?' },
+    { role: 'assistant', content: [{ type: 'tool_use', id: 'toolu_1', name: 'get_weather', input: { city: 'Paris' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'Sunny' }] },
+  ] } });
+  check('anthropic tools: a tool call comes back as a tool_use block', r.status === 200 && r.data.stop_reason === 'tool_use' && r.data.content[0].type === 'tool_use' && r.data.content[0].name === 'get_weather' && r.data.content[0].input.city === 'Paris', r.text);
+  const sentB = seen.b[0] && seen.b[0].body;
+  check('anthropic tools: tools, tool_choice and tool results are translated', sentB && sentB.tools[0].function.name === 'get_weather' && sentB.tool_choice === 'required' && sentB.messages[1].tool_calls[0].id === 'toolu_1' && sentB.messages[2].role === 'tool' && sentB.messages[2].tool_call_id === 'toolu_1' && sentB.messages[2].content === 'Sunny', JSON.stringify(sentB && sentB.messages));
+  ar = await fetch(BASE + '/v1/messages', { method: 'POST', headers: { ...AH, 'content-type': 'application/json' }, body: JSON.stringify({ model: 'test/echo-1', max_tokens: 50, stream: true, tools, messages: [{ role: 'user', content: 'Weather in Paris?' }] }) });
+  at = await ar.text();
+  evs = at.split('\n\n').filter((x) => x.includes('data:')).map((x) => JSON.parse(x.split('\n').find((l) => l.startsWith('data:')).slice(5)));
+  const tstart = evs.find((e) => e.type === 'content_block_start');
+  const pj = evs.filter((e) => e.type === 'content_block_delta' && e.delta.type === 'input_json_delta').map((e) => e.delta.partial_json).join('');
+  check('anthropic stream tools: tool_use block with input_json_delta', tstart && tstart.content_block.type === 'tool_use' && tstart.content_block.name === 'get_weather' && pj === '{"city":"Paris"}' && evs.find((e) => e.type === 'message_delta').delta.stop_reason === 'tool_use', at.slice(0, 500));
+
+  // Gemini protocol
+  const GH = { 'x-goog-api-key': K };
+  seen.b.length = 0;
+  r = await call('POST', '/v1beta/models/test%2Fecho-1:generateContent', { headers: GH, body: { contents: [{ role: 'user', parts: [{ text: 'Say hello' }] }], systemInstruction: { parts: [{ text: 'Be brief' }] }, generationConfig: { maxOutputTokens: 50, temperature: 0.1 } } });
+  check('gemini: a reply in the generateContent shape', r.status === 200 && r.data.candidates[0].content.role === 'model' && r.data.candidates[0].content.parts[0].text === 'Hello from B' && r.data.candidates[0].finishReason === 'STOP', r.text);
+  check('gemini: usageMetadata', r.data && r.data.usageMetadata.promptTokenCount === 12 && r.data.usageMetadata.candidatesTokenCount === 5, r.text);
+  check('gemini: system instruction and generation config reach the provider', seen.b[0] && seen.b[0].body.messages[0].content === 'Be brief' && seen.b[0].body.max_tokens === 50 && seen.b[0].body.temperature === 0.1);
+  r = await call('POST', '/v1beta/models/test/echo-1:generateContent?key=' + K, { body: { contents: [{ parts: [{ text: 'Say hello' }] }] } });
+  check('gemini: the key as ?key=, the model id with a plain slash', r.status === 200 && r.data.candidates[0].content.parts[0].text === 'Hello from B', r.text);
+  await sleep(400);
+  r = await call('GET', '/v1/receipts/' + r.headers.get('x-tessel-receipt'), { token: K });
+  check('gemini: the receipt names the protocol', r.data && r.data.protocol === 'gemini', r.text);
+  let gr = await fetch(BASE + '/v1beta/models/test%2Fecho-1:streamGenerateContent?alt=sse', { method: 'POST', headers: { ...GH, 'content-type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Say hello' }] }] }) });
+  let gt = await gr.text();
+  let gev = gt.split(/\r?\n\r?\n/).filter((x) => x.startsWith('data:')).map((x) => JSON.parse(x.slice(5)));
+  const gtext = gev.map((e) => e.candidates[0].content.parts.map((p) => p.text || '').join('')).join('');
+  const glast = gev[gev.length - 1];
+  check('gemini stream (alt=sse): text chunks, then finishReason and usage', gr.status === 200 && /event-stream/.test(gr.headers.get('content-type')) && gtext === 'Hello from B' && glast.candidates[0].finishReason === 'STOP' && glast.usageMetadata.candidatesTokenCount === 5, gt.slice(0, 400));
+  r = await call('POST', '/v1beta/models/test%2Fecho-1:streamGenerateContent', { headers: GH, body: { contents: [{ role: 'user', parts: [{ text: 'Say hello' }] }] } });
+  check('gemini stream without alt=sse: a JSON array', r.status === 200 && Array.isArray(r.data) && r.data.length >= 2, r.text.slice(0, 300));
+  const gtools = [{ functionDeclarations: [{ name: 'get_weather', description: 'Weather for a city', parameters: { type: 'object', properties: { city: { type: 'string' } } } }] }];
+  seen.b.length = 0;
+  r = await call('POST', '/v1beta/models/test%2Fecho-1:generateContent', { headers: GH, body: { tools: gtools, contents: [
+    { role: 'user', parts: [{ text: 'Weather in Paris?' }] },
+    { role: 'model', parts: [{ functionCall: { name: 'get_weather', args: { city: 'Paris' } } }] },
+    { role: 'user', parts: [{ functionResponse: { name: 'get_weather', response: { sky: 'sunny' } } }] },
+  ] } });
+  check('gemini tools: a function call comes back as functionCall', r.status === 200 && r.data.candidates[0].content.parts[0].functionCall.name === 'get_weather' && r.data.candidates[0].content.parts[0].functionCall.args.city === 'Paris', r.text);
+  const gsent = seen.b[0] && seen.b[0].body;
+  check('gemini tools: declarations, calls and responses are matched up', gsent && gsent.tools[0].function.name === 'get_weather' && gsent.messages[1].tool_calls[0].id === gsent.messages[2].tool_call_id && gsent.messages[2].content === '{"sky":"sunny"}', JSON.stringify(gsent && gsent.messages));
+  r = await call('POST', '/v1beta/models/nope%2Fnone:generateContent', { headers: GH, body: { contents: [{ parts: [{ text: 'hi' }] }] } });
+  check('gemini: errors in the Google shape', r.status === 404 && r.data.error.code === 404 && r.data.error.status === 'NOT_FOUND', r.text);
+  r = await call('POST', '/v1beta/models/test%2Fecho-1:generateContent', { body: { contents: [{ parts: [{ text: 'hi' }] }] } });
+  check('gemini: no key is UNAUTHENTICATED', r.status === 401 && r.data.error.status === 'UNAUTHENTICATED', r.text);
+  r = await call('POST', '/v1/chat/completions', { headers: { 'x-api-key': 'tsl_' + 'x'.repeat(40) }, body: { model: 'test/echo-1', messages: msgs } });
+  check('a wrong key in x-api-key is refused', r.status === 401 && r.data.error.code === 'invalid_api_key', r.text);
 
   // activity, revoke, delete
   r = await call('GET', '/v1/account/activity?limit=5', { token: S });

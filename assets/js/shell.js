@@ -1,6 +1,6 @@
 /* Tessel — single-page router and the shared docs/console shell.
    Routes are plain hashes: #grain, #docs, #docs-quickstart, #app-keys,
-   #provide-setup, #blog, #terms … Anything else is a landing-page anchor. */
+   #roadmap, #blog, #terms … Anything else is a landing-page anchor. */
 (function () {
   'use strict';
   const T = window.Tessel;

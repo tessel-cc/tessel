@@ -1,6 +1,6 @@
 // Small helpers shared by the gateway: responses, errors, ids, encodings.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export class HttpError extends Error {
   constructor(status, message, code = null, extra = null) {

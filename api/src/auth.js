@@ -51,21 +51,27 @@ export async function verifyPrivy(token, env) {
   return payload.sub;
 }
 
-function bearer(req) {
+// The key comes as "Authorization: Bearer <key>" (OpenAI, the console), or the
+// way the Anthropic and Gemini SDKs send it: "x-api-key", "x-goog-api-key" or
+// "?key=". Console sign-ins only ever use the Authorization header.
+function credential(req) {
   const m = /^Bearer\s+(\S+)\s*$/i.exec(req.headers.get('authorization') || '');
-  if (!m) throw new HttpError(401, 'Missing API key. Send it as "Authorization: Bearer <key>". Create a key in the console at https://tessel.cc/#app-keys.', 'missing_api_key');
-  return m[1];
+  if (m) return { token: m[1], how: 'bearer' };
+  const other = (req.headers.get('x-api-key') || req.headers.get('x-goog-api-key') || new URL(req.url).searchParams.get('key') || '').trim();
+  if (/^tsl_[0-9A-Za-z]{20,80}$/.test(other)) return { token: other, how: 'api-key' };
+  throw new HttpError(401, 'Missing API key. Send it as "Authorization: Bearer <key>" (or "x-api-key" for the Anthropic protocol, "x-goog-api-key" for Gemini). Create a key in the console at https://tessel.cc/#app-keys.', 'missing_api_key');
 }
 
 // mode: 'any' (API key or session) or 'session' (console only)
 export async function authenticate(req, env, mode = 'any') {
-  const token = bearer(req);
+  const { token, how } = credential(req);
   if (token.startsWith('tsl_')) {
     if (mode === 'session') throw new HttpError(403, 'This needs your Tessel sign-in, not an API key. Use the console at https://tessel.cc/#app-keys.', 'session_required');
     const row = await env.DB.prepare('SELECT id, user_id FROM api_keys WHERE hash = ? AND revoked_at IS NULL').bind(await sha256Hex(token)).first();
     if (!row) throw new HttpError(401, 'This API key is not valid or was revoked.', 'invalid_api_key');
     return { userId: row.user_id, keyId: row.id };
   }
+  if (how !== 'bearer') throw new HttpError(401, 'This API key is not valid.', 'invalid_api_key');
   const sub = await verifyPrivy(token, env);
   if (!sub) throw new HttpError(401, 'Your sign-in is not valid or has expired. Sign in again at https://tessel.cc/#signin.', 'invalid_session');
   return { userId: sub, keyId: null };

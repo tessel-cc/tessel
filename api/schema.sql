@@ -54,7 +54,30 @@ CREATE TABLE IF NOT EXISTS requests (
   attempts       TEXT,                  -- JSON: providers tried, status, time
   considered     TEXT,                  -- JSON: offers in route order
   market         TEXT,                  -- hash of the price data used
-  note           TEXT
+  note           TEXT,
+  route          TEXT,                  -- price, speed, reliability or balanced
+  protocol       TEXT                   -- openai, anthropic or gemini
 );
 CREATE INDEX IF NOT EXISTS requests_user_time ON requests (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS requests_time ON requests (created_at);
+
+-- Provider performance, measured from requests sent through Tessel, one row per
+-- provider, model and UTC day. Counts and times only: no user, key, prompt or
+-- reply. Used to route by speed and reliability; rows older than 30 days are
+-- deleted by the daily cron trigger.
+CREATE TABLE IF NOT EXISTS provider_stats (
+  provider   TEXT NOT NULL,
+  model      TEXT NOT NULL,             -- Tessel model id
+  day        TEXT NOT NULL,             -- YYYY-MM-DD, UTC
+  ok         INTEGER NOT NULL DEFAULT 0, -- attempts answered
+  fails      INTEGER NOT NULL DEFAULT 0, -- attempts down, overloaded, rate-limited or timed out
+  ttft_ms    INTEGER NOT NULL DEFAULT 0, -- sum of time to first token, streamed answers
+  ttft_n     INTEGER NOT NULL DEFAULT 0,
+  gen_ms     INTEGER NOT NULL DEFAULT 0, -- sum of generation time, answers with 8+ output tokens
+  gen_tokens INTEGER NOT NULL DEFAULT 0, -- sum of output tokens in those answers
+  PRIMARY KEY (provider, model, day)
+);
+
+-- Upgrading a database made before version 0.2.0:
+--   ALTER TABLE requests ADD COLUMN route TEXT;
+--   ALTER TABLE requests ADD COLUMN protocol TEXT;
