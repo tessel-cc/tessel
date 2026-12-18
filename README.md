@@ -681,7 +681,7 @@ Then open <http://localhost:8765>. Opening `index.html` straight from disk also 
 python3 scripts/build_single.py --zip
 ```
 
-- `dist/tessel.html`: the whole site in one file, about 730 KB. CSS, JavaScript and fonts are inlined, so it opens from disk with no network requests. Sign-in and Connect wallet are not included in this file.
+- `dist/tessel.html`: the whole site in one file, about 820 KB. CSS, JavaScript and fonts are inlined, so it opens from disk with no network requests. Sign-in and Connect wallet are not included in this file.
 - `dist/tessel-site.zip`: `index.html` and the full `assets/` folder, sign-in included. Unzip it and serve it from any static host.
 
 `dist/` is not committed.
