@@ -5,7 +5,7 @@ One API over the providers you already pay. It sends each request to the provide
 Tessel does not resell anything here. You add your own keys for the providers you already use (DeepInfra, Groq, Z.AI and so on). Tessel compares their public list prices for the model you ask for, calls the one your route picks with **your** key and gives you a receipt. Each provider bills you directly.
 
 > [!NOTE]
-> **Status.** Version 0.2.0, live at **`https://tessel-api.tessel-cc.workers.dev`**, the address in `<meta name="tessel-api">` in [`index.html`](../index.html). The address `api.tessel.cc` is on the [Roadmap](https://tessel.cc/#roadmap-address): it needs tessel.cc's DNS on Cloudflare (see [Deploy](#deploy), step 6).
+> **Status.** Version 0.2.0, live at **`https://api.tessel.cc`**, the address in `<meta name="tessel-api">` in [`index.html`](../index.html). The Worker's own address, `https://api.tessel.cc`, answers too.
 >
 > Checked against the live deployment: health, models, providers, statistics, the errors for a missing or wrong key or sign-in, CORS and unknown endpoints. All three protocols, the four routes, retries, streaming, sealing and receipts are covered by the [tests](#tests) against mock providers. The Anthropic and Gemini protocols and the speed, reliability and balanced routes have not yet been tried against a real provider.
 
@@ -95,7 +95,7 @@ Create a Tessel API key and add at least one provider key in the console, on [AP
 import os
 from openai import OpenAI
 
-client = OpenAI(base_url="https://tessel-api.tessel-cc.workers.dev/v1", api_key=os.environ["TESSEL_API_KEY"])
+client = OpenAI(base_url="https://api.tessel.cc/v1", api_key=os.environ["TESSEL_API_KEY"])
 reply = client.chat.completions.create(
     model="zai/glm-5.3",
     messages=[{"role": "user", "content": "Say hello in five words."}],
@@ -106,7 +106,7 @@ print(reply.tessel)  # {'receipt': ..., 'provider': ..., 'provider_model': ..., 
 ```
 
 ```bash
-curl https://tessel-api.tessel-cc.workers.dev/v1/chat/completions \
+curl https://api.tessel.cc/v1/chat/completions \
   -H "Authorization: Bearer $TESSEL_API_KEY" \
   -H "Content-Type: application/json" \
   -H "X-Tessel-Providers: deepinfra,groq" \
@@ -120,7 +120,7 @@ The Anthropic SDK takes the address without `/v1`:
 import os
 import anthropic
 
-client = anthropic.Anthropic(base_url="https://tessel-api.tessel-cc.workers.dev", api_key=os.environ["TESSEL_API_KEY"])
+client = anthropic.Anthropic(base_url="https://api.tessel.cc", api_key=os.environ["TESSEL_API_KEY"])
 reply = client.messages.create(
     model="moonshot/kimi-k3",
     max_tokens=200,
@@ -135,7 +135,7 @@ And so does the Google Gen AI SDK:
 import os
 from google import genai
 
-client = genai.Client(api_key=os.environ["TESSEL_API_KEY"], http_options={"base_url": "https://tessel-api.tessel-cc.workers.dev"})
+client = genai.Client(api_key=os.environ["TESSEL_API_KEY"], http_options={"base_url": "https://api.tessel.cc"})
 reply = client.models.generate_content(model="deepseek/deepseek-v4-pro", contents="Say hello in five words.")
 print(reply.text)
 ```
@@ -329,6 +329,8 @@ Keep a copy in a password manager. If it is lost, saved provider keys cannot be 
 
 **4. Deploy.**
 
+`wrangler.toml` serves the Worker on `api.tessel.cc` (step 6), which works only on the Cloudflare account that holds the tessel.cc zone. On any other account, put a `#` in front of the `routes` line first.
+
 ```bash
 npm run deploy
 ```
@@ -343,12 +345,14 @@ Wrangler prints the address, `https://tessel-api.<your-subdomain>.workers.dev`. 
 
 Commit and push. The console's API keys, Playground, Compare, Activity and Usage pages switch to the gateway for signed-in users.
 
-**6. Serve it on api.tessel.cc (optional).** A Worker custom domain needs the domain's DNS on Cloudflare:
+**6. Serve it on api.tessel.cc.** This is how the live gateway is set up. A Worker custom domain needs the domain's DNS on Cloudflare:
 
-1. Add `tessel.cc` as a site in Cloudflare (free plan). Cloudflare copies the existing DNS records; check that the GitHub Pages records are there (`A` records for `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, the matching `AAAA` records and `CNAME www → tessel-cc.github.io`), set to **DNS only**.
-2. At Spaceship, replace the nameservers with the two Cloudflare gives you.
-3. When the zone is active, remove the `#` in front of `routes` in `wrangler.toml` and run `npm run deploy` again.
+1. Add `tessel.cc` as a site in Cloudflare (free plan). Cloudflare copies the existing DNS records; check that the GitHub Pages records are there (`A` records for `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, the matching `AAAA` records and `CNAME www → tessel-cc.github.io`), set to **DNS only**. Proxied records would get in the way of the HTTPS certificate GitHub Pages issues for tessel.cc.
+2. At Spaceship, replace the nameservers with the two Cloudflare gives you (with DNSSEC off).
+3. When the zone is active, run `npm run deploy` with the `routes` line in `wrangler.toml`. Wrangler adds the `api.tessel.cc` record and its certificate itself.
 4. Set `<meta name="tessel-api" content="https://api.tessel.cc">` and push.
+
+The GitHub Pages custom domain stays `tessel.cc`. `api.tessel.cc` belongs to the Worker only; setting it as the Pages custom domain takes the site offline.
 
 With the DNS on Cloudflare, Cloudflare Email Routing can also forward `hello@`, `providers@` and `security@tessel.cc` to your own inbox.
 

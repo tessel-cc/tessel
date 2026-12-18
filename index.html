@@ -8,7 +8,7 @@
   <meta name="description" content="Compare every provider’s public price for the same AI model, side by side, and send requests through one OpenAI-compatible API to the cheapest provider you hold a key for.">
   <link rel="canonical" href="https://tessel.cc/">
   <meta name="theme-color" content="#f3f0e8">
-  <meta name="tessel-api" content="https://tessel-api.tessel-cc.workers.dev">
+  <meta name="tessel-api" content="https://api.tessel.cc">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tessel">
   <meta property="og:url" content="https://tessel.cc/">
@@ -239,13 +239,13 @@
         <small>Any OpenAI SDK · Chat Completions</small>
         <h3>OpenAI-compatible API</h3>
         <p>Point your SDK at Tessel and use your Tessel key. Streaming, tools and images work as they do today.</p>
-        <button class="cmd" type="button" data-api="/v1" data-copy="https://tessel-api.tessel-cc.workers.dev/v1">https://tessel-api.tessel-cc.workers.dev/v1</button>
+        <button class="cmd" type="button" data-api="/v1" data-copy="https://api.tessel.cc/v1">https://api.tessel.cc/v1</button>
       </article>
       <article class="card cc">
         <small>Anthropic SDK · Gemini SDK</small>
         <h3>Messages and generateContent</h3>
         <p>Keep the Anthropic or Google SDK and set its base URL. Same routing, same receipts, errors in each SDK’s own shape.</p>
-        <button class="cmd" type="button" data-api="" data-copy="https://tessel-api.tessel-cc.workers.dev">https://tessel-api.tessel-cc.workers.dev</button>
+        <button class="cmd" type="button" data-api="" data-copy="https://api.tessel.cc">https://api.tessel.cc</button>
       </article>
       <article class="card cc agent">
         <div class="ahead"><small>Claude Code, Codex and other agents</small>
@@ -261,7 +261,7 @@
         <small>LiteLLM and other gateways</small>
         <h3>Add an upstream</h3>
         <p>Keep your gateway. Add Tessel as one more upstream with your key.</p>
-        <button class="cmd" type="button" data-api="/v1" data-litellm data-copy="model: openai/anthropic/claude-haiku-5.5&#10;api_base: https://tessel-api.tessel-cc.workers.dev/v1">api_base: https://tessel-api.tessel-cc.workers.dev/v1</button>
+        <button class="cmd" type="button" data-api="/v1" data-litellm data-copy="model: openai/anthropic/claude-haiku-5.5&#10;api_base: https://api.tessel.cc/v1">api_base: https://api.tessel.cc/v1</button>
       </article>
     </div>
     <div class="models" data-reveal>
@@ -368,7 +368,7 @@
     <ul>
       <li id="faq-today"><details open><summary>What works today?</summary><div class="ans">
         <p>Everything on this page is live: each provider’s public list price from <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a>, refreshed every hour; sign-in with an emailed code or a wallet, through Privy; the console; and the API on your own provider keys, with the OpenAI, Anthropic and Gemini protocols, routing by price, speed, reliability or a balance, failover and a receipt for every request.</p>
-        <p>The one exception is the $TESSEL utilities, which switch on when the contract address is published. Work that is planned, such as credits, the api.tessel.cc address and the provider network, is on the <a href="#roadmap">Roadmap</a>.</p></div></details></li>
+        <p>The one exception is the $TESSEL utilities, which switch on when the contract address is published. Work that is planned, such as credits and the provider network, is on the <a href="#roadmap">Roadmap</a>.</p></div></details></li>
       <li><details><summary>Who can see my data?</summary><div class="ans">
         <p>Tessel passes your prompt to the provider you are routed to and the reply back to you, and stores neither. The provider handles them under its own terms, on your own account with it.</p>
         <p>Tessel keeps a receipt with metadata only, for 30 days, and no IP addresses. Provider keys are sealed with AES-256-GCM and Tessel keys are kept only as hashes.</p>

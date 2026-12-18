@@ -20,13 +20,13 @@ Tessel compares what every provider charges for the same model and sends each re
 > **Live**
 > - **Model prices.** Each provider's public list price for 16 models, from the [models.dev](https://models.dev) catalog, refreshed every hour.
 > - **Sign-in.** An email code or a wallet, run by [Privy](https://privy.io).
-> - **The API, on your own provider keys**, at `https://tessel-api.tessel-cc.workers.dev`: OpenAI Chat Completions, Anthropic Messages and Gemini `generateContent`, streamed or not, with tools and images.
+> - **The API, on your own provider keys**, at `https://api.tessel.cc`: OpenAI Chat Completions, Anthropic Messages and Gemini `generateContent`, streamed or not, with tools and images.
 > - **Routing** by price, speed, reliability or a balance of the three, measured from real requests, never above the model maker's own price.
 > - **Failover** across up to three providers per request, and **a receipt for every request** with every attempt on it.
 > - **The console**: API keys, provider keys, Activity, Usage, Playground, Compare, Models and Status.
 >
 > **On the [Roadmap](https://tessel.cc/#roadmap)**
-> - Next: the `api.tessel.cc` address, credits and payments, and the `$TESSEL` utilities.
+> - Next: credits and payments, and the `$TESSEL` utilities.
 > - Later: the provider network and payouts, model tests, Grain and the Tessel client, the confidential (TEE) gateway, the security scanner and team workspaces.
 >
 > The `$TESSEL` section on the main page is the one exception: its contract address (CA) is *Coming soon*, and its utilities switch on when the CA is published.
@@ -188,10 +188,10 @@ Five cards, each with its own interactive 3D scene: routing, prompt caching, fai
 
 Four ways in, each with something you can copy. The addresses follow `<meta name="tessel-api">`.
 
-- **OpenAI-compatible API**: base URL `https://tessel-api.tessel-cc.workers.dev/v1`
-- **Messages and generateContent**: base URL `https://tessel-api.tessel-cc.workers.dev` for the Anthropic and Google SDKs
+- **OpenAI-compatible API**: base URL `https://api.tessel.cc/v1`
+- **Messages and generateContent**: base URL `https://api.tessel.cc` for the Anthropic and Google SDKs
 - **Let your agent do it**: a prompt you paste into Claude Code, Codex or another coding agent, with a tab to remove Tessel again
-- **Add an upstream**: `api_base: https://tessel-api.tessel-cc.workers.dev/v1` for LiteLLM and other gateways
+- **Add an upstream**: `api_base: https://api.tessel.cc/v1` for LiteLLM and other gateways
 
 ### 9. Every model, one key · The whole switch is three lines
 
@@ -325,13 +325,12 @@ The site is a single page with hash routes, so every page below has its own link
 
 ### Roadmap · [`#roadmap`](https://tessel.cc/#roadmap)
 
-<img src="docs/media/screens/26-roadmap.png" alt="The Roadmap page: a Live today list, then Next cards for api.tessel.cc, credits and payments, and the $TESSEL utilities">
+<img src="docs/media/screens/26-roadmap.png" alt="The Roadmap page: a Live today list, then Next cards for credits and payments, and the $TESSEL utilities">
 
 Everything that is planned, in one place. **Live today** lists what runs now. **Next** and **Later** list each planned item with what it does and what it still **needs** before it can ship:
 
 | | Item | Needs |
 |---|---|---|
-| Next | `api.tessel.cc` | The tessel.cc DNS moved to Cloudflare |
 | Next | Credits and payments | A payment processor and provider accounts that Tessel pays for |
 | Next | `$TESSEL` utilities | The contract address, and credits |
 | Later | Provider network and payouts (5% market fee) | Credits, model tests and a payout partner |
@@ -505,7 +504,7 @@ The Tessel API lives in [`api/`](api). It is a [Cloudflare Worker](https://devel
 import os
 from openai import OpenAI
 
-client = OpenAI(base_url="https://tessel-api.tessel-cc.workers.dev/v1", api_key=os.environ["TESSEL_API_KEY"])
+client = OpenAI(base_url="https://api.tessel.cc/v1", api_key=os.environ["TESSEL_API_KEY"])
 client.chat.completions.create(model="zai/glm-5.3", messages=[{"role": "user", "content": "Hi"}])
 ```
 
@@ -521,7 +520,7 @@ For each request the gateway reads the hourly price data, keeps the providers yo
 | Stored | No prompts or replies. Receipts and provider statistics are deleted after 30 days |
 | Tests | `cd api && npm test`: 91 end-to-end checks against mock providers |
 
-**Status.** Live at `https://tessel-api.tessel-cc.workers.dev`. The address `api.tessel.cc` is on the [Roadmap](https://tessel.cc/#roadmap-address): it needs tessel.cc's DNS on Cloudflare. The public endpoints, sign-in checks, error replies and CORS were checked against the live deployment. Routing on all four routes, retries, streaming, the three protocols and receipts were tested end to end against mock providers; the Anthropic and Gemini protocols and the speed, reliability and balanced routes have not yet been tried against a real provider. [`api/README.md`](api/README.md#deploy) has the deploy steps.
+**Status.** Live at `https://api.tessel.cc`, a custom domain of the Worker; the Worker's own address, `https://api.tessel.cc`, answers too. The public endpoints, sign-in checks, error replies and CORS were checked against the live deployment. Routing on all four routes, retries, streaming, the three protocols and receipts were tested end to end against mock providers; the Anthropic and Gemini protocols and the speed, reliability and balanced routes have not yet been tried against a real provider. [`api/README.md`](api/README.md#deploy) has the deploy steps.
 
 **How the site uses it.** [`assets/js/api.js`](assets/js/api.js) reads the gateway address from `<meta name="tessel-api">` in `index.html`. While that is empty, the site calls no API and the console works from your browser alone. When it holds an address that answers `GET /v1/health`, as it does now, the console's **API keys**, **Playground**, **Compare**, **Activity** and **Usage** pages use the gateway for signed-in users: real provider keys, real replies with their receipts, and usage over 30 days. The Status page and the docs say so too.
 
@@ -692,7 +691,7 @@ python3 scripts/build_single.py --zip
 
 The repository is ready for GitHub Pages: `CNAME` holds `tessel.cc` and `.nojekyll` makes Pages serve the files as they are.
 
-**1. DNS at the registrar.** tessel.cc is registered with Spaceship.
+**1. DNS.** tessel.cc is registered with Spaceship, and its DNS is on Cloudflare (nameservers `nikon.ns.cloudflare.com` and `shubhi.ns.cloudflare.com`), so the API can run at `api.tessel.cc`. The GitHub Pages records, all set to **DNS only**:
 
 | Type | Host | Value |
 |---|---|---|
@@ -706,9 +705,9 @@ The repository is ready for GitHub Pages: `CNAME` holds `tessel.cc` and `.nojeky
 | AAAA | `@` | `2606:50c0:8003::153` |
 | CNAME | `www` | `tessel-cc.github.io` |
 
-Remove any other `A` record on `@`, such as the registrar's parking page.
+Remove any other `A` record on `@`, such as the registrar's parking page. `api.tessel.cc` is added by Cloudflare for the Worker (see [`api/README.md`](api/README.md#deploy), step 6).
 
-**2. Pages settings.** In *Settings → Pages*, set the source to **GitHub Actions**. Set the custom domain to `tessel.cc`, wait for the DNS check to pass, then tick **Enforce HTTPS**. `www.tessel.cc` redirects to `tessel.cc`.
+**2. Pages settings.** In *Settings → Pages*, set the source to **GitHub Actions**. Set the custom domain to `tessel.cc` (never `api.tessel.cc`, which belongs to the API), wait for the DNS check to pass, then tick **Enforce HTTPS**. `www.tessel.cc` redirects to `tessel.cc`.
 
 **3. Verify the domain (recommended).** In your GitHub account settings under *Pages*, add `tessel.cc`. GitHub shows a `TXT` record named `_github-pages-challenge-tessel-cc`. Add it at the registrar. Once verified, no other GitHub account can publish to the domain.
 

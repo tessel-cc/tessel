@@ -734,7 +734,7 @@
     ],
   };
   // The API address follows <meta name="tessel-api"> (see assets/js/api.js).
-  const API_BASE = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://tessel-api.tessel-cc.workers.dev';
+  const API_BASE = ((document.querySelector('meta[name="tessel-api"]') || {}).content || '').trim().replace(/\/+$/, '') || 'https://api.tessel.cc';
   const apiUrl = (s) => s.split('https://api.tessel.cc').join(API_BASE);
   for (const k of Object.keys(CODE)) CODE[k] = CODE[k].map(([t, ...rest]) => [apiUrl(t), ...rest]);
   document.querySelectorAll('#developers .cmd[data-api]').forEach((b) => {

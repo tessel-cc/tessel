@@ -10,7 +10,7 @@
   const LIVE = [
     ['Model prices', 'Every provider’s public list price, refreshed hourly'],
     ['Sign-in', 'Emailed code or wallet, through Privy'],
-    ['The API', 'OpenAI, Anthropic and Gemini protocols on your own provider keys'],
+    ['The API', 'At api.tessel.cc: OpenAI, Anthropic and Gemini protocols on your own provider keys'],
     ['Routing', 'Price, speed, reliability or balanced, measured from real requests'],
     ['Failover', 'Up to three providers per request'],
     ['Receipts', 'Every request, every attempt, kept 30 days'],
@@ -18,9 +18,6 @@
   ];
 
   const ITEMS = [
-    { id: 'address', when: 'Next', t: 'api.tessel.cc',
-      d: 'The API moves to its own address on tessel.cc. It answers at tessel-api.tessel-cc.workers.dev today, and that address keeps working after the move.',
-      needs: 'The tessel.cc DNS moved to Cloudflare.' },
     { id: 'credits', when: 'Next', t: 'Credits and payments',
       d: 'One prepaid balance for every provider: top up by card, pay per request at the provider’s price, and set a hard spending cap on each key. Tessel buys the inference for you, so you no longer need an account at each provider.',
       needs: 'A payment processor and provider accounts that Tessel pays for.' },
