@@ -81,3 +81,17 @@ CREATE TABLE IF NOT EXISTS provider_stats (
 -- Upgrading a database made before version 0.2.0:
 --   ALTER TABLE requests ADD COLUMN route TEXT;
 --   ALTER TABLE requests ADD COLUMN protocol TEXT;
+
+-- Tessel Chat (the free chat on tessel.cc): counts only, no message text.
+-- who is '*' for everyone together, 'v:' + a daily-salted hash of a visitor's
+-- network address, or 'u:' + a hash of a signed-in user's id. Per-visitor rows
+-- are deleted after two days and daily totals after 30, by the cron trigger.
+CREATE TABLE IF NOT EXISTS free_chat_usage (
+  day        TEXT NOT NULL,             -- YYYY-MM-DD, UTC
+  who        TEXT NOT NULL,
+  messages   INTEGER NOT NULL DEFAULT 0,
+  tokens_in  INTEGER NOT NULL DEFAULT 0,
+  tokens_out INTEGER NOT NULL DEFAULT 0,
+  cost_usd   REAL NOT NULL DEFAULT 0,   -- worked out from Anthropic's list prices
+  PRIMARY KEY (day, who)
+);

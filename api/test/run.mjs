@@ -78,6 +78,7 @@ const mock = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/market.json') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(MARKET)); }
     if (u.pathname === '/jwks.json') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ keys: [JWK] })); }
+    if (u.pathname === '/anthropic/v1/messages') return anthropicMock(req, res, raw, u);
     const m = /^\/(a|b)\/(chat\/completions|models)$/.exec(u.pathname);
     if (!m) { res.writeHead(404); return res.end('not found'); }
     const who = m[1];
@@ -124,6 +125,55 @@ const mock = http.createServer((req, res) => {
   });
 });
 
+// ---------- mock Anthropic Messages API, for Tessel Chat
+const ANTHROPIC_KEY = 'sk-ant-test-0000';
+const ant = { mode: 'ok', seen: [] };
+function anthropicMock(req, res, raw, u) {
+  const body = JSON.parse(raw || '{}');
+  ant.seen.push({ headers: req.headers, body, query: u.search });
+  const err = (code, type, message) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'error', error: { type, message } })); };
+  const key = req.headers['x-api-key'] || (/^Bearer (\S+)$/.exec(req.headers.authorization || '') || [])[1];
+  if (process.env.DEBUG_ANT) console.error('ANT', u.search, JSON.stringify(req.headers));
+  if (key !== ANTHROPIC_KEY || ant.mode === '401') return err(401, 'authentication_error', 'invalid x-api-key');
+  if (ant.mode === 'credit') return err(400, 'invalid_request_error', 'Your credit balance is too low to access the Anthropic API.');
+  if (ant.mode === '529') return err(529, 'overloaded_error', 'Overloaded');
+  res.writeHead(200, { 'content-type': 'text/event-stream' });
+  const ev = [
+    ['message_start', { type: 'message_start', message: { id: 'msg_test1', type: 'message', role: 'assistant', model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 20, output_tokens: 1 } } }],
+    ['content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } }],
+    ['content_block_delta', { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'sig' } }],
+    ['content_block_stop', { type: 'content_block_stop', index: 0 }],
+    ['content_block_start', { type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } }],
+    ['content_block_delta', { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'Hello' } }],
+    ['content_block_delta', { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: ' there' } }],
+    ['content_block_stop', { type: 'content_block_stop', index: 1 }],
+    ['message_delta', { type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 100 } }],
+    ['message_stop', { type: 'message_stop' }],
+  ];
+  let i = 0;
+  const tick = () => {
+    if (i < ev.length) { const [name, data] = ev[i++]; res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`); setTimeout(tick, 10); }
+    else res.end();
+  };
+  tick();
+}
+
+// Posts to Tessel Chat and reads the event stream back.
+async function chat(messages, { origin = 'https://tessel.cc', token } = {}) {
+  const h = { 'content-type': 'application/json' };
+  if (origin) h.origin = origin;
+  if (token) h.authorization = 'Bearer ' + token;
+  const r = await fetch(BASE + '/v1/free-chat', { method: 'POST', headers: h, body: JSON.stringify({ messages }) });
+  const text = await r.text();
+  if (!/event-stream/.test(r.headers.get('content-type') || '')) {
+    let data = null;
+    try { data = JSON.parse(text); } catch {}
+    return { status: r.status, data, text, headers: r.headers };
+  }
+  const events = text.split('\n\n').filter((x) => x.startsWith('data: ')).map((x) => JSON.parse(x.slice(6)));
+  return { status: r.status, events, reply: events.filter((e) => e.t).map((e) => e.t).join(''), end: events[events.length - 1], text, headers: r.headers };
+}
+
 // ---------- tiny test runner
 let passed = 0, failed = 0;
 const results = [];
@@ -154,6 +204,8 @@ async function main() {
   const vars = {
     DEV_PROVIDER_URL: `http://127.0.0.1:${MOCK_PORT}`, PRIVY_JWKS_URL: `http://127.0.0.1:${MOCK_PORT}/jwks.json`,
     MARKET_URL: `http://127.0.0.1:${MOCK_PORT}/market.json`, TESSEL_MASTER_KEY: master, ALLOWED_ORIGINS: 'https://tessel.cc',
+    ANTHROPIC_API_KEY: ANTHROPIC_KEY, ANTHROPIC_BASE_URL: `http://127.0.0.1:${MOCK_PORT}/anthropic`,
+    FREE_CHAT_PER_VISITOR: '3', FREE_CHAT_PER_USER: '5', FREE_CHAT_DAILY_USD: '1',
   };
   const args = [WRANGLER, 'dev', '--local', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', STATE, '--show-interactive-dev-session=false'];
   for (const [k, v] of Object.entries(vars)) args.push('--var', `${k}:${v}`);
@@ -259,10 +311,10 @@ async function suite() {
   seen.a.length = seen.b.length = 0;
   r = await call('POST', '/v1/chat/completions', { token: K, body: { model: 'test/echo-1', messages: msgs, temperature: 0.2 } });
   const cost1 = Math.round((((12 - 4) * 0.2 + 4 * 0.05 + 5 * 0.4) / 1e6) * 1e8) / 1e8;
-  check('chat: served by the cheapest provider you hold a key for', r.status === 200 && r.headers.get('x-tessel-provider') === 'mock-b' && r.data.choices[0].message.content === 'Hello from B', r.text);
-  check('chat: provider got its own model id, your key, your parameters', seen.b.length === 1 && seen.b[0].body.model === 'echo-b' && seen.b[0].auth === 'Bearer ' + KEYS.b && seen.b[0].body.temperature === 0.2);
-  check('chat: cost worked out from list prices, cached tokens at the cache price', r.data.tessel && r.data.tessel.cost_usd === cost1 && r.headers.get('x-tessel-cost-usd') === String(cost1), JSON.stringify(r.data && r.data.tessel));
-  check('chat: provider cookies are not passed on', !r.headers.get('set-cookie'));
+  check('free chat: served by the cheapest provider you hold a key for', r.status === 200 && r.headers.get('x-tessel-provider') === 'mock-b' && r.data.choices[0].message.content === 'Hello from B', r.text);
+  check('free chat: provider got its own model id, your key, your parameters', seen.b.length === 1 && seen.b[0].body.model === 'echo-b' && seen.b[0].auth === 'Bearer ' + KEYS.b && seen.b[0].body.temperature === 0.2);
+  check('free chat: cost worked out from list prices, cached tokens at the cache price', r.data.tessel && r.data.tessel.cost_usd === cost1 && r.headers.get('x-tessel-cost-usd') === String(cost1), JSON.stringify(r.data && r.data.tessel));
+  check('free chat: provider cookies are not passed on', !r.headers.get('set-cookie'));
   const rid = r.headers.get('x-tessel-receipt');
   await sleep(400);
   r = await call('GET', '/v1/receipts/' + rid, { token: K });
@@ -440,8 +492,85 @@ async function suite() {
   r = await call('DELETE', '/v1/account', { token: S });
   const left = ['users', 'api_keys', 'provider_keys', 'requests'].map((tb) => d1(`SELECT COUNT(*) AS n FROM ${tb}`)[0].n);
   check('delete account removes everything', r.status === 200 && left.every((n) => n === 0), JSON.stringify(left));
+  await freeChatSuite(S);
   r = await call('GET', '/v1/nope');
   check('unknown endpoint: 404 in the OpenAI error shape', r.status === 404 && r.data.error.type === 'not_found_error', r.text);
+}
+
+async function freeChatSuite(S) {
+  const day = new Date().toISOString().slice(0, 10);
+  const hi = [{ role: 'user', content: 'Hi there' }];
+  let r = await call('GET', '/v1/health');
+  check('free chat: health says Tessel Chat is on', r.status === 200 && r.data.free_chat === true && r.data.version === '0.3.0', r.text);
+  r = await call('GET', '/v1/free-chat', { headers: { origin: 'https://tessel.cc' } });
+  check('free chat: status for a visitor', r.status === 200 && r.data.enabled && r.data.open && r.data.model === 'claude-opus-5-6' && r.data.model_name === 'Claude Opus 5.6' && !r.data.signed_in && r.data.limit === 3 && r.data.remaining === 3 && /T00:00:00Z$/.test(r.data.resets_at), r.text);
+  check('free chat: only tessel.cc gets CORS', r.headers.get('access-control-allow-origin') === 'https://tessel.cc');
+
+  let c = await chat(hi, { origin: null });
+  check('free chat: no Origin is refused', c.status === 403 && c.data.error.code === 'origin_not_allowed', c.text);
+  c = await chat(hi, { origin: 'https://evil.example' });
+  check('free chat: another site is refused', c.status === 403, c.text);
+  c = await chat([{ role: 'user', content: 'Hi' }, { role: 'assistant', content: 'Hello' }]);
+  check('free chat: the last message must be the visitor’s', c.status === 400 && c.data.error.code === 'invalid_request', c.text);
+  c = await chat([{ role: 'user', content: 'x'.repeat(4001) }]);
+  check('free chat: a message over 4,000 characters is refused', c.status === 413 && c.data.error.code === 'message_too_long', c.text);
+  check('free chat: refused requests do not count', d1(`SELECT COUNT(*) AS n FROM free_chat_usage`)[0].n === 0);
+
+  ant.seen.length = 0;
+  c = await chat(hi);
+  const sent = ant.seen[0];
+  check('free chat: streams the reply, then done with what is left', c.status === 200 && c.reply === 'Hello there' && c.end.done && c.end.stop === 'end_turn' && c.end.remaining === 2, c.text);
+  check('free chat: calls the Messages API with Tessel’s key and the fallback beta', sent && (sent.headers['x-api-key'] === ANTHROPIC_KEY || sent.headers.authorization === 'Bearer ' + ANTHROPIC_KEY) && /server-side-fallback-2026-07-01/.test(sent.headers['anthropic-beta'] || ''), JSON.stringify(sent && sent.headers));
+  check('free chat: model, low effort, refusal fallbacks, streaming, capped reply', sent && sent.body.model === 'claude-opus-5-6' && sent.body.output_config.effort === 'low' && sent.body.fallbacks === 'default' && sent.body.stream === true && sent.body.max_tokens === 4096 && !('temperature' in sent.body) && !('thinking' in sent.body), JSON.stringify(sent && sent.body).slice(0, 300));
+  check('free chat: system prompt and the conversation as sent', sent && /Tessel Chat/.test(sent.body.system) && sent.body.messages.length === 1 && sent.body.messages[0].content === 'Hi there', JSON.stringify(sent && sent.body.messages));
+  await sleep(300);
+  let all = d1(`SELECT * FROM free_chat_usage WHERE who = '*'`)[0];
+  check('free chat: the day’s total counts tokens and cost, not text', all && all.day === day && all.messages === 1 && all.tokens_in === 20 && all.tokens_out === 100 && Math.abs(all.cost_usd - 0.00208) < 1e-9 && !JSON.stringify(all).includes('Hi there'), JSON.stringify(all));
+  const vis = d1(`SELECT * FROM free_chat_usage WHERE who LIKE 'v:%'`);
+  check('free chat: the visitor is a hash, with one message', vis.length === 1 && /^v:[0-9a-f]{32}$/.test(vis[0].who) && vis[0].messages === 1, JSON.stringify(vis));
+
+  // history: the newest 20 messages, starting with the visitor
+  ant.seen.length = 0;
+  const long = [];
+  for (let i = 0; i < 31; i++) long.push({ role: i % 2 ? 'assistant' : 'user', content: 'turn ' + i });
+  c = await chat(long);
+  const lm = ant.seen[0] && ant.seen[0].body.messages;
+  check('free chat: history is trimmed to the newest turns and starts with the visitor', c.status === 200 && lm && lm.length <= 20 && lm[0].role === 'user' && lm[lm.length - 1].content === 'turn 30', JSON.stringify(lm && lm.map((x) => x.content)));
+
+  c = await chat(hi);
+  check('free chat: third message of three', c.status === 200 && c.end.remaining === 0, c.text);
+  c = await chat(hi);
+  check('free chat: the daily limit is kept, with a sign-in hint', c.status === 429 && c.data.error.code === 'free_chat_limit' && /Sign in/.test(c.data.error.message), c.text);
+  r = await call('GET', '/v1/free-chat', { headers: { origin: 'https://tessel.cc' } });
+  check('free chat: status shows none left', r.data.remaining === 0 && r.data.used === 3, r.text);
+
+  // signed in: its own, higher limit
+  r = await call('GET', '/v1/free-chat', { token: S, headers: { origin: 'https://tessel.cc' } });
+  check('free chat: a signed-in user has a higher limit', r.status === 200 && r.data.signed_in && r.data.limit === 5 && r.data.remaining === 5, r.text);
+  c = await chat(hi, { token: S });
+  check('free chat: a signed-in user can chat after the visitor limit', c.status === 200 && c.end.remaining === 4, c.text);
+  const users = d1(`SELECT who FROM free_chat_usage WHERE who LIKE 'u:%'`);
+  check('free chat: users are stored as a hash, not their id', users.length === 1 && !users[0].who.includes('did:privy'), JSON.stringify(users));
+
+  // the API refuses the key, or there is no credit left: paused, and the message is given back
+  ant.mode = '401';
+  c = await chat(hi, { token: S });
+  check('free chat: a refused key pauses chat without saying why', c.status === 503 && c.data.error.code === 'free_chat_paused' && !/x-api-key|sk-ant/.test(c.text), c.text);
+  ant.mode = 'credit';
+  c = await chat(hi, { token: S });
+  check('free chat: no credit left also pauses chat', c.status === 503 && c.data.error.code === 'free_chat_paused', c.text);
+  ant.mode = 'ok';
+  await sleep(300);
+  r = await call('GET', '/v1/free-chat', { token: S, headers: { origin: 'https://tessel.cc' } });
+  check('free chat: failed calls do not use up messages', r.data.remaining === 4, r.text);
+
+  // the daily budget for everyone
+  d1(`UPDATE free_chat_usage SET cost_usd = 1.5 WHERE who = '*'`);
+  c = await chat(hi, { token: S });
+  check('free chat: closes when the day’s budget is spent', c.status === 429 && c.data.error.code === 'free_chat_budget' && /00:00 UTC/.test(c.data.error.message), c.text);
+  r = await call('GET', '/v1/free-chat', { token: S, headers: { origin: 'https://tessel.cc' } });
+  check('free chat: status says closed for today', r.data.enabled && r.data.open === false, r.text);
+  d1(`UPDATE free_chat_usage SET cost_usd = 0 WHERE who = '*'`);
 }
 
 main();

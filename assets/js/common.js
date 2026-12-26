@@ -324,7 +324,7 @@
       note.textContent = 'Signing you in…';
       T.auth.signIn({ email: me.email || '', via: 'claude' })
         .then(() => {
-          note.textContent = 'Signed in. Opening your console…';
+          note.textContent = T.authBack ? 'Signed in.' : 'Signed in. Opening your console…';
           setTimeout(() => (onDone ? onDone() : T.go('app-keys')), 350);
         })
         .catch(() => { go.disabled = false; note.textContent = 'We could not save your account just now. Please try again.'; });
@@ -348,7 +348,7 @@
       return m && m.length < 160 ? m : '';
     };
     const done = () => {
-      note.textContent = 'Signed in. Opening your console…';
+      note.textContent = T.authBack ? 'Signed in.' : 'Signed in. Opening your console…';
       setTimeout(() => (onDone ? onDone() : T.go ? T.go('app-keys') : (location.hash = 'app-keys')), 450);
     };
     const reset = () => {
@@ -419,7 +419,8 @@
   const auth = document.querySelector('.auth');
   if (auth) {
     const box = auth.querySelector('.auth-form');
-    const signedIn = () => { close(); T.go ? T.go('app-keys') : (location.hash = 'app-keys'); };
+    // back to Tessel Chat if sign-in started there, otherwise on to the console
+    const signedIn = () => { const back = T.authBack; close(); T.authBack = false; T.go ? T.go(back ? 'chat' : 'app-keys') : (location.hash = back ? 'chat' : 'app-keys'); };
     let ctl = T.renderAuth(box, { id: 'ov' }, signedIn);
     if (T.live) T.live.on(() => { if (!auth.classList.contains('open')) ctl = T.renderAuth(box, { id: 'ov' }, signedIn); });
     let signal = null, lastFocus = null, prevHash = '';
@@ -456,6 +457,7 @@
         return;
       }
       prevHash = location.hash === '#signin' ? '' : location.hash;
+      T.authBack = prevHash === '#chat';
       history.replaceState(null, '', '#signin');
       open();
     });

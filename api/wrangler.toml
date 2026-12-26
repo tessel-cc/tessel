@@ -13,9 +13,18 @@ PRIVY_APP_ID = "cmxrywruv009a0glbl8piznpc"
 MARKET_URL = "https://tessel.cc/assets/data/market.json"
 ALLOWED_ORIGINS = "https://tessel.cc,https://www.tessel.cc"
 RATE_PER_MINUTE = "120"
+# Tessel Chat, the free chat on tessel.cc. It opens once the ANTHROPIC_API_KEY
+# secret is set, and is paid for from that key's Claude API credits.
+FREE_CHAT_MODEL = "claude-opus-5-6"
+FREE_CHAT_EFFORT = "low"
+FREE_CHAT_MAX_TOKENS = "4096"
+FREE_CHAT_DAILY_USD = "5"      # budget for all visitors together, per UTC day
+FREE_CHAT_PER_VISITOR = "15"   # messages per visitor per UTC day
+FREE_CHAT_PER_USER = "50"      # messages per signed-in user per UTC day
 
-# Secret, never in this file: TESSEL_MASTER_KEY (32 random bytes, base64).
-# Set it with:  npx wrangler secret put TESSEL_MASTER_KEY
+# Secrets, never in this file:
+#   TESSEL_MASTER_KEY  32 random bytes, base64:  npx wrangler secret put TESSEL_MASTER_KEY
+#   ANTHROPIC_API_KEY  a Claude API key for Tessel Chat:  npx wrangler secret put ANTHROPIC_API_KEY
 
 [[d1_databases]]
 binding = "DB"

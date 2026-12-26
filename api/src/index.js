@@ -1,6 +1,7 @@
 // Tessel API gateway: a Cloudflare Worker with a D1 database.
 //
 // Public:   GET /v1/health, GET /v1/models, GET /v1/providers, GET /v1/stats
+// tessel.cc: GET|POST /v1/free-chat                  (Tessel Chat, see freechat.js)
 // API key or console sign-in:
 //           POST /v1/chat/completions                 (OpenAI)
 //           POST /v1/messages                         (Anthropic)
@@ -21,6 +22,7 @@ import { chatCompletions } from './chat.js';
 import { anthropicMessages, anthropicError } from './anthropic.js';
 import { geminiGenerate, geminiError } from './gemini.js';
 import { publicStats } from './stats.js';
+import { freeChat, freeChatStatus, freeChatEnabled } from './freechat.js';
 
 const MAX_KEYS = 25;
 const KEEP_DAYS = 30;
@@ -36,7 +38,7 @@ function cors(req, env, path) {
     'access-control-max-age': '86400',
     vary: 'Origin',
   };
-  if (path.startsWith('/v1/account')) {
+  if (path.startsWith('/v1/account') || path === '/v1/free-chat') {
     const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
     if (origin && allowed.includes(origin)) h['access-control-allow-origin'] = origin;
     h['access-control-allow-headers'] = 'authorization, content-type';
@@ -60,6 +62,7 @@ async function health(env) {
   out.encryption = !!env.TESSEL_MASTER_KEY;
   out.protocols = ['openai', 'anthropic', 'gemini'];
   out.routes = ['price', 'speed', 'reliability', 'balanced'];
+  out.free_chat = freeChatEnabled(env);
   try {
     await env.DB.prepare('SELECT 1').first();
     out.database = true;
@@ -261,6 +264,11 @@ async function route(req, env, ctx, url) {
   if (m === 'GET' && p === '/v1/providers') return providers(env);
   if (m === 'GET' && p === '/v1/stats') return json(await publicStats(env), 200, { 'cache-control': 'public, max-age=60' });
 
+  if (p === '/v1/free-chat') {
+    if (m === 'GET') return freeChatStatus(req, env);
+    if (m === 'POST') return freeChat(req, env, ctx);
+    throw new HttpError(405, 'Use GET or POST.', 'method_not_allowed');
+  }
   if (p === '/v1/chat/completions') {
     if (m !== 'POST') throw new HttpError(405, 'Use POST.', 'method_not_allowed');
     return chatCompletions(req, env, ctx, await authenticate(req, env, 'any'));
@@ -326,6 +334,9 @@ export default {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM requests WHERE created_at < ?').bind(cut),
       env.DB.prepare('DELETE FROM provider_stats WHERE day < ?').bind(cut.slice(0, 10)),
+      // Tessel Chat: per-visitor counts go after two days, daily totals after 30
+      env.DB.prepare("DELETE FROM free_chat_usage WHERE day < ? AND who <> '*'").bind(nowIso(Date.now() - 2 * 864e5).slice(0, 10)),
+      env.DB.prepare('DELETE FROM free_chat_usage WHERE day < ?').bind(cut.slice(0, 10)),
     ]);
   },
 };

@@ -25,7 +25,8 @@ Tessel does not resell anything here. You add your own keys for the providers yo
 10. [Run it locally](#run-it-locally)
 11. [Tests](#tests)
 12. [Deploy](#deploy)
-13. [Files](#files)
+13. [Tessel Chat](#tessel-chat)
+14. [Files](#files)
 
 ---
 
@@ -71,6 +72,8 @@ Every route keeps the same eligibility rules, so no route ever picks an offer ab
 | `POST /v1/messages` | key or session | Anthropic Messages, streaming or not. Text, images, tools and tool results are carried over; extended thinking and Anthropic-only options (`top_k`, `metadata`, `cache_control`) are not sent on. |
 | `POST /v1beta/models/{model}:generateContent` | key or session | Gemini. `:streamGenerateContent?alt=sse` streams. Text, images, function declarations, calls and responses are carried over; safety settings, cached content and thinking are not sent on. `/v1/models/…` works too. |
 | `GET /v1/receipts/{id}` | key or session | One receipt, only for its owner. |
+| `GET /v1/free-chat` | none, or session | [Tessel Chat](#tessel-chat): whether it is open, the model, and how many free messages you have left today. |
+| `POST /v1/free-chat` | none, or session; tessel.cc only | Tessel Chat: `{"messages": [{"role": "user", "content": "…"}]}`, answered by Claude as a stream of server-sent events. |
 | `GET /v1/account` | session | You, your Tessel API keys, your provider keys (last four characters only) and usage over 30 days. |
 | `DELETE /v1/account` | session | Deletes your account, keys, provider keys and receipts. |
 | `GET /v1/account/activity?limit=50` | session | Your latest receipts (at most 200). |
@@ -360,12 +363,43 @@ With the DNS on Cloudflare, Cloudflare Email Routing can also forward `hello@`, 
 
 ---
 
+## Tessel Chat
+
+A free chat on [tessel.cc/#chat](https://tessel.cc/#chat), answered by Claude through the [Anthropic SDK](https://github.com/anthropics/anthropic-sdk-typescript) and paid for from Tessel's own Claude API credits ([`src/freechat.js`](src/freechat.js)). Visitors need no key and no account.
+
+**Switch it on.** Create an API key in the [Claude Console](https://platform.claude.com) (Settings → API keys) and add credits under Billing. A claude.ai subscription does not cover API use. Then save the key as a Worker secret, either in the Cloudflare dashboard (Workers & Pages → tessel-api → Settings → Variables and Secrets → Add → Secret, named `ANTHROPIC_API_KEY`) or with:
+
+```bash
+npx wrangler secret put ANTHROPIC_API_KEY
+```
+
+`GET /v1/health` then reports `"free_chat": true`, and the site shows its Chat links. Delete the secret, or set `FREE_CHAT = "off"`, to close chat again.
+
+**What keeps the bill in check.** All of these are `[vars]` in [`wrangler.toml`](wrangler.toml):
+
+| Setting | Default | What it does |
+|---|---|---|
+| `FREE_CHAT_MODEL` | `claude-opus-5-6` | The Claude model that answers. `claude-haiku-5-5` costs about a fortieth as much. |
+| `FREE_CHAT_EFFORT` | `low` | How much the model thinks before it answers. |
+| `FREE_CHAT_MAX_TOKENS` | `4096` | The longest reply, thinking included. |
+| `FREE_CHAT_DAILY_USD` | `5` | The most all visitors together may spend in a UTC day, worked out from the token counts the API returns. Chat closes until 00:00 UTC when it is reached. |
+| `FREE_CHAT_PER_VISITOR` | `15` | Messages per visitor per UTC day. |
+| `FREE_CHAT_PER_USER` | `50` | Messages per signed-in user per UTC day. |
+
+Each message is at most 4,000 characters, only the newest 20 messages of a conversation are sent, and only tessel.cc may call the chat from a browser. A spend limit on the key's workspace in the Claude Console is a good second guard.
+
+**Data.** No message text is stored. D1 keeps counts per UTC day in `free_chat_usage`: messages, tokens and cost for everyone together, and per visitor under a hash of their network address that changes daily (or a hash of their user id when signed in). Per-visitor rows are deleted after two days. Anthropic receives the conversation to answer it.
+
+**Model notes.** Claude Opus 5.6 needs 30-day data retention on the Anthropic account (not zero data retention). The gateway turns on Anthropic's server-side refusal fallbacks (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) for the models that take them, so a request a safety classifier declines can be answered by another Claude model; Claude Haiku 5.5 has none.
+
+---
+
 ## Files
 
 ```
 api/
 ├── wrangler.toml      Worker settings, D1 binding, daily cron, public vars
-├── schema.sql         D1 tables: users, api_keys, provider_keys, requests, provider_stats
+├── schema.sql         D1 tables: users, api_keys, provider_keys, requests, provider_stats, free_chat_usage
 ├── package.json
 ├── src/
 │   ├── index.js       router, CORS, health, models, stats, account, keys, receipts
@@ -373,11 +407,12 @@ api/
 │   ├── anthropic.js   /v1/messages: Anthropic Messages to and from Chat Completions
 │   ├── gemini.js      Gemini generateContent to and from Chat Completions
 │   ├── stats.js       measured success rate and speed, route ordering, /v1/stats
+│   ├── freechat.js    /v1/free-chat: Tessel Chat on Claude, daily limits and budget
 │   ├── providers.js   provider ids, names and OpenAI-compatible base URLs
 │   ├── market.js      loads and caches the price data
 │   ├── auth.js        Tessel API keys and Privy JWT checks
 │   ├── vault.js       AES-256-GCM sealing of provider keys
 │   └── util.js        errors, JSON, ids, hashing
 └── test/
-    └── run.mjs        end-to-end tests with mock providers
+    └── run.mjs        end-to-end tests with mock providers and a mock Anthropic API
 ```
