@@ -29,7 +29,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/base.css?v=p1">
-  <link rel="stylesheet" href="assets/css/landing.css?v=p1">
+  <link rel="stylesheet" href="assets/css/landing.css?v=ca1">
   <link rel="stylesheet" href="assets/css/shell.css?v=p1">
   <link rel="stylesheet" href="assets/css/grain.css?v=p1">
   <link rel="stylesheet" href="assets/css/chat.css?v=c1">
@@ -303,13 +303,13 @@
     <div class="split" data-reveal>
       <div class="copy">
         <h2 class="h2">$TESSEL, a token you use. <em>Every use ties to something Tessel sells.</em></h2>
-        <p class="lede">$TESSEL is the utility token of the Tessel market, on Base. Its contract address (CA) is coming soon. You will pay for credits with it at 30% off and lock it for higher limits, and providers will post it as a bond. Each use switches on with the part of Tessel it belongs to, and is announced on @tesselcc_ the day it does.</p>
+        <p class="lede">$TESSEL is the utility token of the Tessel market, live on Base. You will pay for credits with it at 30% off and lock it for higher limits, and providers will post it as a bond. Each use switches on with the part of Tessel it belongs to, and is announced on @tesselcc_ the day it does.</p>
         <div class="acts">
           <a class="btn dark" href="https://x.com/tesselcc_" target="_blank" rel="noopener">Follow @tesselcc_ <i>→</i></a>
           <a class="btn line" href="#faq-token">Read the token FAQ</a>
         </div>
       </div>
-      <figure class="card tok-card" aria-label="$TESSEL facts: on Base, contract address (CA) coming soon, utilities rolling out">
+      <figure class="card tok-card" aria-label="$TESSEL facts: on Base, its contract address, utilities rolling out">
         <div class="tok-stage" aria-hidden="true">
           <div class="tok-coin">
             <i class="tok-edge" style="--z:-1"></i><i class="tok-edge" style="--z:-2"></i><i class="tok-edge" style="--z:-3"></i><i class="tok-edge" style="--z:-4"></i><i class="tok-edge" style="--z:-5"></i><i class="tok-edge" style="--z:-6"></i><i class="tok-edge" style="--z:-7"></i><i class="tok-edge" style="--z:-8"></i>
@@ -319,11 +319,11 @@
         </div>
         <dl class="tok-facts">
           <div><dt>Ticker</dt><dd>$TESSEL</dd></div>
-          <div class="tok-ca"><dt>Contract address (CA)</dt><dd><span class="tok-soon"><span class="tok-dot"></span>Coming soon</span></dd></div>
+          <div class="tok-ca"><dt>Contract address (CA)</dt><dd><code class="tok-addr" translate="no">0xF699926f41123DB762fEaFfA49155fc217f3cccc</code><span class="tok-ca-acts"><button class="tok-btn" type="button" data-copy-ca="0xF699926f41123DB762fEaFfA49155fc217f3cccc">Copy</button><a class="tok-btn" href="https://basescan.org/token/0xF699926f41123DB762fEaFfA49155fc217f3cccc" target="_blank" rel="noopener">View on Basescan <i aria-hidden="true">↗</i></a></span></dd></div>
           <div><dt>Network</dt><dd>Base <span class="tok-sub">EVM · chain ID 8453</span></dd></div>
           <div><dt>Utilities</dt><dd>Rolling out: Pay and Lock with Tessel credits, Bond and Vote with the provider network</dd></div>
         </dl>
-        <p class="tok-warn">Trust only a Base contract address posted on tessel.cc and on <a href="https://x.com/tesselcc_" target="_blank" rel="noopener">@tesselcc_</a>. Anything else is not ours.</p>
+        <p class="tok-warn">This is the only official $TESSEL contract address. It is posted on tessel.cc and on <a href="https://x.com/tesselcc_" target="_blank" rel="noopener">@tesselcc_</a>; any other address is not ours.</p>
       </figure>
     </div>
 
@@ -347,7 +347,7 @@
       <div class="card tok-road">
         <small>How it rolls out</small>
         <ol>
-          <li><span>Soon</span><p><b>$TESSEL on Base.</b> Its contract address will be posted on tessel.cc and on @tesselcc_.</p></li>
+          <li><span>Live</span><p><b>$TESSEL on Base.</b> Its contract address is above and on @tesselcc_.</p></li>
           <li><span>Next</span><p><b>Pay and Lock</b> arrive with Tessel credits, in the Console.</p></li>
           <li><span>Later</span><p><b>Provider bonds and voting</b> open with the provider network.</p></li>
         </ol>
@@ -372,7 +372,7 @@
     <ul>
       <li id="faq-today"><details open><summary>What works today?</summary><div class="ans">
         <p>Everything on this page is live: each provider’s public list price from <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a>, refreshed every hour; sign-in with an emailed code or a wallet, through Privy; the console; and the API on your own provider keys, with the OpenAI, Anthropic and Gemini protocols, routing by price, speed, reliability or a balance, failover and a receipt for every request.</p>
-        <p>The one exception is $TESSEL: its contract address on Base is coming soon, and its uses switch on with Tessel credits and the provider network. Work that is planned, such as credits and the provider network, is on the <a href="#roadmap">Roadmap</a>.</p></div></details></li>
+        <p>The one exception is $TESSEL: the token is live on Base, and its uses switch on with Tessel credits and the provider network. Work that is planned, such as credits and the provider network, is on the <a href="#roadmap">Roadmap</a>.</p></div></details></li>
       <li><details><summary>Who can see my data?</summary><div class="ans">
         <p>Tessel passes your prompt to the provider you are routed to and the reply back to you, and stores neither. The provider handles them under its own terms, on your own account with it.</p>
         <p>Tessel keeps a receipt with metadata only, for 30 days, and no IP addresses. Provider keys are sealed with AES-256-GCM and Tessel keys are kept only as hashes.</p>
@@ -389,7 +389,7 @@
         <p>Only if you list fallback models in the <code>X-Tessel-Fallbacks</code> header.</p>
         <p>Tessel first tries the other eligible providers of the model you chose. If none can answer, it moves through your fallbacks in order. Otherwise it returns an error.</p></div></details></li>
       <li id="faq-token"><details><summary>Is there a Tessel token?</summary><div class="ans">
-        <p>Yes: $TESSEL, on Base. Its contract address (CA) is coming soon. It will be posted only on tessel.cc and on <a href="https://x.com/tesselcc_" target="_blank" rel="noopener">@tesselcc_</a>; treat any other address as a scam.</p>
+        <p>Yes: $TESSEL, live on Base. Its contract address is <code translate="no">0xF699926f41123DB762fEaFfA49155fc217f3cccc</code>. It is posted only on tessel.cc and on <a href="https://x.com/tesselcc_" target="_blank" rel="noopener">@tesselcc_</a>; treat any other address as a scam.</p>
         <p>It is a utility token: pay for credits at 30% off, lock it for higher limits, and, for providers, post it as a bond. Pay and Lock arrive with Tessel credits, and bonds and voting with the provider network; each is announced on @tesselcc_ the day it switches on. It pays no yield and no share of revenue, and you will never need it to use Tessel. <a href="#token">See how it works</a>.</p></div></details></li>
     </ul>
   </section>
@@ -416,7 +416,7 @@
         <nav aria-label="Legal"><h3>Legal</h3><ul><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#dpa">DPA</a></li></ul></nav>
       </div>
     </div>
-    <div class="base"><small>Everything on this page is live, apart from $TESSEL: its contract address on Base is coming soon, and its utilities switch on with Tessel credits and the provider network. Model prices are each provider’s public list price via models.dev, refreshed hourly; sign-in runs on Privy; the API runs on your own provider keys. Planned work is on the <a href="#roadmap">Roadmap</a>.</small><span class="cr">© <span data-year>2026</span> Tessel · tessel.cc</span></div>
+    <div class="base"><small>Everything on this page is live. $TESSEL is live on Base, and its utilities switch on with Tessel credits and the provider network. Model prices are each provider’s public list price via models.dev, refreshed hourly; sign-in runs on Privy; the API runs on your own provider keys. Planned work is on the <a href="#roadmap">Roadmap</a>.</small><span class="cr">© <span data-year>2026</span> Tessel · tessel.cc</span></div>
   </footer>
 </div>
 
@@ -446,7 +446,7 @@
 <script src="assets/js/console.js"></script>
 <script src="assets/js/grain.js?v=p1"></script>
 <script src="assets/js/pages.js?v=c1"></script>
-<script src="assets/js/roadmap.js?v=x1"></script>
+<script src="assets/js/roadmap.js?v=ca1"></script>
 <script src="assets/js/chat.js?v=c1"></script>
 <script src="assets/js/wallet.js?v=p1"></script>
 </body>
