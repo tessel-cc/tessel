@@ -14,6 +14,28 @@ Tessel compares what every provider charges for the same model and sends each re
 
 </div>
 
+## Quick start
+
+Use Tessel without installing anything. It takes about two minutes.
+
+1. Open [tessel.cc](https://tessel.cc) and **Sign in** with an email code or a wallet.
+2. In the console, open **API keys**. Under **Your provider keys**, add a key for a provider you already use (Groq, DeepInfra, Together AI, Z.AI and 34 others).
+3. On the same page, select **Create key** to get a Tessel API key (`tsl_…`).
+4. Point your SDK at Tessel. Only the base URL and the key change:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="https://api.tessel.cc/v1", api_key="tsl_...")
+reply = client.chat.completions.create(
+    model="zai/glm-5.3",
+    messages=[{"role": "user", "content": "Hi"}],
+)
+print(reply.choices[0].message.content)
+```
+
+Each request goes to the cheapest provider you hold a key for, never above the model maker's own price. Add the header `X-Tessel-Route: speed`, `reliability` or `balanced` to route another way. The reply's `x-tessel-receipt` header names its receipt, which you can open in the console's **Activity**. The Anthropic and Gemini SDKs work too, with the base URL `https://api.tessel.cc`: see [`api/README.md`](api/README.md).
+
 > [!NOTE]
 > **Everything on tessel.cc's main page is live.** Planned work is not on it: it is listed on one page, the [Roadmap](https://tessel.cc/#roadmap), with what each item still needs.
 >
