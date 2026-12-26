@@ -13,18 +13,23 @@
   T.isMobile = () => window.matchMedia('(max-width: 959px)').matches;
 
   /* ---------- brand ---------- */
-  T.MARK =
-    '<svg viewBox="0 0 22 20" aria-hidden="true" fill="currentColor">' +
-    '<rect x="0" y="0" width="6" height="6" rx="1.1"/>' +
-    '<rect x="8" y="0" width="6" height="6" rx="1.1"/>' +
-    '<rect x="16" y="0" width="6" height="6" rx="1.1" class="acc"/>' +
-    '<rect x="0" y="7" width="6" height="6" rx="1.1" class="acc"/>' +
-    '<rect x="8" y="7" width="6" height="6" rx="1.1"/>' +
-    '<rect x="16" y="7" width="6" height="6" rx="1.1"/>' +
-    '<rect x="0" y="14" width="6" height="6" rx="1.1"/>' +
-    '<rect x="8" y="14" width="6" height="6" rx="1.1" class="acc"/>' +
-    '<rect x="16" y="14" width="6" height="6" rx="1.1"/>' +
-    '</svg>';
+  // The Orbit mark: a planet (currentColor) with a purple ring. The gap where
+  // the ring passes in front is cut with a mask, so it sits on any background;
+  // each copy gets its own mask id.
+  let markN = 0;
+  T.mark = () => {
+    const id = 'tmk' + ++markN;
+    const front = 'M92.65 34.77A46 15 -22 0 1 7.35 69.23', back = 'M7.35 69.23A46 15 -22 0 1 92.65 34.77';
+    return (
+      '<svg viewBox="2 22 96 60" aria-hidden="true" fill="currentColor">' +
+      `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">` +
+      `<rect width="100" height="100" fill="#fff"/><path d="${front}" fill="none" stroke="#000" stroke-width="14"/></mask></defs>` +
+      `<path class="acc" d="${back}" fill="none" stroke="#8a63d2" stroke-width="7" stroke-linecap="round"/>` +
+      `<circle cx="50" cy="52" r="27" mask="url(#${id})"/>` +
+      `<path class="acc" d="${front}" fill="none" stroke="#8a63d2" stroke-width="7" stroke-linecap="round"/>` +
+      '</svg>'
+    );
+  };
   // Times on the site are always English and always UTC, labelled as such,
   // whatever language or time zone the visitor's browser uses.
   const UTC = { timeZone: 'UTC' };
@@ -38,9 +43,9 @@
   T.marketModel = (id) => (T.market ? T.market.models.find((m) => m.id === id) : null);
 
   T.NAME = 'Tessel';
-  T.logoHTML = () => `<span class="logo">${T.MARK}<b>Tessel</b></span>`;
+  T.logoHTML = () => `<span class="logo">${T.mark()}<b>Tessel</b></span>`;
   document.querySelectorAll('[data-logo]').forEach((el) => (el.innerHTML = T.logoHTML()));
-  document.querySelectorAll('[data-mark]').forEach((el) => (el.innerHTML = T.MARK));
+  document.querySelectorAll('[data-mark]').forEach((el) => (el.innerHTML = T.mark()));
 
   /* ---------- toast ---------- */
   let toastEl, toastTimer;

@@ -7,7 +7,7 @@
   --panel: #ffffff; --panel-2: #f5f3ee; --line: rgba(27, 26, 22, .1); --line-2: rgba(27, 26, 22, .17);
   --tx: #1b1a16; --tx-2: #45423b; --tx-3: #6b665c; --tx-4: #8f897d;
   --hover: rgba(27, 26, 22, .05); --on: rgba(27, 26, 22, .075); --card: #ffffff; --field: #ffffff;
-  --inv: #1b1a16; --inv-tx: #fff; --code: #f5f3ee; --mark: #dcebdf;
+  --inv: #1b1a16; --inv-tx: #fff; --code: #f5f3ee; --mark: #e7defa;
   --ok: #2f6b4a; --ok-bg: #e2ece3; --bad: #b5431f; --bad-bg: #f6e3db;
   font-family: var(--sans); font-size: 15px; line-height: 1.55; color: var(--tx);
   background: var(--bg);
@@ -19,9 +19,9 @@ html[data-ui="dark"] .v-docs, html[data-ui="dark"] .v-console {
   --panel: #201f1b; --panel-2: #2a2823; --line: rgba(255, 250, 235, .08); --line-2: rgba(255, 250, 235, .14);
   --tx: #efebe1; --tx-2: #cdc7b9; --tx-3: #a19b8e; --tx-4: #7f7a6e;
   --hover: rgba(255, 250, 235, .06); --on: rgba(255, 250, 235, .09); --card: #2a2823; --field: #181713;
-  --inv: #efebe1; --inv-tx: #161511; --code: #2a2823; --mark: rgba(111, 180, 138, .18);
+  --inv: #efebe1; --inv-tx: #161511; --code: #2a2823; --mark: rgba(169, 139, 234, .18);
   --ok: #8fcca5; --ok-bg: rgba(143, 204, 165, .12); --bad: #f0a38b; --bad-bg: rgba(240, 163, 139, .12);
-  --yellow: #6fb48a;
+  --yellow: #8a63d2;
   color-scheme: dark;
 }
 html[data-ui="dark"] body:has(.v-docs:not([hidden])), html[data-ui="dark"] body:has(.v-console:not([hidden])) { background: #141310; }
@@ -93,7 +93,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .in:focus, .fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--yellow); outline-offset: 1px; border-color: transparent; }
 .fld small { color: var(--tx-3); font-size: 12.5px; }
 .chk { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.chk input { width: 18px; height: 18px; accent-color: #2f6b4a; }
+.chk input { width: 18px; height: 18px; accent-color: #7a52c8; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; background: var(--hover); color: var(--tx-2); white-space: nowrap; }
 .chip.ok { background: var(--ok-bg); color: var(--ok); }
 .chip.bad { background: var(--bad-bg); color: var(--bad); }
@@ -336,4 +336,4 @@ html[data-ui="dark"] .cmpcol { box-shadow: inset 0 0 0 1px var(--line); }
 .doc .dsoon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 26px; padding: 10px 14px; border-radius: 10px; background: var(--panel-2); color: var(--tx-2); font-size: 13.5px; line-height: 1.5; }
 .doc .dsoon .soon { margin: 0; background: transparent; color: var(--tx); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 12px; }
 .doc .dsoon a { color: var(--tx); }
-.doc .dsoon .soon.on::before { background: var(--green, #2f6b4a); }
+.doc .dsoon .soon.on::before { background: var(--accent, #8a63d2); }

@@ -28,15 +28,14 @@
 
   // the brand mark, with its colours written in, for the Privy modal header
   const logo = () => 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    T.MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="44" ')
-      .replace('fill="currentColor"', 'fill="#1b1a16"').replace(/class="acc"/g, 'fill="#2f6b4a"')
+    T.mark().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" ').replace('fill="currentColor"', 'fill="#1b1a16"')
   );
 
   const config = () => ({
     loginMethods: ['email', 'wallet'],
     appearance: {
       theme: '#ffffff',
-      accentColor: '#2f6b4a',
+      accentColor: '#7a52c8',
       logo: logo(),
       landingHeader: 'Connect a wallet',
       loginMessage: 'Pick a wallet to sign in to Tessel.',

@@ -44,7 +44,7 @@
         const a = (i / 8) * Math.PI * 2, x1 = 10 + Math.cos(a) * 4.2, y1 = 10 + Math.sin(a) * 4.2, x2 = 10 + Math.cos(a) * 7.4, y2 = 10 + Math.sin(a) * 7.4;
         return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" opacity="${(0.25 + (i / 8) * 0.75).toFixed(2)}"/>`;
       }).join('') + '</svg>',
-    ok: '<svg class="sic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#2f6b4a"/><path d="M6.4 10.2l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ok: '<svg class="sic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#7a52c8"/><path d="M6.4 10.2l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     wait: '<svg class="sic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="none" stroke="#b6afa1" stroke-width="1.2" stroke-dasharray="2.2 2.2"/></svg>',
     receipt: '<svg class="sic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6.6 10.2l2.3 2.3 4.6-4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     match: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="7.6"/><path d="M6.7 10.2l2.2 2.2 4.4-4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',

@@ -372,9 +372,9 @@
         const x = i * cw + cw * 0.22, w = cw * 0.56, k = i / (cols - 1);
         const a = 0.95 - 0.55 * k;
         const g = q.createLinearGradient(0, fy, 0, H * 0.98);
-        g.addColorStop(0, `rgba(47,107,74,${a * 0.34})`); g.addColorStop(0.08, `rgba(47,107,74,${a * 0.24})`);
-        g.addColorStop(0.32, `rgba(47,107,74,${a * 0.1})`); g.addColorStop(0.42, `rgba(47,107,74,${a * 0.14})`);
-        g.addColorStop(0.55, `rgba(47,107,74,${a * 0.05})`); g.addColorStop(1, 'rgba(47,107,74,0)');
+        g.addColorStop(0, `rgba(138,99,210,${a * 0.34})`); g.addColorStop(0.08, `rgba(138,99,210,${a * 0.24})`);
+        g.addColorStop(0.32, `rgba(138,99,210,${a * 0.1})`); g.addColorStop(0.42, `rgba(138,99,210,${a * 0.14})`);
+        g.addColorStop(0.55, `rgba(138,99,210,${a * 0.05})`); g.addColorStop(1, 'rgba(138,99,210,0)');
         q.fillStyle = g; q.fillRect(x, fy, w, H - fy);
       }
       q.filter = 'none';
@@ -398,21 +398,21 @@
       // streaks
       for (const s of streaks) {
         const g = ctx.createLinearGradient(0, s.y - s.len, 0, s.y);
-        g.addColorStop(0, 'rgba(47,107,74,0)'); g.addColorStop(1, 'rgba(47,107,74,.9)');
+        g.addColorStop(0, 'rgba(138,99,210,0)'); g.addColorStop(1, 'rgba(138,99,210,.9)');
         ctx.fillStyle = g; ctx.fillRect(s.x - 0.9, s.y - s.len, 1.8, s.len);
-        ctx.fillStyle = 'rgba(47,107,74,.3)'; ctx.fillRect(s.x - 2, s.y - 6, 4, 6);
+        ctx.fillStyle = 'rgba(138,99,210,.3)'; ctx.fillRect(s.x - 2, s.y - 6, 4, 6);
       }
       // floor flashes
       for (const f of flashes) {
         const a = Math.max(0, 1 - (t - f.t) / 0.9);
         const g = ctx.createRadialGradient(f.x, fy, 0, f.x, fy, cw * 1.6);
-        g.addColorStop(0, `rgba(47,107,74,${0.4 * a})`); g.addColorStop(1, 'rgba(47,107,74,0)');
+        g.addColorStop(0, `rgba(138,99,210,${0.4 * a})`); g.addColorStop(1, 'rgba(138,99,210,0)');
         ctx.fillStyle = g; ctx.fillRect(f.x - cw * 1.6, fy - cw * 1.6, cw * 3.2, cw * 3.2);
       }
       // floor line
       const lg = ctx.createLinearGradient(0, 0, W, 0);
-      lg.addColorStop(0, 'rgba(47,107,74,1)'); lg.addColorStop(0.6, 'rgba(47,107,74,.85)'); lg.addColorStop(1, 'rgba(47,107,74,.55)');
-      ctx.save(); ctx.shadowColor = 'rgba(47,107,74,.45)'; ctx.shadowBlur = 8;
+      lg.addColorStop(0, 'rgba(138,99,210,1)'); lg.addColorStop(0.6, 'rgba(138,99,210,.85)'); lg.addColorStop(1, 'rgba(138,99,210,.55)');
+      ctx.save(); ctx.shadowColor = 'rgba(138,99,210,.45)'; ctx.shadowBlur = 8;
       ctx.fillStyle = lg; ctx.fillRect(0, fy - 1, W, 2); ctx.restore();
     };
     const tick = (now) => {
@@ -644,7 +644,7 @@
     svg.appendChild(svgEl('line', { x1: x0, x2: x0, y1: Y(S.f) - 10, y2: Y(97), stroke: '#1b1a16', 'stroke-dasharray': '3 3', 'marker-end': 'url(#arr)' }));
     const defs = svgEl('defs'); const mk = svgEl('marker', { id: 'arr', viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
     mk.appendChild(svgEl('path', { d: 'M0 0L10 5L0 10z', fill: '#1b1a16' })); defs.appendChild(mk); svg.appendChild(defs);
-    svg.appendChild(svgEl('circle', { cx: x0, cy: Y(S.f), r: 6.5, fill: '#2f6b4a', stroke: '#1b1a16', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl('circle', { cx: x0, cy: Y(S.f), r: 6.5, fill: '#8a63d2', stroke: '#1b1a16', 'stroke-width': 1.5 }));
     svg.appendChild(svgEl('text', { x: x0 - 22, y: Y(S.f) + 5, 'text-anchor': 'end', class: 'big' }, `Grain ${fx(S.f)}`));
     svg.appendChild(svgEl('text', { x: x0 - 22, y: Y(S.f) + 22, 'text-anchor': 'end' }, `+${fx(S.f - bestLocal.f)} F1 past Level 3`));
     svg.appendChild(svgEl('text', { x: x0 - 22, y: Y(96), 'text-anchor': 'end', class: 'lbl2 strong' }, '+ rules and vault'));

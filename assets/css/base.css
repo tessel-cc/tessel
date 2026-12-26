@@ -1,7 +1,7 @@
 /* ==========================================================================
    Tessel — base styles: fonts, tokens, logo, header, buttons, footer,
    sign-in overlay. Warm paper look: cream page, ink type, a thin serif for
-   display, a deep green accent. Landing-style pages scale fluidly:
+   display, a purple accent. Landing-style pages scale fluidly:
    1rem = 16px at 1728px wide.
    ========================================================================== */
 
@@ -59,12 +59,13 @@
   --bd-2: #d3ccbc;
   --rule: rgba(27, 26, 22, .72);
 
-  /* accent: deep green (the old yellow token now points here) */
-  --green: #2f6b4a;
-  --green-ink: #24563b;
-  --green-bg: #e2ece3;
-  --green-line: #a9c9b3;
-  --yellow: #2f6b4a;
+  /* accent: purple (the old yellow token now points here) */
+  --accent: #8a63d2;       /* brand purple: the logo, marks, charts and fills */
+  --accent-tx: #7a52c8;    /* purple text, and fills that carry white text (AA on white) */
+  --accent-ink: #6343b3;   /* hover and strong purple text */
+  --accent-bg: #f0eafb;
+  --accent-line: #cfc0f1;
+  --yellow: #7a52c8;
   --yellow-ink: #fff;
   --red: #b5431f;
   --red-soft: #e0a48f;
@@ -101,8 +102,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 input { font: inherit; }
 h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-::selection { background: #cfe0d3; color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: #ddd1f6; color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: #fff; padding: 8px 12px; border-radius: 6px; }
 .skip:focus { left: 8px; }
@@ -119,8 +120,8 @@ html.fluid { font-size: 16px; }
 
 /* ---------- logo: mosaic mark + serif wordmark ---------- */
 .logo { display: inline-flex; align-items: center; gap: .34em; color: currentColor; line-height: 1; }
-.logo svg { height: .78em; width: auto; flex: none; }
-.logo svg .acc { fill: var(--green); opacity: 1; }
+.logo svg { height: .9em; width: auto; flex: none; overflow: visible; }
+.logo svg .acc { stroke: var(--accent); }
 .logo b { font-family: var(--serif); font-weight: 400; letter-spacing: -.005em; font-size: 1.08em; transform: translateY(.02em); }
 
 /* ==========================================================================
@@ -203,14 +204,14 @@ html.fluid { font-size: 16px; }
 .btn.line:hover, .btn.ghost:hover { background: rgba(27, 26, 22, .045); }
 .btn.white { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--bd); }
 .btn.white:hover { background: #f5f3ee; }
-.btn.green { background: var(--green); color: #fff; }
-.btn.green:hover { background: var(--green-ink); }
+.btn.accent { background: var(--accent-tx); color: #fff; }
+.btn.accent:hover { background: var(--accent-ink); }
 @media (max-width: 959px) {
   .btn { height: 44px; font-size: 15px; padding: 0 18px; gap: 8px; }
 }
 
 /* small eyebrow label in green */
-.lbl { display: block; font-size: 1rem; font-weight: 450; line-height: 1.3; color: var(--green); letter-spacing: 0; text-transform: none; }
+.lbl { display: block; font-size: 1rem; font-weight: 450; line-height: 1.3; color: var(--accent-tx); letter-spacing: 0; text-transform: none; }
 .lbl::before { content: none; }
 @media (max-width: 959px) { .lbl { font-size: 13px; } }
 
@@ -272,7 +273,7 @@ html.fluid { font-size: 16px; }
 .nav .wbtn.is-on { background: rgba(255, 255, 255, .45); }
 .nav .wbtn.is-on:hover { background: #fff; }
 .waddr { font-family: var(--mono); font-size: .9em; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: .5rem; }
-.wdot { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); flex: none; }
+.wdot { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); flex: none; }
 .wpop { min-width: 18rem; max-width: calc(100vw - 24px); }
 .wpop .whead { padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--bd); }
 .wpop .whead small { display: block; color: var(--g6); font-size: 13px; margin-bottom: 6px; }
@@ -350,7 +351,7 @@ html.fluid { font-size: 16px; }
   color: var(--ink); font: inherit; font-size: 14px; outline: none;
 }
 .auth-form input::placeholder { color: var(--g5); }
-.auth-form input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(47, 107, 74, .12); }
+.auth-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(138, 99, 210, .12); }
 .auth-form input[readonly] { background: var(--g2); }
 .auth-form .go { width: 100%; height: 40px; border-radius: 999px; background: var(--g3); color: var(--g6); font-size: 14px; font-weight: 500; transition: background .2s ease, color .2s ease; }
 .auth-form .go:not(:disabled) { background: var(--ink); color: #fff; }
@@ -359,7 +360,7 @@ html.fluid { font-size: 16px; }
 .auth-form .passkey { display: block; margin: 20px auto 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--g4); }
 .auth-form .terms { text-align: center; font-size: 11.5px; color: var(--g6); margin-top: 22px; line-height: 1.6; }
 .auth-form .terms a { text-decoration: underline; text-underline-offset: 2px; }
-.auth-form .note { min-height: 18px; font-size: 12.5px; color: var(--green); margin-top: 10px; text-align: center; }
+.auth-form .note { min-height: 18px; font-size: 12.5px; color: var(--accent-tx); margin-top: 10px; text-align: center; }
 .auth-form [hidden] { display: none !important; }
 @media (max-width: 959px) {
   .auth { grid-template-columns: 1fr; grid-template-rows: 64px 1fr; }

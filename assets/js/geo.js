@@ -173,16 +173,16 @@
         pts2.push(proj(g.lat, g.lon, lift * e + (1 - e) * lift));
       }
       ctx.save();
-      ctx.strokeStyle = 'rgba(47,107,74,.95)';
+      ctx.strokeStyle = 'rgba(138,99,210,.95)';
       ctx.lineWidth = Math.max(1.2, Math.min(W, H) / 420);
-      ctx.shadowColor = 'rgba(47,107,74,.35)';
+      ctx.shadowColor = 'rgba(138,99,210,.35)';
       ctx.shadowBlur = 6;
       ctx.beginPath();
       pts2.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
       ctx.stroke();
       // endpoints
       const [ax, ay] = proj(route.a.lat, route.a.lon), [bx, by] = pts2[pts2.length - 1];
-      ctx.fillStyle = '#2f6b4a';
+      ctx.fillStyle = '#8a63d2';
       ctx.beginPath(); ctx.arc(ax, ay, 2.6, 0, 6.283); ctx.fill();
       ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, 6.283); ctx.fill();
       // travelling pulse
@@ -191,8 +191,8 @@
         const idx = Math.floor(ph * N);
         const p = pts2[idx];
         const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 9);
-        g.addColorStop(0, 'rgba(110,180,136,1)');
-        g.addColorStop(1, 'rgba(47,107,74,0)');
+        g.addColorStop(0, 'rgba(169,139,234,1)');
+        g.addColorStop(1, 'rgba(138,99,210,0)');
         ctx.shadowBlur = 0;
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 6.283); ctx.fill();
@@ -287,10 +287,10 @@
       }
       for (const d of hot) {
         const p = (Math.sin(t * 1.6 + d.s * 40) + 1) / 2;
-        ctx.fillStyle = `rgba(47,107,74,${(0.35 + 0.65 * p).toFixed(3)})`;
+        ctx.fillStyle = `rgba(138,99,210,${(0.35 + 0.65 * p).toFixed(3)})`;
         ctx.beginPath(); ctx.arc(d.x, d.y, rad * 1.25, 0, 6.283); ctx.fill();
         if (p > 0.7) {
-          ctx.fillStyle = `rgba(47,107,74,${((p - 0.7) * 0.5).toFixed(3)})`;
+          ctx.fillStyle = `rgba(138,99,210,${((p - 0.7) * 0.5).toFixed(3)})`;
           ctx.beginPath(); ctx.arc(d.x, d.y, rad * 4, 0, 6.283); ctx.fill();
         }
       }

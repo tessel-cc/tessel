@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="brand/x/tessel-x-avatar.png" width="88" alt="Tessel mark: a three by three grid of rounded squares, three of them green">
+<img src="brand/x/tessel-x-avatar.png" width="88" alt="Tessel mark: an ink planet with a purple ring around it, on cream">
 
 # Tessel
 
@@ -10,7 +10,7 @@ Tessel compares what every provider charges for the same model and sends each re
 
 [tessel.cc](https://tessel.cc) · [X @usetesselcc](https://x.com/usetesselcc) · [Docs](https://tessel.cc/#docs) · [Console](https://tessel.cc/#app-models) · [Roadmap](https://tessel.cc/#roadmap)
 
-<img src="docs/media/gif/hero.gif" width="760" alt="The Tessel hero: a large dome of small dots in 3D standing on rings of dots, with green arcs between points on it and a card below with the number of public price offers">
+<img src="docs/media/gif/hero.gif" width="760" alt="The Tessel hero: a large dome of small dots in 3D standing on rings of dots, with purple arcs between points on it and a card below with the number of public price offers">
 
 </div>
 
@@ -74,7 +74,7 @@ Providers list the same open models at very different prices, and the spread is 
 
 <table>
 <tr>
-<td width="68%"><img src="docs/media/gif/hero.gif" alt="Desktop hero: the dotted dome turns slowly while green requests arc across it"></td>
+<td width="68%"><img src="docs/media/gif/hero.gif" alt="Desktop hero: the dotted dome turns slowly while purple requests arc across it"></td>
 <td width="32%"><img src="docs/media/gif/hero-mobile.gif" alt="Phone hero: the same dome, smaller, under the headline"></td>
 </tr>
 <tr>
@@ -85,7 +85,7 @@ Providers list the same open models at very different prices, and the spread is 
 
 **What you see.** A large dome made only of small dots stands on three rings of dots, like a building on a plaza. The dome is drawn as a dotted wireframe: 11 horizontal rings and 16 ribs from the rim to the crown. The camera turns slowly around it and tilts a little, so the near side of the dome is darker and sharper and the far side fades away.
 
-**What moves.** Each green bead is a request. It leaves one point on the dome (a provider), arcs over the surface along a great-circle path with a fading trail, and lands on another point. When it lands the dots of the nearest ring light up green for a moment and a small ripple spreads from the landing point. Below the dome, a card shows the number of public price offers in the catalog, the number of providers and the median price.
+**What moves.** Each purple bead is a request. It leaves one point on the dome (a provider), arcs over the surface along a great-circle path with a fading trail, and lands on another point. When it lands the dots of the nearest ring light up purple for a moment and a small ripple spreads from the landing point. Below the dome, a card shows the number of public price offers in the catalog, the number of providers and the median price.
 
 **What you can do.**
 
@@ -233,14 +233,14 @@ Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Cl
 <td width="50%" valign="top">
 <img src="docs/media/gif/feature-01-route.gif" alt="Routing scene">
 <h4>01 · Routing you choose</h4>
-<p><b>The scene:</b> seven provider bars stand in a ring around the Tessel router. Each bar's height is that provider's score for the current route, and the winner turns green.</p>
+<p><b>The scene:</b> seven provider bars stand in a ring around the Tessel router. Each bar's height is that provider's score for the current route, and the winner turns purple.</p>
 <p><b>The feature:</b> each request goes to the provider that fits your route: lowest price, fastest replies, highest success rate, or a balance of the three, measured from real requests.</p>
 <p><b>Button:</b> <i>Change priority</i></p>
 </td>
 <td width="50%" valign="top">
 <img src="docs/media/gif/feature-09-cache.gif" alt="Prompt caching scene">
 <h4>02 · Prompt caching</h4>
-<p><b>The scene:</b> plates stack up, one per conversation turn. Earlier plates glow green as they are read from the provider's cache.</p>
+<p><b>The scene:</b> plates stack up, one per conversation turn. Earlier plates glow purple as they are read from the provider's cache.</p>
 <p><b>The feature:</b> on the price route the same provider keeps winning while prices hold, so earlier turns are read from its prompt cache, at its cache price where it lists one.</p>
 <p><b>Button:</b> <i>Next turn</i></p>
 </td>
@@ -256,7 +256,7 @@ Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Cl
 <td valign="top">
 <img src="docs/media/gif/feature-06-market.gif" alt="Open price market scene">
 <h4>04 · Open price market</h4>
-<p><b>The scene:</b> a landscape of price bars, one row per model and one bar per provider offer. The cheapest offer in each row is green.</p>
+<p><b>The scene:</b> a landscape of price bars, one row per model and one bar per provider offer. The cheapest offer in each row is purple.</p>
 <p><b>The feature:</b> providers set their own price for each model. Tessel reads every public list price each hour, and the cheapest offer you hold a key for wins on the price route.</p>
 <p><b>Button:</b> <i>Refresh prices</i></p>
 </td>
@@ -280,7 +280,7 @@ Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Cl
 <td width="50%" valign="top">
 <img src="docs/media/gif/feature-02-mask.gif" alt="Local masking scene">
 <h4>Local masking with Grain</h4>
-<p><b>The scene:</b> a grid of prompt tokens. A scan line passes over it, and the tokens that hold secrets flip over to green placeholders.</p>
+<p><b>The scene:</b> a grid of prompt tokens. A scan line passes over it, and the tokens that hold secrets flip over to purple placeholders.</p>
 <p><b>The design:</b> Grain runs on your machine and swaps API keys, emails and passwords for placeholders before a prompt is sent. Replies are restored locally.</p>
 </td>
 <td width="50%" valign="top">
@@ -294,7 +294,7 @@ Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Cl
 <td valign="top">
 <img src="docs/media/gif/feature-03-tee.gif" alt="Confidential gateway scene">
 <h4>Confidential gateway</h4>
-<p><b>The scene:</b> sealed requests travel from you through a wireframe gateway to a provider. They open only inside the green enclave at its centre.</p>
+<p><b>The scene:</b> sealed requests travel from you through a wireframe gateway to a provider. They open only inside the purple enclave at its centre.</p>
 <p><b>The design:</b> requests pass through a gateway inside a trusted execution environment, with an attestation you can check.</p>
 </td>
 <td valign="top">
@@ -308,7 +308,7 @@ Every card has a small 3D scene drawn on a canvas. **Drag a scene to turn it. Cl
 <td valign="top">
 <img src="docs/media/gif/feature-07-globe.gif" alt="Global provider network scene">
 <h4>Global provider network</h4>
-<p><b>The scene:</b> a dotted globe with provider nodes in green. An arc travels from a user's city to the nearest node.</p>
+<p><b>The scene:</b> a dotted globe with provider nodes in purple. An arc travels from a user's city to the nearest node.</p>
 <p><b>The design:</b> independent providers run nodes around the world and list them on Tessel; each request goes to a nearby node that serves your model.</p>
 </td>
 <td valign="top"></td>
@@ -379,7 +379,7 @@ The developer console has **Models**, **Compare**, **Playground**, **Activity**,
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/screens/20-grain.png" alt="The Grain page header: a wall of tall cream bars with the word Grain over a fading green band"></td>
+<td width="50%"><img src="docs/media/screens/20-grain.png" alt="The Grain page header: a wall of tall cream bars with the word Grain over a fading purple band"></td>
 <td width="50%"><img src="docs/media/screens/21-grain-evaluations.png" alt="Grain evaluations: F1 scores across five credential test sets"></td>
 </tr>
 </table>
@@ -467,7 +467,7 @@ Sign-in is real. It uses [Privy](https://privy.io): a visitor signs in with a co
 | Privy app ID | `cmxrywruv009a0glbl8piznpc` (a public client ID, safe in front-end code) |
 | Login methods | Email code, Ethereum wallet |
 | Wallets offered | Detected browser wallets, MetaMask, Coinbase Wallet, Rainbow, WalletConnect |
-| Look | White modal (`#ffffff`), green accent (`#2f6b4a`), the Tessel mark as its logo |
+| Look | White modal (`#ffffff`), purple accent (`#7a52c8`), the Tessel mark as its logo |
 | Code | [`assets/js/wallet.js`](assets/js/wallet.js) (site side), [`scripts/privy/entry.js`](scripts/privy/entry.js) (Privy bridge), the sign-in form in [`assets/js/common.js`](assets/js/common.js) |
 | Bundle | [`assets/vendor/privy/`](assets/vendor/privy) (React 18.3.1 and `@privy-io/react-auth` 3.53.1, built with esbuild) |
 
@@ -478,7 +478,7 @@ Sign-in is real. It uses [Privy](https://privy.io): a visitor signs in with a co
 
 After sign-in the console opens. Signing in with a wallet while already signed in with email links the wallet to the same account.
 
-**Connect wallet** in the header (and in the phone menu) uses the same Privy session. When you are signed in it becomes a pill with a green dot and the short address, for example `0x8A3f…1D2e`. Its menu shows who you are signed in as, the full address, **Copy address**, **View on Etherscan**, **Open console** and **Sign out**.
+**Connect wallet** in the header (and in the phone menu) uses the same Privy session. When you are signed in it becomes a pill with a purple dot and the short address, for example `0x8A3f…1D2e`. Its menu shows who you are signed in as, the full address, **Copy address**, **View on Etherscan**, **Open console** and **Sign out**.
 
 **Loading.** Nothing from Privy loads with the page, unless you signed in before. The first click on **Email me a code**, **Continue with a wallet** or **Connect wallet** loads the bundle (small files, fetched in parallel). A visitor who signed in before gets their session back on the next visit without a click.
 
@@ -545,7 +545,7 @@ Two people who sign in on the same browser see separate consoles. Other keys in 
 
 ## Design
 
-A warm white page, white cards, ink text, one deep green accent, a serif for display and a clean sans for everything else.
+A warm white page, white cards, ink text, one purple accent, a serif for display and a clean sans for everything else.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -555,8 +555,11 @@ A warm white page, white cards, ink text, one deep green accent, a serif for dis
 | `--ink` | `#1b1a16` | Text, dark pills, the logo |
 | `--g6` / `--g7` | `#6b665c` / `#45423b` | Secondary text |
 | `--bd` / `--bd-2` | `#e3ddd0` / `#d3ccbc` | Borders and rules |
-| `--green` | `#2f6b4a` | Accent: live dots, winners, beads, focus rings |
-| `--green-bg` | `#e2ece3` | Soft green fills |
+| `--accent` | `#8a63d2` | Brand purple: the logo, live dots, winners, beads, charts, focus rings |
+| `--accent-tx` | `#7a52c8` | Purple text and filled buttons (meets AA contrast on white) |
+| `--accent-ink` | `#6343b3` | Hover and strong purple text |
+| `--accent-bg` | `#f0eafb` | Soft purple fills |
+| `--ok` (console) | `#2f6b4a` | Status only: healthy, passed, live |
 | `--red` | `#b5431f` | Failures in the 3D scenes |
 
 **Type.**
@@ -567,7 +570,7 @@ A warm white page, white cards, ink text, one deep green accent, a serif for dis
 
 All three are bundled as variable `.woff2` files in [`assets/fonts`](assets/fonts), so no font requests leave the site.
 
-**The mark.** A three-by-three grid of rounded squares. Three of them (top right, middle left and bottom middle) are green: a tessellation with a route through it.
+**The mark.** Orbit: an ink planet with a purple ring around it, tilted 22 degrees. The ring passes behind the planet at the top and in front of it at the bottom: one gateway that every model and provider circles. The gap where the ring crosses the planet is cut with a mask, not painted in the page colour, so the mark sits on any background. Next to the name it is set in [`assets/js/common.js`](assets/js/common.js) (`T.mark()`); on its own it is [`brand/x/tessel-mark.svg`](brand/x/tessel-mark.svg) and, for the browser tab, [`assets/favicon.svg`](assets/favicon.svg), which switches to cream and light purple in dark mode.
 
 **Buttons.** Ink pills for the main action, outline pills for the second one, and text links with an arrow for "more".
 
@@ -616,7 +619,7 @@ Old links keep working: `#app-credits` opens Usage, `#app-team` opens the team w
 - Every canvas has `role="img"` and a written description of what it shows. The descriptions are the scene text in [Ten feature scenes in 3D](#ten-feature-scenes-in-3d).
 - **Reduced motion.** With *reduce motion* set in the operating system, the 3D scenes show a still frame, buttons still work (they jump to the result), reveals don't animate and auto-advancing tabs stop.
 - Scenes pause when they are off screen or the tab is hidden.
-- A skip link, visible focus rings in green, real buttons for actions and links for navigation, `aria-expanded` on menus and Escape to close popovers.
+- A skip link, visible focus rings in purple, real buttons for actions and links for navigation, `aria-expanded` on menus and Escape to close popovers.
 - No horizontal scrolling at any width from 320 px up.
 
 ---
@@ -646,11 +649,11 @@ Old links keep working: `#app-credits` opens Usage, `#app-team` opens the team w
 │   │   └── models-dev-LICENSE.txt
 │   ├── fonts/                  Geist, Geist Mono, Instrument Serif + OFL licences
 │   ├── og.png                  1200×630 link card for X and other sites
-│   ├── apple-touch-icon.png, favicon-96.png
+│   ├── favicon.svg, favicon-96.png, apple-touch-icon.png
 │   └── vendor/privy/           Privy bundle for sign-in and wallet (built, loaded on demand)
 ├── brand/
 │   ├── hero-3d-preview.png
-│   └── x/                      X avatars, headers and profile mock-ups
+│   └── x/                      the mark, X avatars, the X header and a profile mock-up
 ├── docs/media/
 │   ├── gif/                    looping clips used in this README
 │   └── screens/                screenshots (desktop and phone)
@@ -729,19 +732,15 @@ The first should print the four `185.199.x.153` addresses. The second should pri
 
 Profile: [@usetesselcc](https://x.com/usetesselcc). The files are in [`brand/x/`](brand/x).
 
-<img src="brand/x/preview-header-cream.png" alt="Mock-up of the X profile with the cream tile header and the ink avatar">
+<img src="brand/x/preview-profile.png" alt="Mock-up of the X profile: a cream header with thin orbit lines around the Orbit mark and the line The open market for AI inference, and the cream Orbit avatar">
 
 | File | What it is | Size |
 |---|---|---|
-| [`tessel-x-avatar.png`](brand/x/tessel-x-avatar.png) · [`.svg`](brand/x/tessel-x-avatar.svg) | Avatar: the mark on ink | 800 × 800 |
-| [`tessel-x-avatar-cream.png`](brand/x/tessel-x-avatar-cream.png) · [`.svg`](brand/x/tessel-x-avatar-cream.svg) | Avatar: ink and green mark on cream | 800 × 800 |
-| [`tessel-x-header-cream.png`](brand/x/tessel-x-header-cream.png) | **Header in use:** a cream field of tiles with the mark's green route through it | 1500 × 500 |
-| [`tessel-x-header-ink.png`](brand/x/tessel-x-header-ink.png) | The same tile header on ink | 1500 × 500 |
-| [`tessel-x-header-green.png`](brand/x/tessel-x-header-green.png) | Green header | 1500 × 500 |
-| [`tessel-x-header-price-board.png`](brand/x/tessel-x-header-price-board.png) | Header styled as a price board | 1500 × 500 |
-| [`tessel-x-header-arcs.png`](brand/x/tessel-x-header-arcs.png) | First draft: centred arcs (not used) | 1500 × 500 |
-| [`tessel-mark.svg`](brand/x/tessel-mark.svg) | The mark on its own, in ink and green | vector |
-| [`preview-profile.png`](brand/x/preview-profile.png), [`preview-header-cream.png`](brand/x/preview-header-cream.png), [`preview-header-tiles.png`](brand/x/preview-header-tiles.png) | Mock-ups of the profile | – |
+| [`tessel-x-avatar.png`](brand/x/tessel-x-avatar.png) · [`.svg`](brand/x/tessel-x-avatar.svg) | **Avatar in use:** the Orbit mark, ink and purple, on cream | 1000 × 1000 |
+| [`tessel-x-avatar-ink.png`](brand/x/tessel-x-avatar-ink.png) · [`.svg`](brand/x/tessel-x-avatar-ink.svg) | Avatar on ink: cream planet, light purple ring | 1000 × 1000 |
+| [`tessel-x-header.png`](brand/x/tessel-x-header.png) | **Header in use:** cream, with thin orbit lines around the mark, one request travelling in purple, and the line "The open market for AI inference." Text sits right of the avatar | 3000 × 1000 (3:1) |
+| [`tessel-mark.svg`](brand/x/tessel-mark.svg) · [`tessel-mark-on-dark.svg`](brand/x/tessel-mark-on-dark.svg) | The mark on its own, for light and dark backgrounds | vector |
+| [`preview-profile.png`](brand/x/preview-profile.png) | Mock-up of the profile with both (not a screenshot) | 1500 × 790 |
 
 **Bio** (127 of 160 characters):
 

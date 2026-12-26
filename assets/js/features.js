@@ -12,7 +12,7 @@
   const clamp = T.clamp, lerp = T.lerp;
   const reduce = () => (typeof T.reduce === 'function' ? T.reduce() : false);
   const WHITE = [255, 255, 255], PAPER = [250, 248, 243], SOFT = [226, 220, 207], DIM = [190, 183, 168], FG = [27, 26, 22];
-  const YEL = [47, 107, 74], RED = [181, 67, 31], GRN = [92, 158, 118], INK = [27, 26, 22];
+  const YEL = [138, 99, 210], RED = [181, 67, 31], GRN = [92, 158, 118], INK = [27, 26, 22];
   const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${+a.toFixed(3)})`;
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const MONO = '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -220,15 +220,15 @@
         const win = i === S.win;
         const c = win ? YEL : mix(SOFT, WHITE, p.lit);
         v.box({ x, y: Y0 + p.h / 2, z, w: 0.36, h: p.h, d: 0.36, c, edge: p.lit > 0.2 ? rgba(YEL, 0.8 * p.lit) : null });
-        v.text(x * 1.2, Y0, z * 1.2, p.n, win ? '#2f6b4a' : 'rgba(27,26,22,.6)');
+        v.text(x * 1.2, Y0, z * 1.2, p.n, win ? '#7a52c8' : 'rgba(27,26,22,.6)');
         if (win) {
           const top = [x, Y0 + p.h + 0.02, z];
           v.seg(hub, top, rgba(YEL, 0.9), 1.6, 0.02);
           for (let k = 0; k < 3; k++) {
             const u = (S.t * 0.7 + k / 3) % 1;
-            v.dot(lerp(hub[0], top[0], u), lerp(hub[1], top[1], u), lerp(hub[2], top[2], u), 2.6, '#2f6b4a', -0.05);
+            v.dot(lerp(hub[0], top[0], u), lerp(hub[1], top[1], u), lerp(hub[2], top[2], u), 2.6, '#8a63d2', -0.05);
           }
-          v.text(x, Y0 + p.h + 0.34, z, `$${p.price.toFixed(2)}`, '#2f6b4a');
+          v.text(x, Y0 + p.h + 0.34, z, `$${p.price.toFixed(2)}`, '#7a52c8');
         }
       });
     },
@@ -411,10 +411,10 @@
         const shake = n.down > 0.9 ? Math.sin(S.t * 60) * 0.04 : 0;
         const col = n.down ? mix(PAPER, RED, Math.min(1, n.down * 1.6)) : PAPER;
         v.box({ x: 2.0 + shake, y: -0.12 * Math.min(1, n.down * 3), z: n.z, w: 0.5, h: 0.5, d: 0.5, c: col, top: on ? YEL : null });
-        v.text(2.0, -0.52, n.z, n.down ? `${n.n} · down` : n.n, n.down ? '#b5431f' : on ? '#2f6b4a' : 'rgba(27,26,22,.65)');
+        v.text(2.0, -0.52, n.z, n.down ? `${n.n} · down` : n.n, n.down ? '#b5431f' : on ? '#7a52c8' : 'rgba(27,26,22,.65)');
       });
       v.text(2.0, 0.62, 0, 'same model', 'rgba(27,26,22,.5)', null, 'center', -14);
-      S.pk.forEach((p) => { const q = bez(...this.path(S, p.to), p.u); v.dot(q[0], q[1], q[2], 2.4, '#2f6b4a', -0.05); });
+      S.pk.forEach((p) => { const q = bez(...this.path(S, p.to), p.u); v.dot(q[0], q[1], q[2], 2.4, '#8a63d2', -0.05); });
       S.drop.forEach((d) => v.dot(d.p[0], d.p[1], d.p[2], 2.2, rgba(RED, d.life), -0.05));
     },
   };
@@ -456,7 +456,7 @@
           const x = (j - 2.5) * 0.6;
           const c = j === lo ? YEL : f ? WHITE : SOFT;
           v.box({ x, y: Y0 + o.h / 2, z, w: 0.34, h: o.h, d: 0.34, c, a: f || j === lo ? 1 : 0.92 });
-          if (f && j === lo) v.text(x, Y0 + o.h + 0.25, z, `$${o.p < 1 ? o.p.toFixed(3) : o.p.toFixed(2)}`, '#2f6b4a');
+          if (f && j === lo) v.text(x, Y0 + o.h + 0.25, z, `$${o.p < 1 ? o.p.toFixed(3) : o.p.toFixed(2)}`, '#7a52c8');
         });
         v.text(-2.0, Y0 + 0.03, z, r.name, f ? 'rgba(27,26,22,.95)' : 'rgba(27,26,22,.5)', null, 'right');
       });
@@ -524,7 +524,7 @@
       }
       NODES.forEach((n) => {
         const b = ll(n[1], n[2]); const w = v.rv(b[0] * RAD, b[1] * RAD, b[2] * RAD);
-        v.dot(b[0] * RAD, b[1] * RAD, b[2] * RAD, 2.6, w[2] < 0 ? '#2f6b4a' : 'rgba(47,107,74,.3)');
+        v.dot(b[0] * RAD, b[1] * RAD, b[2] * RAD, 2.6, w[2] < 0 ? '#8a63d2' : 'rgba(138,99,210,.3)');
       });
       const q = S.req, steps = 36, end = Math.max(1, Math.round(steps * T.easeOut(q.u)));
       const om = Math.acos(clamp(q.a[0] * q.b[0] + q.a[1] * q.b[1] + q.a[2] * q.b[2], -1, 1)) || 1e-4;
@@ -538,14 +538,14 @@
         v.seg(A, B, rgba(YEL, z < 0.6 ? 0.95 : 0.3), 1.6, -0.3);
       }
       const head = at(end / steps);
-      if (q.u < 1) v.dot(head[0], head[1], head[2], 3, '#2f6b4a', -0.4);
+      if (q.u < 1) v.dot(head[0], head[1], head[2], 3, '#8a63d2', -0.4);
       v.dot(q.a[0] * RAD, q.a[1] * RAD, q.a[2] * RAD, 3.2, '#1b1a16', -0.35);
       const ring = 0.12 + ((S.t * 0.8) % 1) * 0.25;
       v.dot(q.a[0] * RAD, q.a[1] * RAD, q.a[2] * RAD, ring * 40, `rgba(27,26,22,${(0.25 * (1 - ((S.t * 0.8) % 1))).toFixed(3)})`, 0.05);
       const fa = v.rv(q.a[0] * RAD, q.a[1] * RAD, q.a[2] * RAD);
       if (fa[2] < 0) v.text(q.a[0] * RAD * 1.12, q.a[1] * RAD * 1.12 + 0.12, q.a[2] * RAD * 1.12, q.from, 'rgba(27,26,22,.9)', null, 'center', -10);
       const fb = v.rv(q.b[0] * RAD, q.b[1] * RAD, q.b[2] * RAD);
-      if (fb[2] < 0 && q.u >= 1) v.text(q.b[0] * RAD * 1.12, q.b[1] * RAD * 1.12 - 0.12, q.b[2] * RAD * 1.12, q.to, '#2f6b4a', null, 'center', 12);
+      if (fb[2] < 0 && q.u >= 1) v.text(q.b[0] * RAD * 1.12, q.b[1] * RAD * 1.12 - 0.12, q.b[2] * RAD * 1.12, q.to, '#7a52c8', null, 'center', 12);
     },
   };
 
@@ -640,7 +640,7 @@
         v.line([[-h, y, -h], [h, y, -h], [h, y, h], [-h, y, h]], rgba(YEL, 0.9), 1.4, -0.3, true);
       }
       if (live.length) v.text(1.25, live[live.length - 1].y + 0.02, -0.9, 'new', 'rgba(27,26,22,.7)', null, 'left');
-      if (live.length > 1) v.text(1.25, live[0].y + 0.02, -0.9, 'cached', '#2f6b4a', null, 'left');
+      if (live.length > 1) v.text(1.25, live[0].y + 0.02, -0.9, 'cached', '#7a52c8', null, 'left');
     },
   };
 
@@ -708,15 +708,15 @@
      Cards
      ================================================================== */
   const FEATS = [
-    { k: 'route', w: 3, t: 'Routing you choose', fn: 'Each request goes to the provider that fits your route: lowest price, fastest replies, highest success rate, or a balance of the three, measured from real requests.', run: 'Change priority', href: '#docs-routing-modes', more: 'Routing modes', label: 'Seven provider bars in a ring around the Tessel router. Bar height is each provider’s score for the current priority, and the winner turns green.' },
-    { k: 'mask', w: 3, t: 'Local masking with Grain', fn: 'Grain runs on your machine and swaps API keys, emails and passwords for placeholders before a prompt is sent. Replies are restored locally.', run: 'Scan again', href: '#grain', more: 'Meet Grain', label: 'A grid of prompt tokens. A scan line passes over it and the tokens holding secrets flip over to green placeholders.' },
-    { k: 'tee', w: 2, t: 'Confidential gateway', fn: 'Requests pass through a gateway inside a trusted execution environment. Tessel sees the model and token count, never the contents.', run: 'Verify attestation', href: '#roadmap-tee', more: 'On the roadmap', label: 'Sealed requests travel from you through a wireframe gateway to a provider. They open only inside the green enclave at its centre.' },
+    { k: 'route', w: 3, t: 'Routing you choose', fn: 'Each request goes to the provider that fits your route: lowest price, fastest replies, highest success rate, or a balance of the three, measured from real requests.', run: 'Change priority', href: '#docs-routing-modes', more: 'Routing modes', label: 'Seven provider bars in a ring around the Tessel router. Bar height is each provider’s score for the current priority, and the winner turns purple.' },
+    { k: 'mask', w: 3, t: 'Local masking with Grain', fn: 'Grain runs on your machine and swaps API keys, emails and passwords for placeholders before a prompt is sent. Replies are restored locally.', run: 'Scan again', href: '#grain', more: 'Meet Grain', label: 'A grid of prompt tokens. A scan line passes over it and the tokens holding secrets flip over to purple placeholders.' },
+    { k: 'tee', w: 2, t: 'Confidential gateway', fn: 'Requests pass through a gateway inside a trusted execution environment. Tessel sees the model and token count, never the contents.', run: 'Verify attestation', href: '#roadmap-tee', more: 'On the roadmap', label: 'Sealed requests travel from you through a wireframe gateway to a provider. They open only inside the purple enclave at its centre.' },
     { k: 'fp', w: 2, t: 'Model authenticity', fn: 'Hidden test prompts compare each provider’s output with the model’s fingerprint. Quantized or swapped models are removed and refunded.', run: 'Test next provider', href: '#roadmap-tests', more: 'On the roadmap', label: 'Two rows of bars: the model’s reference fingerprint at the back and a provider’s answers in front. Matching rows pass, mismatched rows turn red.' },
     { k: 'fail', w: 2, t: 'Automatic failover', fn: 'If a provider is down, overloaded or rate-limited, the same request moves to the next eligible provider, up to three. The receipt lists every attempt.', run: 'Fail a provider', href: '#docs-routing-sessions', more: 'Failover', label: 'Your app sends a stream of requests to one of three providers. When that provider turns red, the stream switches to the next one.' },
-    { k: 'market', w: 2, t: 'Open price market', fn: 'Providers set their own prices for each model. Tessel reads every public list price each hour, and the cheapest offer you hold a key for wins on the price route.', run: 'Refresh prices', href: '#app-models', more: 'Browse models', label: 'A landscape of price bars, one row per model and one bar per provider offer. The cheapest offer in each row is green.' },
-    { k: 'globe', w: 2, t: 'Global provider network', fn: 'Independent providers will run nodes around the world and list them on Tessel. Each request would go to a nearby node that serves your model.', run: 'New request', href: '#roadmap-network', more: 'On the roadmap', label: 'A dotted globe with provider nodes in green. An arc travels from a user’s city to the nearest node.' },
+    { k: 'market', w: 2, t: 'Open price market', fn: 'Providers set their own prices for each model. Tessel reads every public list price each hour, and the cheapest offer you hold a key for wins on the price route.', run: 'Refresh prices', href: '#app-models', more: 'Browse models', label: 'A landscape of price bars, one row per model and one bar per provider offer. The cheapest offer in each row is purple.' },
+    { k: 'globe', w: 2, t: 'Global provider network', fn: 'Independent providers will run nodes around the world and list them on Tessel. Each request would go to a nearby node that serves your model.', run: 'New request', href: '#roadmap-network', more: 'On the roadmap', label: 'A dotted globe with provider nodes in purple. An arc travels from a user’s city to the nearest node.' },
     { k: 'receipt', w: 2, t: 'Receipts for every request', fn: 'Each request leaves a receipt: the provider and model id that served it, the route, tokens, list price, cost and every attempt. Never your prompt.', run: 'Send a request', href: '#app-activity', more: 'Open activity', label: 'Receipt slabs drop onto a growing stack, each stamped in green once the provider’s tests pass.' },
-    { k: 'cache', w: 3, t: 'Prompt caching', fn: 'On the price route the same provider keeps winning while prices hold, so earlier turns are read from its prompt cache, at its cache price where it lists one.', run: 'Next turn', href: '#docs-pricing-effective', more: 'What a request costs', label: 'Plates stack up, one per conversation turn. Earlier plates glow green as they are served from the provider’s cache.' },
+    { k: 'cache', w: 3, t: 'Prompt caching', fn: 'On the price route the same provider keeps winning while prices hold, so earlier turns are read from its prompt cache, at its cache price where it lists one.', run: 'Next turn', href: '#docs-pricing-effective', more: 'What a request costs', label: 'Plates stack up, one per conversation turn. Earlier plates glow purple as they are served from the provider’s cache.' },
     { k: 'guard', w: 3, t: 'Security scanner', fn: 'Tool calls in replies are checked against the tools your agent declared. Undeclared or suspicious calls are held before your agent runs them.', run: 'Inject a bad call', href: '#roadmap-scanner', more: 'On the roadmap', label: 'Tool calls ride a conveyor through a scanner ring. Declared calls continue to the agent; undeclared ones turn red and move to a held tray.' },
   ];
 
@@ -868,13 +868,13 @@
 })();
 
 /* Tessel — hero rings: concentric arcs of small dots, set in 3D and leaning
-   back, with green requests travelling along the inner ones. Each request
+   back, with purple requests travelling along the inner ones. Each request
    that reaches the far end is counted. Drag to turn the rings, click to send
    a burst. A smaller copy sits behind the sign-in form.                     */
 (function () {
   'use strict';
   /* Hero scene: a dotted wireframe dome (rings and ribs) on a dotted plaza,
-     turning slowly in 3D. Each request is a glossy green bead that arcs over the
+     turning slowly in 3D. Each request is a glossy purple bead that arcs over the
      dome from one point on the rim to another; the ring under it lights up and a
      ripple marks where it lands. Drag turns and tilts the dome, a click sends a
      burst of requests.
@@ -891,10 +891,10 @@
     bead.width = bead.height = 96;
     const c = bead.getContext('2d');
     let g = c.createRadialGradient(48, 48, 0, 48, 48, 48);
-    g.addColorStop(0, 'rgba(47,107,74,.30)'); g.addColorStop(0.4, 'rgba(47,107,74,.10)'); g.addColorStop(1, 'rgba(47,107,74,0)');
+    g.addColorStop(0, 'rgba(138,99,210,.30)'); g.addColorStop(0.4, 'rgba(138,99,210,.10)'); g.addColorStop(1, 'rgba(138,99,210,0)');
     c.fillStyle = g; c.fillRect(0, 0, 96, 96);
     g = c.createRadialGradient(43, 42, 0.5, 48, 48, 16);
-    g.addColorStop(0, '#e4f3e8'); g.addColorStop(0.22, '#6fb48a'); g.addColorStop(0.62, '#2f6b4a'); g.addColorStop(1, '#173a27');
+    g.addColorStop(0, '#f1ebfc'); g.addColorStop(0.22, '#a98bea'); g.addColorStop(0.62, '#8a63d2'); g.addColorStop(1, '#3b2470');
     c.fillStyle = g; c.beginPath(); c.arc(48, 48, 16, 0, TAU); c.fill();
     return bead;
   };
@@ -1026,13 +1026,13 @@
         }
         ctx.fill();
       }
-      // lit dots: green, a little larger
+      // lit dots: purple, a little larger
       for (let i = 0; i < N; i++) {
         const g = glow[i];
         if (g <= 0.04 || (sz[i] >= 0) !== front) continue;
         const depth = clamp((sz[i] + 1.1) / 2.2, 0, 1);
         const rr = base * (sk[i] / k0) * (0.62 + 0.38 * depth) * (1 + g * 0.9);
-        ctx.fillStyle = `rgba(47,107,74,${(0.25 + g * (0.35 + 0.4 * depth)).toFixed(3)})`;
+        ctx.fillStyle = `rgba(138,99,210,${(0.25 + g * (0.35 + 0.4 * depth)).toFixed(3)})`;
         ctx.beginPath(); ctx.arc(sx[i], sy[i], rr, 0, TAU); ctx.fill();
       }
     };
@@ -1055,7 +1055,7 @@
           if (s2 <= 0) break;
           pathAt(p, s2, q2);
           const f = 1 - k / TR;
-          ctx.strokeStyle = `rgba(47,107,74,${(f * f * 0.6 * dim * edge).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(138,99,210,${(f * f * 0.6 * dim * edge).toFixed(3)})`;
           ctx.lineWidth = Math.max(0.5, rr * 0.8 * f);
           ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(q2.x, q2.y); ctx.stroke();
           px = q2.x; py = q2.y;
@@ -1083,7 +1083,7 @@
         const u = r.t / 1.2;
         const rho = 0.015 + 0.075 * Math.pow(u, 0.6);
         const x0 = Math.cos(r.a) * 1.04, z0 = Math.sin(r.a) * 1.04;
-        ctx.strokeStyle = `rgba(47,107,74,${(Math.pow(1 - u, 2) * 0.55).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(138,99,210,${(Math.pow(1 - u, 2) * 0.55).toFixed(3)})`;
         ctx.beginPath();
         for (let k = 0; k <= 30; k++) {
           const th = (k / 30) * TAU;

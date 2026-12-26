@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tessel — The open market for AI inference</title>
-  <meta name="claude:search" content="Tessel is a website for an open market for AI inference: it compares every provider’s public price for the same model and runs one API (OpenAI, Anthropic and Gemini protocols) that routes each request over the providers you hold your own key for, by price, speed or reliability, with a receipt for every request. Warm cream paper look with a thin serif, ink pills and a deep green accent. It has a 3D dotted-arc hero, a live routing board and dotted globe, a privacy and security walkthrough, request receipts, interactive 3D feature scenes, a model price table, developer docs, a roadmap and a working console with API keys, provider keys, activity, usage and a playground.">
+  <meta name="claude:search" content="Tessel is a website for an open market for AI inference: it compares every provider’s public price for the same model and runs one API (OpenAI, Anthropic and Gemini protocols) that routes each request over the providers you hold your own key for, by price, speed or reliability, with a receipt for every request. Warm white paper look with a thin serif, ink pills and a purple accent. It has a 3D dotted-arc hero, a live routing board and dotted globe, a privacy and security walkthrough, request receipts, interactive 3D feature scenes, a model price table, developer docs, a roadmap and a working console with API keys, provider keys, activity, usage and a playground.">
   <meta name="description" content="Compare every provider’s public price for the same AI model, side by side, and send requests through one OpenAI-compatible API to the cheapest provider you hold a key for.">
   <link rel="canonical" href="https://tessel.cc/">
   <meta name="theme-color" content="#fcfbf8">
@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://tessel.cc/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tessel: The open market for AI inference. A dome of dots with green provider nodes under the headline.">
+  <meta property="og:image:alt" content="Tessel: The open market for AI inference. A dome of dots with purple provider nodes under the headline.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@usetesselcc">
   <meta name="twitter:title" content="Tessel — The open market for AI inference">
@@ -26,12 +26,12 @@
   <meta name="twitter:image:alt" content="Tessel: The open market for AI inference.">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3f0e8'/%3E%3Cg fill='%231b1a16'%3E%3Crect x='6' y='6' width='5.5' height='5.5' rx='1'/%3E%3Crect x='13.25' y='6' width='5.5' height='5.5' rx='1'/%3E%3Crect x='13.25' y='13.25' width='5.5' height='5.5' rx='1'/%3E%3Crect x='20.5' y='13.25' width='5.5' height='5.5' rx='1'/%3E%3Crect x='6' y='20.5' width='5.5' height='5.5' rx='1'/%3E%3Crect x='20.5' y='20.5' width='5.5' height='5.5' rx='1'/%3E%3C/g%3E%3Cg fill='%232f6b4a'%3E%3Crect x='20.5' y='6' width='5.5' height='5.5' rx='1'/%3E%3Crect x='6' y='13.25' width='5.5' height='5.5' rx='1'/%3E%3Crect x='13.25' y='20.5' width='5.5' height='5.5' rx='1'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=w1">
-  <link rel="stylesheet" href="assets/css/landing.css?v=w1">
-  <link rel="stylesheet" href="assets/css/shell.css?v=w1">
-  <link rel="stylesheet" href="assets/css/grain.css?v=w1">
+  <link rel="stylesheet" href="assets/css/base.css?v=p1">
+  <link rel="stylesheet" href="assets/css/landing.css?v=p1">
+  <link rel="stylesheet" href="assets/css/shell.css?v=p1">
+  <link rel="stylesheet" href="assets/css/grain.css?v=p1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -78,7 +78,7 @@
     <h1>The open market <em>for AI inference.</em></h1>
     <p class="lede">Tessel compares what every provider charges for the same model and sends each request to the cheapest, fastest or most reliable one you hold a key for, with a receipt you can check.</p>
     <p class="hnote"><i aria-hidden="true"></i>Live: real list prices, one API on your own provider keys and a receipt for every request. <a href="#faq-today">What works today</a></p>
-    <figure class="arcs" aria-label="A dome of small dots in 3D, standing on rings of dots. Green arcs fly over the dome from one provider to another. Below it, the number of priced model offers in public provider price lists today. Drag to turn the dome, click to send a burst of arcs.">
+    <figure class="arcs" aria-label="A dome of small dots in 3D, standing on rings of dots. Purple arcs fly over the dome from one provider to another. Below it, the number of priced model offers in public provider price lists today. Drag to turn the dome, click to send a burst of arcs.">
       <canvas id="arcs"></canvas>
       <figcaption class="hstat">
         <span class="hs-top"><span class="hs-l"><i></i>Public offers</span><span class="hs-r"><b id="hsProv">50</b> providers · median <b id="hsPrice">$0.28</b>/M</span></span>
@@ -431,18 +431,18 @@
 
 <script src="assets/data/land.js"></script>
 <script src="assets/data/market.js"></script>
-<script src="assets/js/geo.js"></script>
+<script src="assets/js/geo.js?v=p1"></script>
 <script src="assets/js/live.js"></script>
-<script src="assets/js/common.js"></script>
+<script src="assets/js/common.js?v=p1"></script>
 <script src="assets/js/shell.js"></script>
-<script src="assets/js/features.js"></script>
-<script src="assets/js/landing.js?v=ca1"></script>
+<script src="assets/js/features.js?v=p1"></script>
+<script src="assets/js/landing.js?v=p1"></script>
 <script src="assets/js/docs.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/console.js"></script>
-<script src="assets/js/grain.js?v=w1"></script>
+<script src="assets/js/grain.js?v=p1"></script>
 <script src="assets/js/pages.js"></script>
 <script src="assets/js/roadmap.js?v=base1"></script>
-<script src="assets/js/wallet.js?v=w1"></script>
+<script src="assets/js/wallet.js?v=p1"></script>
 </body>
 </html>
