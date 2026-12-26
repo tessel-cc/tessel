@@ -8,7 +8,7 @@
 
 Tessel compares what every provider charges for the same model and sends each request to the cheapest, fastest or most reliable one you hold a key for, with a receipt you can check.
 
-[tessel.cc](https://tessel.cc) · [X @usetesselcc](https://x.com/usetesselcc) · [Docs](https://tessel.cc/#docs) · [Console](https://tessel.cc/#app-models) · [Roadmap](https://tessel.cc/#roadmap)
+[tessel.cc](https://tessel.cc) · [X @tesselcc_](https://x.com/tesselcc_) · [Docs](https://tessel.cc/#docs) · [Console](https://tessel.cc/#app-models) · [Roadmap](https://tessel.cc/#roadmap)
 
 <img src="docs/media/gif/hero.gif" width="760" alt="The Tessel hero: a large dome of small dots in 3D standing on rings of dots, with purple arcs between points on it and a card below with the number of public price offers">
 
@@ -115,7 +115,7 @@ The headline, one sentence about what Tessel does, a one-line note on what is li
 - **Get an API key** and **Read the quickstart**,
 - a receipt lookup: paste a receipt id (`req_…`) from your Activity or the `x-tessel-receipt` header to replay it in the receipt section, or try the example `4b9e02c7d1fa`,
 - four figures from the price data: models priced, providers compared, 1 hour between price updates and a $0 routing fee,
-- two logo links: **X** ([@usetesselcc](https://x.com/usetesselcc)) and **GitHub** (this repository).
+- two logo links: **X** ([@tesselcc_](https://x.com/tesselcc_)) and **GitHub** (this repository).
 
 ### 2. One key for every provider you use
 
@@ -203,7 +203,7 @@ The model table uses the real price data: for each model it shows the maker's ow
 
 <img src="docs/media/screens/10-token-and-who.png" alt="The $TESSEL section: a 3D coin, the ticker, the contract address marked Coming soon, the network Base, the four uses and how they roll out">
 
-- **$TESSEL, a token you use.** The utility token of the Tessel market, on Base (EVM, chain ID 8453): pay for requests with it at 30% off, lock it for higher limits, and, for providers, post it as a bond. Holders vote on which models and providers are listed next. Its contract address (CA) is coming soon, and will be posted only on tessel.cc and [@usetesselcc](https://x.com/usetesselcc). Pay and Lock arrive with Tessel credits, and bonds and voting with the provider network. The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel. Tessel is not affiliated with Base or Coinbase.
+- **$TESSEL, a token you use.** The utility token of the Tessel market, on Base (EVM, chain ID 8453): pay for requests with it at 30% off, lock it for higher limits, and, for providers, post it as a bond. Holders vote on which models and providers are listed next. Its contract address (CA) is coming soon, and will be posted only on tessel.cc and [@tesselcc_](https://x.com/tesselcc_). Pay and Lock arrive with Tessel credits, and bonds and voting with the provider network. The section also says what the token is not: no share of revenue, no staking yield, no promised buybacks or price, and never required to use Tessel. Tessel is not affiliated with Base or Coinbase.
 - **Who it's for.** People who build apps, people who run agents, and people who compare providers.
 
 ### 11. Questions, briefly · Intelligence must never be rationed
@@ -218,7 +218,7 @@ Short answers, starting with **What works today?** (open by default), then *Who 
 
 <img src="docs/media/screens/12-footer.png" alt="Footer: the Tessel logo and tagline, and four columns: Product, Developers, Company and Legal">
 
-Product (with **Roadmap**), Developers, Company and Legal links. **Contact** opens a small menu that copies `hello@`, `providers@` or `security@tessel.cc`. **X · @usetesselcc** links to the X account and **GitHub** to this repository.
+Product (with **Roadmap**), Developers, Company and Legal links. **Contact** opens a small menu that copies `hello@`, `providers@` or `security@tessel.cc`. **X · @tesselcc_** links to the X account and **GitHub** to this repository.
 
 ---
 
@@ -730,7 +730,7 @@ The first should print the four `185.199.x.153` addresses. The second should pri
 
 ## Brand assets for X
 
-Profile: [@usetesselcc](https://x.com/usetesselcc). The files are in [`brand/x/`](brand/x).
+Profile: [@tesselcc_](https://x.com/tesselcc_). The files are in [`brand/x/`](brand/x).
 
 <img src="brand/x/preview-profile.png" alt="Mock-up of the X profile: a cream header with thin orbit lines around the Orbit mark and the line The open market for AI inference, and the cream Orbit avatar">
 

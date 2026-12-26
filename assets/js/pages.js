@@ -78,7 +78,7 @@
 <li><b>In your browser.</b> The team, nodes and settings pages of the console keep their data in your browser’s storage, and Privy keeps your sign-in session there.</li>
 <li><b>No tracking.</b> There are no analytics, advertising or tracking cookies. Model prices come from the public <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a> catalog.</li>
 <li><b>Deleting your account.</b> Settings → Delete account (or <code>DELETE /v1/account</code>) removes your user record, API keys, provider keys and receipts at once. Database backups that may still hold them expire within 30 days. To remove your sign-in record at Privy as well, contact us.</li>
-<li><b>Contact.</b> Send a direct message to <a href="https://x.com/usetesselcc" target="_blank" rel="noopener">@usetesselcc</a> on X, or open an issue on <a href="https://github.com/tessel-cc/tessel/issues" target="_blank" rel="noopener">GitHub</a> for anything that is not private.</li>
+<li><b>Contact.</b> Send a direct message to <a href="https://x.com/tesselcc_" target="_blank" rel="noopener">@tesselcc_</a> on X, or open an issue on <a href="https://github.com/tessel-cc/tessel/issues" target="_blank" rel="noopener">GitHub</a> for anything that is not private.</li>
 </ul>
 <h3>What we collect</h3><ul><li><b>Account data:</b> your name, email address and organization.</li><li><b>Usage data:</b> request metadata such as model, provider, token counts, latency and cost.</li><li><b>Billing data:</b> handled by our payment processor; we do not store card numbers.</li></ul>
 <h3>What we do not collect</h3><p>When you use the Tessel client, sensitive values are masked on your machine before a request is sent. Tessel does not store prompt or completion content by default.</p>

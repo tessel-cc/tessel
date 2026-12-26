@@ -22,7 +22,7 @@
       d: 'One prepaid balance for every provider: top up by card, pay per request at the provider’s price, and set a hard spending cap on each key. Tessel buys the inference for you, so you no longer need an account at each provider.',
       needs: 'A payment processor and provider accounts that Tessel pays for.' },
     { id: 'token', when: 'Next', t: '$TESSEL on Base, and its utilities',
-      d: 'The token moves to Base. Its contract address is coming soon and will be posted only on tessel.cc and @usetesselcc. Then pay for credits in $TESSEL at 30% off, and lock it for higher limits, in the Console. Both arrive with Tessel credits.',
+      d: 'The token moves to Base. Its contract address is coming soon and will be posted only on tessel.cc and @tesselcc_. Then pay for credits in $TESSEL at 30% off, and lock it for higher limits, in the Console. Both arrive with Tessel credits.',
       needs: 'The contract address on Base, then credits.', link: ['#token', 'About $TESSEL'] },
     { id: 'network', when: 'Later', t: 'Provider network and payouts',
       d: 'Independent GPU hosts list their own models and prices and win traffic on price, speed and reliability. Payouts settle weekly, minus a 5% market fee. $TESSEL bonds and voting open with it.',
@@ -69,7 +69,7 @@
       <h2 class="h2">Planned features, shown in 3D. <em>Each scene shows how the feature is designed to work.</em></h2>
       <div class="fx-grid" data-rm-fx></div>
     </section>
-    <p class="wrap rm-foot">Dates aren’t promised. Follow <a href="https://x.com/usetesselcc" target="_blank" rel="noopener">@usetesselcc</a> for launches, or read the code on <a href="https://github.com/tessel-cc/tessel" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p class="wrap rm-foot">Dates aren’t promised. Follow <a href="https://x.com/tesselcc_" target="_blank" rel="noopener">@tesselcc_</a> for launches, or read the code on <a href="https://github.com/tessel-cc/tessel" target="_blank" rel="noopener">GitHub</a>.</p>
   </div>${T.footerHTML()}`;
 
   T.view('roadmap', {
