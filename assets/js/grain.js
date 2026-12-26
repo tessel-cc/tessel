@@ -358,7 +358,7 @@
       // darker block behind the title
       const bx = W * 0.63, by = H * 0.49;
       const bk = s.createLinearGradient(bx, 0, W, 0);
-      bk.addColorStop(0, 'rgba(250,248,243,.82)'); bk.addColorStop(1, 'rgba(250,248,243,.94)');
+      bk.addColorStop(0, 'rgba(255,255,255,.82)'); bk.addColorStop(1, 'rgba(255,255,255,.94)');
       s.fillStyle = bk; s.fillRect(bx, by, W - bx, fy - by);
       // floor + base
       const base = s.createLinearGradient(0, fy, 0, H);

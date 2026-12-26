@@ -52,9 +52,9 @@
   --ink: #1b1a16;
   --black: #1b1a16;
   --white: #fff;
-  --page: #f3f0e8;
-  --paper: #faf8f3;
-  --paper-2: #ebe6da;
+  --page: #fcfbf8;
+  --paper: #ffffff;
+  --paper-2: #f1eee7;
   --bd: #e3ddd0;
   --bd-2: #d3ccbc;
   --rule: rgba(27, 26, 22, .72);
@@ -73,9 +73,9 @@
   --shadow-2: 0 1px 2px rgba(60, 50, 30, .05), 0 24px 48px -26px rgba(60, 50, 30, .32);
 
   /* kept for older views: soft paper panels instead of dark glass */
-  --dark-grad: linear-gradient(180deg, #ece8dd, #e6e1d4);
-  --dark-grad-15: linear-gradient(180deg, #ece8dd, #e6e1d4);
-  --light-grad: linear-gradient(180deg, #f6f3ec, #efebe1);
+  --dark-grad: linear-gradient(180deg, #f4f1ea, #eeebe3);
+  --dark-grad-15: linear-gradient(180deg, #f4f1ea, #eeebe3);
+  --light-grad: linear-gradient(180deg, #fdfcfa, #f5f3ee);
 
   --radius: 999px;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
@@ -131,7 +131,7 @@ html.fluid { font-size: 16px; }
   position: relative;
   display: flex; align-items: center; gap: 1.6rem;
   height: 4.9rem; padding: 0 2.6rem;
-  background: rgba(243, 240, 232, .86);
+  background: rgba(252, 251, 248, .86);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
   border-bottom: 1px solid transparent;
@@ -165,7 +165,7 @@ html.fluid { font-size: 16px; }
   .nav .menu-btn { display: grid; width: 36px; height: 36px; }
   .nav .menu {
     display: block; position: absolute; left: 0; right: 0; top: 100%;
-    background: rgba(243, 240, 232, .97);
+    background: rgba(252, 251, 248, .97);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(27, 26, 22, .09);
     padding: 4px 16px 10px;
@@ -202,7 +202,7 @@ html.fluid { font-size: 16px; }
 .btn.line, .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--bd-2); }
 .btn.line:hover, .btn.ghost:hover { background: rgba(27, 26, 22, .045); }
 .btn.white { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--bd); }
-.btn.white:hover { background: #f6f3ec; }
+.btn.white:hover { background: #f5f3ee; }
 .btn.green { background: var(--green); color: #fff; }
 .btn.green:hover { background: var(--green-ink); }
 @media (max-width: 959px) {

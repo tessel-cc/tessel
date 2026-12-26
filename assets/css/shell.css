@@ -3,17 +3,17 @@
    Sizes in px: these views do not use the landing page's fluid rem scale.
    ========================================================================== */
 .v-docs, .v-console {
-  --bg: #e7e2d6; --side: linear-gradient(180deg, #f0ece2 0%, #e9e4d8 100%);
-  --panel: #faf8f3; --panel-2: #f2efe7; --line: rgba(27, 26, 22, .1); --line-2: rgba(27, 26, 22, .17);
+  --bg: #f3f1ec; --side: linear-gradient(180deg, #fbfaf7 0%, #f5f3ee 100%);
+  --panel: #ffffff; --panel-2: #f5f3ee; --line: rgba(27, 26, 22, .1); --line-2: rgba(27, 26, 22, .17);
   --tx: #1b1a16; --tx-2: #45423b; --tx-3: #6b665c; --tx-4: #8f897d;
-  --hover: rgba(27, 26, 22, .055); --on: rgba(27, 26, 22, .085); --card: #fffdf9; --field: #fffdf9;
-  --inv: #1b1a16; --inv-tx: #fff; --code: #f1ede4; --mark: #dcebdf;
+  --hover: rgba(27, 26, 22, .05); --on: rgba(27, 26, 22, .075); --card: #ffffff; --field: #ffffff;
+  --inv: #1b1a16; --inv-tx: #fff; --code: #f5f3ee; --mark: #dcebdf;
   --ok: #2f6b4a; --ok-bg: #e2ece3; --bad: #b5431f; --bad-bg: #f6e3db;
   font-family: var(--sans); font-size: 15px; line-height: 1.55; color: var(--tx);
   background: var(--bg);
   display: grid; grid-template-columns: 294px minmax(0, 1fr); min-height: 100vh;
 }
-.v-console { --panel: #f5f2eb; }
+.v-console { --panel: #fcfbf8; }
 html[data-ui="dark"] .v-docs, html[data-ui="dark"] .v-console {
   --bg: #141310; --side: linear-gradient(180deg, #1f1e1a 0%, #1a1915 100%);
   --panel: #201f1b; --panel-2: #2a2823; --line: rgba(255, 250, 235, .08); --line-2: rgba(255, 250, 235, .14);

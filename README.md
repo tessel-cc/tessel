@@ -467,7 +467,7 @@ Sign-in is real. It uses [Privy](https://privy.io): a visitor signs in with a co
 | Privy app ID | `cmxrywruv009a0glbl8piznpc` (a public client ID, safe in front-end code) |
 | Login methods | Email code, Ethereum wallet |
 | Wallets offered | Detected browser wallets, MetaMask, Coinbase Wallet, Rainbow, WalletConnect |
-| Look | Cream modal (`#faf8f3`), green accent (`#2f6b4a`), the Tessel mark as its logo |
+| Look | White modal (`#ffffff`), green accent (`#2f6b4a`), the Tessel mark as its logo |
 | Code | [`assets/js/wallet.js`](assets/js/wallet.js) (site side), [`scripts/privy/entry.js`](scripts/privy/entry.js) (Privy bridge), the sign-in form in [`assets/js/common.js`](assets/js/common.js) |
 | Bundle | [`assets/vendor/privy/`](assets/vendor/privy) (React 18.3.1 and `@privy-io/react-auth` 3.53.1, built with esbuild) |
 
@@ -545,13 +545,13 @@ Two people who sign in on the same browser see separate consoles. Other keys in 
 
 ## Design
 
-Cream paper, ink text, one deep green accent, a serif for display and a clean sans for everything else.
+A warm white page, white cards, ink text, one deep green accent, a serif for display and a clean sans for everything else.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--page` | `#f3f0e8` | Page background |
-| `--paper` | `#faf8f3` | Cards, popovers, the Privy modal |
-| `--paper-2` | `#ebe6da` | Quiet panels |
+| `--page` | `#fcfbf8` | Page background (warm white) |
+| `--paper` | `#ffffff` | Cards, popovers, the Privy modal |
+| `--paper-2` | `#f1eee7` | Quiet panels |
 | `--ink` | `#1b1a16` | Text, dark pills, the logo |
 | `--g6` / `--g7` | `#6b665c` / `#45423b` | Secondary text |
 | `--bd` / `--bd-2` | `#e3ddd0` / `#d3ccbc` | Borders and rules |

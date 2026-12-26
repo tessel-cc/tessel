@@ -124,7 +124,7 @@
 .segs i { display: block; height: 2px; background: linear-gradient(90deg, #1b1a16 var(--w), #e3ddd0 var(--w)); }
 .det { margin-top: 1rem; display: grid; }
 .det button { display: flex; justify-content: space-between; align-items: center; padding: .6rem .7rem; border-bottom: 1px solid #ebe6da; text-align: left; font-size: .9rem; border-radius: .4rem; }
-.det button:hover { background: #f6f3ec; }
+.det button:hover { background: #f5f3ee; }
 .det button[aria-pressed="true"] { background: #f1ede4; }
 .det small { display: block; font-size: .72rem; color: var(--g5); }
 .det .n { text-align: right; font-size: .8rem; color: var(--g5); }

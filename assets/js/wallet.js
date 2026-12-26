@@ -35,7 +35,7 @@
   const config = () => ({
     loginMethods: ['email', 'wallet'],
     appearance: {
-      theme: '#faf8f3',
+      theme: '#ffffff',
       accentColor: '#2f6b4a',
       logo: logo(),
       landingHeader: 'Connect a wallet',
