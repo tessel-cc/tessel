@@ -159,11 +159,11 @@ function anthropicMock(req, res, raw, u) {
 }
 
 // Posts to Tessel Chat and reads the event stream back.
-async function chat(messages, { origin = 'https://tessel.cc', token } = {}) {
+async function chat(messages, { origin = 'https://tessel.cc', token, base = BASE } = {}) {
   const h = { 'content-type': 'application/json' };
   if (origin) h.origin = origin;
   if (token) h.authorization = 'Bearer ' + token;
-  const r = await fetch(BASE + '/v1/free-chat', { method: 'POST', headers: h, body: JSON.stringify({ messages }) });
+  const r = await fetch(base + '/v1/free-chat', { method: 'POST', headers: h, body: JSON.stringify({ messages }) });
   const text = await r.text();
   if (!/event-stream/.test(r.headers.get('content-type') || '')) {
     let data = null;
@@ -191,8 +191,8 @@ async function call(method, p, { token, body, headers = {}, raw } = {}) {
   try { data = JSON.parse(text); } catch {}
   return { status: r.status, headers: r.headers, data, text };
 }
-function d1(sql) {
-  const out = execFileSync('node', [WRANGLER, 'd1', 'execute', 'tessel-api', '--local', '--persist-to', STATE, '--json', '--command', sql], { cwd: API, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+function d1(sql, state = STATE) {
+  const out = execFileSync('node', [WRANGLER, 'd1', 'execute', 'tessel-api', '--local', '--persist-to', state, '--json', '--command', sql], { cwd: API, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   return JSON.parse(out)[0].results;
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -207,22 +207,33 @@ async function main() {
     ANTHROPIC_API_KEY: ANTHROPIC_KEY, ANTHROPIC_BASE_URL: `http://127.0.0.1:${MOCK_PORT}/anthropic`,
     FREE_CHAT_PER_VISITOR: '3', FREE_CHAT_PER_USER: '5', FREE_CHAT_DAILY_USD: '1',
   };
-  const args = [WRANGLER, 'dev', '--local', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', STATE, '--show-interactive-dev-session=false'];
-  for (const [k, v] of Object.entries(vars)) args.push('--var', `${k}:${v}`);
-  const dev = spawn('node', args, { cwd: API, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
-  dev.stdout.on('data', (c) => (log += c));
-  dev.stderr.on('data', (c) => (log += c));
-  try {
+  const start = async (port, state, extra = {}) => {
+    const args = [WRANGLER, 'dev', '--local', '--port', String(port), '--ip', '127.0.0.1', '--persist-to', state, '--show-interactive-dev-session=false'];
+    for (const [k, v] of Object.entries({ ...vars, ...extra })) args.push('--var', `${k}:${v}`);
+    const dev = spawn('node', args, { cwd: API, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    dev.stdout.on('data', (c) => (log += c));
+    dev.stderr.on('data', (c) => (log += c));
     for (let i = 0; i < 120; i++) {
-      try { if ((await fetch(BASE + '/v1/health')).status) break; } catch {}
+      try { if ((await fetch(`http://127.0.0.1:${port}/v1/health`)).status) break; } catch {}
       await sleep(500);
     }
+    return dev;
+  };
+  // The second Worker runs Tessel Chat on Claude Opus 5.6, to cover refusal fallbacks.
+  const STATE2 = fs.mkdtempSync(path.join(os.tmpdir(), 'tessel-api-test-'));
+  let dev, dev2;
+  try {
+    dev = await start(PORT, STATE);
     await suite();
+    execFileSync('node', [WRANGLER, 'd1', 'execute', 'tessel-api', '--local', '--persist-to', STATE2, '--file', 'schema.sql'], { cwd: API, stdio: 'ignore' });
+    dev2 = await start(PORT + 1, STATE2, { FREE_CHAT_MODEL: 'claude-opus-5-6' });
+    await opusSuite(`http://127.0.0.1:${PORT + 1}`, STATE2);
   } catch (e) {
     check('suite ran to the end', false, e.stack);
   } finally {
-    dev.kill('SIGTERM');
+    if (dev) dev.kill('SIGTERM');
+    if (dev2) dev2.kill('SIGTERM');
     mock.close();
   }
   console.log(results.join('\n'));
@@ -232,6 +243,7 @@ async function main() {
     process.exitCode = 1;
   }
   fs.rmSync(STATE, { recursive: true, force: true });
+  fs.rmSync(STATE2, { recursive: true, force: true });
 }
 
 async function suite() {
@@ -503,7 +515,7 @@ async function freeChatSuite(S) {
   let r = await call('GET', '/v1/health');
   check('free chat: health says Tessel Chat is on', r.status === 200 && r.data.free_chat === true && r.data.version === '0.3.0', r.text);
   r = await call('GET', '/v1/free-chat', { headers: { origin: 'https://tessel.cc' } });
-  check('free chat: status for a visitor', r.status === 200 && r.data.enabled && r.data.open && r.data.model === 'claude-opus-5-6' && r.data.model_name === 'Claude Opus 5.6' && !r.data.signed_in && r.data.limit === 3 && r.data.remaining === 3 && /T00:00:00Z$/.test(r.data.resets_at), r.text);
+  check('free chat: status for a visitor', r.status === 200 && r.data.enabled && r.data.open && r.data.model === 'claude-haiku-5-5' && r.data.model_name === 'Claude Haiku 5.5' && !r.data.signed_in && r.data.limit === 3 && r.data.remaining === 3 && /T00:00:00Z$/.test(r.data.resets_at), r.text);
   check('free chat: only tessel.cc gets CORS', r.headers.get('access-control-allow-origin') === 'https://tessel.cc');
 
   let c = await chat(hi, { origin: null });
@@ -520,12 +532,12 @@ async function freeChatSuite(S) {
   c = await chat(hi);
   const sent = ant.seen[0];
   check('free chat: streams the reply, then done with what is left', c.status === 200 && c.reply === 'Hello there' && c.end.done && c.end.stop === 'end_turn' && c.end.remaining === 2, c.text);
-  check('free chat: calls the Messages API with Tessel’s key and the fallback beta', sent && (sent.headers['x-api-key'] === ANTHROPIC_KEY || sent.headers.authorization === 'Bearer ' + ANTHROPIC_KEY) && /server-side-fallback-2026-07-01/.test(sent.headers['anthropic-beta'] || ''), JSON.stringify(sent && sent.headers));
-  check('free chat: model, low effort, refusal fallbacks, streaming, capped reply', sent && sent.body.model === 'claude-opus-5-6' && sent.body.output_config.effort === 'low' && sent.body.fallbacks === 'default' && sent.body.stream === true && sent.body.max_tokens === 4096 && !('temperature' in sent.body) && !('thinking' in sent.body), JSON.stringify(sent && sent.body).slice(0, 300));
+  check('free chat: calls the Messages API with Tessel’s key, no fallback beta on Haiku', sent && (sent.headers['x-api-key'] === ANTHROPIC_KEY || sent.headers.authorization === 'Bearer ' + ANTHROPIC_KEY) && !/server-side-fallback/.test(sent.headers['anthropic-beta'] || ''), JSON.stringify(sent && sent.headers));
+  check('free chat: Claude Haiku 5.5, low effort, streaming, capped reply', sent && sent.body.model === 'claude-haiku-5-5' && sent.body.output_config.effort === 'low' && !('fallbacks' in sent.body) && sent.body.stream === true && sent.body.max_tokens === 4096 && !('temperature' in sent.body) && !('thinking' in sent.body), JSON.stringify(sent && sent.body).slice(0, 300));
   check('free chat: system prompt and the conversation as sent', sent && /Tessel Chat/.test(sent.body.system) && sent.body.messages.length === 1 && sent.body.messages[0].content === 'Hi there', JSON.stringify(sent && sent.body.messages));
   await sleep(300);
   let all = d1(`SELECT * FROM free_chat_usage WHERE who = '*'`)[0];
-  check('free chat: the day’s total counts tokens and cost, not text', all && all.day === day && all.messages === 1 && all.tokens_in === 20 && all.tokens_out === 100 && Math.abs(all.cost_usd - 0.00208) < 1e-9 && !JSON.stringify(all).includes('Hi there'), JSON.stringify(all));
+  check('free chat: the day’s total counts tokens and cost, not text', all && all.day === day && all.messages === 1 && all.tokens_in === 20 && all.tokens_out === 100 && Math.abs(all.cost_usd - 0.000052) < 1e-12 && !JSON.stringify(all).includes('Hi there'), JSON.stringify(all));
   const vis = d1(`SELECT * FROM free_chat_usage WHERE who LIKE 'v:%'`);
   check('free chat: the visitor is a hash, with one message', vis.length === 1 && /^v:[0-9a-f]{32}$/.test(vis[0].who) && vis[0].messages === 1, JSON.stringify(vis));
 
@@ -571,6 +583,21 @@ async function freeChatSuite(S) {
   r = await call('GET', '/v1/free-chat', { token: S, headers: { origin: 'https://tessel.cc' } });
   check('free chat: status says closed for today', r.data.enabled && r.data.open === false, r.text);
   d1(`UPDATE free_chat_usage SET cost_usd = 0 WHERE who = '*'`);
+}
+
+// Tessel Chat set to Claude Opus 5.6: the request asks for Anthropic's server-side refusal fallbacks.
+async function opusSuite(base, state) {
+  let r = await fetch(base + '/v1/free-chat', { headers: { origin: 'https://tessel.cc' } }).then((x) => x.json());
+  check('free chat on Opus 5.6: status names the model', r.model === 'claude-opus-5-6' && r.model_name === 'Claude Opus 5.6', JSON.stringify(r));
+  ant.mode = 'ok';
+  ant.seen.length = 0;
+  const c = await chat([{ role: 'user', content: 'Hi there' }], { base });
+  const sent = ant.seen[0];
+  check('free chat on Opus 5.6: replies', c.status === 200 && c.reply === 'Hello there' && c.end.done, c.text);
+  check('free chat on Opus 5.6: sends the fallback beta and fallbacks: "default"', sent && sent.body.model === 'claude-opus-5-6' && sent.body.fallbacks === 'default' && /server-side-fallback-2026-07-01/.test(sent.headers['anthropic-beta'] || ''), JSON.stringify(sent && { beta: sent.headers['anthropic-beta'], fallbacks: sent.body.fallbacks }));
+  await sleep(300);
+  const all = d1(`SELECT * FROM free_chat_usage WHERE who = '*'`, state)[0];
+  check('free chat on Opus 5.6: cost at Opus prices', all && Math.abs(all.cost_usd - 0.00208) < 1e-9, JSON.stringify(all));
 }
 
 main();

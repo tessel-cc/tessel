@@ -379,7 +379,7 @@ npx wrangler secret put ANTHROPIC_API_KEY
 
 | Setting | Default | What it does |
 |---|---|---|
-| `FREE_CHAT_MODEL` | `claude-opus-5-6` | The Claude model that answers. `claude-haiku-5-5` costs about a fortieth as much. |
+| `FREE_CHAT_MODEL` | `claude-haiku-5-5` | The Claude model that answers. Claude Haiku 5.5 costs about $0.0005 a message; `claude-opus-5-6` answers harder questions better at about 40 times the price. |
 | `FREE_CHAT_EFFORT` | `low` | How much the model thinks before it answers. |
 | `FREE_CHAT_MAX_TOKENS` | `4096` | The longest reply, thinking included. |
 | `FREE_CHAT_DAILY_USD` | `5` | The most all visitors together may spend in a UTC day, worked out from the token counts the API returns. Chat closes until 00:00 UTC when it is reached. |
@@ -390,7 +390,7 @@ Each message is at most 4,000 characters, only the newest 20 messages of a conve
 
 **Data.** No message text is stored. D1 keeps counts per UTC day in `free_chat_usage`: messages, tokens and cost for everyone together, and per visitor under a hash of their network address that changes daily (or a hash of their user id when signed in). Per-visitor rows are deleted after two days. Anthropic receives the conversation to answer it.
 
-**Model notes.** Claude Opus 5.6 needs 30-day data retention on the Anthropic account (not zero data retention). The gateway turns on Anthropic's server-side refusal fallbacks (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) for the models that take them, so a request a safety classifier declines can be answered by another Claude model; Claude Haiku 5.5 has none.
+**Model notes.** Claude Haiku 5.5 thinks before it answers when it needs to; only the answer is streamed to the page. When a safety classifier declines a request, the page says so; Haiku has no server-side fallback. With `FREE_CHAT_MODEL` set to an Opus, Sonnet or Fable model, the gateway turns on Anthropic's server-side refusal fallbacks (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`), so a declined request can be answered by another Claude model. Claude Opus 5.6 needs 30-day data retention on the Anthropic account (not zero data retention).
 
 ---
 

@@ -45,7 +45,7 @@ const PRICES = [
   ['claude-opus-5', 5, 25],
   ['claude-opus-4-8', 5, 25],
   ['claude-sonnet-5', 2, 10], // 5, 5.5 and 5.6
-  ['claude-haiku-5-5', 0.1, 0.5],
+  ['claude-haiku-5-5', 0.1, 0.5], // prompts up to 100K tokens; chat prompts stay far below
 ];
 const UNKNOWN_PRICE = [10, 50];
 
@@ -53,7 +53,7 @@ const UNKNOWN_PRICE = [10, 50];
 const FALLBACK_MODELS = new Set(['claude-opus-5-6', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-6', 'claude-sonnet-5-5', 'claude-fable-5-2', 'claude-fable-5-1']);
 
 const settings = (env) => ({
-  model: String(env.FREE_CHAT_MODEL || 'claude-opus-5-6'),
+  model: String(env.FREE_CHAT_MODEL || 'claude-haiku-5-5'),
   effort: String(env.FREE_CHAT_EFFORT || 'low'),
   maxTokens: Math.max(256, Number(env.FREE_CHAT_MAX_TOKENS) || 4096),
   dailyUsd: Math.max(0, Number(env.FREE_CHAT_DAILY_USD ?? 5)),
